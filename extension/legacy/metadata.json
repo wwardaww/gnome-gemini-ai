@@ -1,0 +1,10 @@
+{
+  "name": "AI Assistant",
+  "description": "A native AI assistant for GNOME. Chat with Google Gemini using your own API key, right from the top bar or with a keyboard shortcut (Super+C by default).\n\nThe chat window is a GTK 4 / libadwaita app that follows your theme.\n\nNOTE: This extension is not affiliated with, funded by, or associated with Google or Anthropic.",
+  "uuid": "geminiaiubuntu@arda.com",
+  "settings-schema": "org.gnome.shell.extensions.geminiaiubuntu",
+  "gettext-domain": "geminiaiubuntu",
+  "url": "https://github.com/wwardaww/gnome-gemini-ai",
+  "shell-version": ["42", "43", "44"],
+  "version-name": "3.0.0"
+}

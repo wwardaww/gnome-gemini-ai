@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later. Generic chat bubble with a spark. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <path fill="#2e3436" d="M3 2C1.9 2 1 2.9 1 4v6c0 1.1.9 2 2 2h1v2.5c0 .45.54.67.85.35L7.7 12H13c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2H3zm0 1.5h10c.28 0 .5.22.5.5v6c0 .28-.22.5-.5.5H7.1L5.5 12.1V10.5H3c-.28 0-.5-.22-.5-.5V4c0-.28.22-.5.5-.5z"/>
+  <path fill="#2e3436" d="M8 4.2l.62 1.68L10.3 6.5l-1.68.62L8 8.8l-.62-1.68L5.7 6.5l1.68-.62z"/>
+</svg>

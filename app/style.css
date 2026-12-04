@@ -1,0 +1,21 @@
+/* Only Adwaita named colours are used here, so light/dark mode, accent
+   colours and themes such as Yaru keep working. */
+
+.message.user .user-bubble {
+  background-color: alpha(@accent_bg_color, 0.15);
+  border-radius: 14px;
+}
+
+.code-block {
+  border-radius: 10px;
+}
+
+.input-box {
+  border-radius: 18px;
+  padding: 4px 6px 4px 4px;
+}
+
+.input-box textview,
+.input-box textview text {
+  background: none;
+}

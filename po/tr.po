@@ -1,0 +1,282 @@
+# Turkish translations for AI package.
+# Copyright (C) 2026 THE AI'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the AI Assistant package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: AI Assistant\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-04 22:10+0000\n"
+"PO-Revision-Date: 2026-12-04 22:10+0000\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: Turkish\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: app/application.js:151 app/application.js:159
+msgid ""
+"An AI assistant for the GNOME desktop. Not affiliated with Google or "
+"Anthropic."
+msgstr "GNOME masaüstü için bir yapay zeka asistanı. Google veya Anthropic ile bağlantısı yoktur."
+
+#: app/messageView.js:68
+msgid "Code"
+msgstr "Kod"
+
+#: app/messageView.js:73
+msgid "Copy code"
+msgstr "Kodu kopyala"
+
+#: app/messageView.js:196
+msgid "Copy answer"
+msgstr "Cevabı kopyala"
+
+#: app/preferences.js:30 app/window.js:94 extension/esm/extension.js:151
+#: extension/legacy/extension.js:151
+msgid "Preferences"
+msgstr "Tercihler"
+
+#: app/preferences.js:39
+msgid "General"
+msgstr "Genel"
+
+#: app/preferences.js:53
+msgid "Gemini"
+msgstr "Gemini"
+
+#: app/preferences.js:54
+msgid ""
+"Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey."
+msgstr "Kendi Gemini API anahtarınızı kullanır. aistudio.google.com/apikey adresinden ücretsiz alabilirsiniz."
+
+#: app/preferences.js:58
+msgid "API key"
+msgstr "API anahtarı"
+
+#: app/preferences.js:63
+msgid "Paste your API key"
+msgstr "API anahtarınızı yapıştırın"
+
+#: app/preferences.js:65 app/preferences.js:151
+msgid "Save"
+msgstr "Kaydet"
+
+#: app/preferences.js:77
+msgid "API key saved"
+msgstr "API anahtarı kaydedildi"
+
+#: app/preferences.js:89
+msgid "Model"
+msgstr "Model"
+
+#: app/preferences.js:90
+msgid "“latest” models always point to Google’s newest version"
+msgstr "“latest” modeller her zaman Google’ın en yeni sürümünü kullanır"
+
+#: app/preferences.js:104
+msgid "Search the web"
+msgstr "İnternette ara"
+
+#: app/preferences.js:105
+msgid "Lets Gemini use Google Search for up-to-date answers"
+msgstr "Gemini güncel cevaplar için Google Arama’yı kullanabilir"
+
+#: app/preferences.js:129
+msgid "System prompt"
+msgstr "Sistem istemi"
+
+#: app/preferences.js:130
+msgid ""
+"Instructions sent with every conversation. Leave empty to use the default."
+msgstr "Her konuşmayla gönderilen talimatlar. Varsayılanı kullanmak için boş bırakın."
+
+#: app/preferences.js:150
+msgid "Reset to default"
+msgstr "Varsayılana dön"
+
+#: app/preferences.js:159
+msgid "System prompt saved"
+msgstr "Sistem istemi kaydedildi"
+
+#: app/preferences.js:164
+msgid "System prompt reset"
+msgstr "Sistem istemi sıfırlandı"
+
+#: app/preferences.js:170
+msgid "Behaviour"
+msgstr "Davranış"
+
+#: app/preferences.js:171
+msgid "Show icon in the top bar"
+msgstr "Üst çubukta simgeyi göster"
+
+#: app/preferences.js:172
+msgid "Keep running in the background"
+msgstr "Arka planda çalışmaya devam et"
+
+#: app/preferences.js:173
+msgid "Closing the window only hides it, so it opens instantly next time"
+msgstr "Pencereyi kapatmak onu yalnızca gizler, böylece bir dahaki sefere anında açılır"
+
+#: app/preferences.js:176
+msgid "Keyboard shortcut"
+msgstr "Klavye kısayolu"
+
+#: app/preferences.js:177
+msgid "For example <Super>c. Leave empty to disable."
+msgstr "Örneğin <Super>c. Kapatmak için boş bırakın."
+
+#: app/preferences.js:188
+msgid "Shortcut disabled"
+msgstr "Kısayol kapatıldı"
+
+#: app/preferences.js:193
+msgid "That is not a valid shortcut"
+msgstr "Bu geçerli bir kısayol değil"
+
+#: app/preferences.js:197
+msgid "Shortcut saved"
+msgstr "Kısayol kaydedildi"
+
+#: app/preferences.js:205
+msgid "Conversations"
+msgstr "Konuşmalar"
+
+#: app/preferences.js:206
+msgid "Save conversations"
+msgstr "Konuşmaları kaydet"
+
+#: app/preferences.js:207
+msgid "Stored only on this computer"
+msgstr "Yalnızca bu bilgisayarda saklanır"
+
+#: app/preferences.js:209
+msgid "Delete all saved conversations"
+msgstr "Kayıtlı tüm konuşmaları sil"
+
+#: app/preferences.js:211 app/window.js:301
+msgid "Delete"
+msgstr "Sil"
+
+#: app/preferences.js:217
+msgid "All conversations deleted"
+msgstr "Tüm konuşmalar silindi"
+
+#: app/window.js:68 extension/esm/extension.js:149
+#: extension/legacy/extension.js:149
+msgid "New conversation"
+msgstr "Yeni konuşma"
+
+#: app/window.js:88
+msgid "Previous conversations"
+msgstr "Önceki konuşmalar"
+
+#: app/window.js:95
+msgid "About"
+msgstr "Hakkında"
+
+#: app/window.js:96
+msgid "Quit"
+msgstr "Çık"
+
+#: app/window.js:100
+msgid "Main menu"
+msgstr "Ana menü"
+
+#: app/window.js:108
+msgid "Open Preferences"
+msgstr "Tercihleri aç"
+
+#: app/window.js:115
+msgid "Add your API key"
+msgstr "API anahtarınızı ekleyin"
+
+#: app/window.js:116
+msgid "Paste a Gemini API key in Preferences to start chatting."
+msgstr "Sohbete başlamak için Tercihler’e bir Gemini API anahtarı yapıştırın."
+
+#: app/window.js:122
+msgid "How can I help?"
+msgstr "Nasıl yardımcı olabilirim?"
+
+#: app/window.js:123
+msgid "Ask anything. Press Enter to send and Shift+Enter for a new line."
+msgstr "Ne istersen sor. Göndermek için Enter, yeni satır için Shift+Enter."
+
+#: app/window.js:173 app/window.js:333
+msgid "Send"
+msgstr "Gönder"
+
+#: app/window.js:260
+msgid "Could not open that conversation"
+msgstr "Bu konuşma açılamadı"
+
+#: app/window.js:281
+msgid "No saved conversations yet"
+msgstr "Henüz kayıtlı konuşma yok"
+
+#: app/window.js:293
+msgid "Untitled"
+msgstr "Adsız"
+
+#: app/window.js:333
+msgid "Stop"
+msgstr "Durdur"
+
+#: app/window.js:347
+msgid "Add your Gemini API key in Preferences first"
+msgstr "Önce Tercihler’e Gemini API anahtarınızı ekleyin"
+
+#: app/window.js:393
+msgid "Stopped."
+msgstr "Durduruldu."
+
+#: app/window.js:419
+msgid "No API key set. Add one in Preferences."
+msgstr "API anahtarı yok. Tercihler’den ekleyin."
+
+#: app/window.js:421
+msgid ""
+"Gemini rejected the request. Check your API key and model in Preferences."
+msgstr "Gemini isteği reddetti. Tercihler’de API anahtarınızı ve modeli kontrol edin."
+
+#: app/window.js:423
+msgid "This model is not available. Pick another one in Preferences."
+msgstr "Bu model kullanılamıyor. Tercihler’den başka bir model seçin."
+
+#: app/window.js:425
+msgid "Rate limit reached. Wait a moment and try again."
+msgstr "İstek sınırına ulaşıldı. Biraz bekleyip tekrar deneyin."
+
+#: app/window.js:426
+msgid "Something went wrong:"
+msgstr "Bir şeyler ters gitti:"
+
+#: extension/esm/extension.js:116 extension/esm/extension.js:131
+#: extension/esm/extension.js:139 extension/esm/prefs.js:21
+#: extension/legacy/extension.js:116 extension/legacy/extension.js:131
+#: extension/legacy/extension.js:139 extension/legacy/prefs.js:24
+msgid "AI Assistant"
+msgstr "Yapay Zeka Asistanı"
+
+#: extension/esm/extension.js:116 extension/legacy/extension.js:116
+msgid "Could not find “gjs”. Please install the gjs package."
+msgstr "“gjs” bulunamadı. Lütfen gjs paketini kurun."
+
+#: extension/esm/extension.js:148 extension/legacy/extension.js:148
+msgid "Open"
+msgstr "Aç"
+
+#: extension/esm/prefs.js:22 extension/legacy/prefs.js:25
+msgid ""
+"API keys, model, system prompt and everything else are set in the assistant "
+"itself."
+msgstr "API anahtarları, model, sistem istemi ve diğer her şey asistanın kendi ayarlarında."
+
+#: extension/esm/prefs.js:25 extension/legacy/prefs.js:28
+msgid "Open assistant settings"
+msgstr "Asistan ayarlarını aç"

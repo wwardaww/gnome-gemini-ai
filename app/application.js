@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+// Single-instance application. The shell extension talks to it over D-Bus
+// (org.freedesktop.Application.ActivateAction) or by launching
+// `gjs -m app/main.js --toggle`, which forwards to the running instance.
+
+import GObject from 'gi://GObject';
+import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
+import Gdk from 'gi://Gdk';
+import Gtk from 'gi://Gtk';
+import Adw from 'gi://Adw';
+
+import {APP_ID, APP_NAME, PROJECT_URL, ROOT_DIR, VERSION, getSettings} from './config.js';
+import {migrateLegacyKey} from './secrets.js';
+import {ChatWindow} from './window.js';
+import {PreferencesWindow} from './preferences.js';
+import {_} from './i18n.js';
+
+export const Application = GObject.registerClass(
+class Application extends Adw.Application {
+    _init() {
+        super._init({
+            application_id: APP_ID,
+            flags: Gio.ApplicationFlags.HANDLES_COMMAND_LINE,
+        });
+        this._held = false;
+
+        this.add_main_option('toggle', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
+            'Show the window, or hide it if it is focused', null);
+        this.add_main_option('preferences', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
+            'Open preferences', null);
+        this.add_main_option('new-chat', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
+            'Start a new conversation', null);
+        this.add_main_option('background', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
+            'Start without showing the window', null);
+    }
+
+    vfunc_startup() {
+        super.vfunc_startup();
+        this.settings = getSettings();
+        migrateLegacyKey(this.settings).catch(logError);
+
+        const display = Gdk.Display.get_default();
+        const icons = Gtk.IconTheme.get_for_display(display);
+        icons.add_search_path(GLib.build_filenamev([ROOT_DIR, 'data', 'icons']));
+
+        const css = new Gtk.CssProvider();
+        css.load_from_path(GLib.build_filenamev([ROOT_DIR, 'app', 'style.css']));
+        Gtk.StyleContext.add_provider_for_display(display, css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+
+        this._addAction('show', () => this.showWindow());
+        this._addAction('hide', () => this._window?.close());
+        this._addAction('toggle', () => this.toggleWindow());
+        this._addAction('new-chat', () => {
+            this.showWindow();
+            this._window.newConversation();
+        });
+        this._addAction('preferences', () => this.showPreferences());
+        this._addAction('about', () => this._showAbout());
+        this._addAction('quit', () => this._quit());
+        this._addAction('history-changed', () => this._window?.refreshHistory());
+        this.set_accels_for_action('app.new-chat', ['<Control>n']);
+        this.set_accels_for_action('app.preferences', ['<Control>comma']);
+        this.set_accels_for_action('app.quit', ['<Control>q']);
+
+        this._updateHold();
+        this.settings.connect('changed::keep-running', () => this._updateHold());
+    }
+
+    _addAction(name, callback) {
+        const action = new Gio.SimpleAction({name});
+        action.connect('activate', () => callback());
+        this.add_action(action);
+    }
+
+    _updateHold() {
+        const keep = this.settings.get_boolean('keep-running');
+        if (keep && !this._held) {
+            this.hold();
+            this._held = true;
+        } else if (!keep && this._held) {
+            this.release();
+            this._held = false;
+        }
+    }
+
+    _quit() {
+        if (this._held) {
+            this.release();
+            this._held = false;
+        }
+        this._window?.destroy();
+        this._window = null;
+        this.quit();
+    }
+
+    _ensureWindow() {
+        if (!this._window) {
+            this._window = new ChatWindow({application: this, settings: this.settings});
+            this._window.connect('destroy', () => {
+                this._window = null;
+            });
+        }
+        return this._window;
+    }
+
+    showWindow() {
+        const win = this._ensureWindow();
+        win.present();
+        win.refreshSetupState();
+        win.focusInput();
+    }
+
+    toggleWindow() {
+        if (this._window?.visible && this._window.is_active)
+            this._window.close();
+        else
+            this.showWindow();
+    }
+
+    showPreferences() {
+        const parent = this._window?.visible ? this._window : null;
+        const prefs = new PreferencesWindow({
+            settings: this.settings,
+            application: this,
+            transient_for: parent,
+            modal: !!parent,
+        });
+        prefs.connect('close-request', () => {
+            this._window?.refreshSetupState();
+            return false;
+        });
+        prefs.present();
+    }
+
+    _showAbout() {
+        const common = {
+            transient_for: this._window,
+            modal: true,
+            version: VERSION,
+            license_type: Gtk.License.GPL_2_0,
+            website: PROJECT_URL,
+        };
+        if (Adw.AboutWindow) {
+            new Adw.AboutWindow({
+                ...common,
+                application_name: APP_NAME,
+                application_icon: 'ai-assistant-symbolic',
+                developer_name: 'Arda',
+                issue_url: `${PROJECT_URL}/issues`,
+                comments: _('An AI assistant for the GNOME desktop. Not affiliated with Google or Anthropic.'),
+            }).present();
+        } else {
+            new Gtk.AboutDialog({
+                ...common,
+                program_name: APP_NAME,
+                logo_icon_name: 'ai-assistant-symbolic',
+                authors: ['Arda'],
+                comments: _('An AI assistant for the GNOME desktop. Not affiliated with Google or Anthropic.'),
+            }).present();
+        }
+    }
+
+    vfunc_activate() {
+        this.showWindow();
+    }
+
+    vfunc_command_line(commandLine) {
+        const options = commandLine.get_options_dict();
+        if (options.contains('preferences'))
+            this.showPreferences();
+        else if (options.contains('new-chat'))
+            this.activate_action('new-chat', null);
+        else if (options.contains('toggle'))
+            this.toggleWindow();
+        else if (!options.contains('background'))
+            this.showWindow();
+        return 0;
+    }
+});

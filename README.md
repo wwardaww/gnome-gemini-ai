@@ -1,51 +1,74 @@
-# Gemini Ai Chat for Gnome (4+)
+# AI Assistant for GNOME
 
-This Add-on is using gemini 1.0 pro model for chatting.
+> Working name. The project used to be "Gemini AI ChatBot"; a new name and logo are coming.
 
-## Using Gemini API Key
+A native AI assistant for the GNOME desktop. Click the icon in the top bar or press **Super+C** and a chat window opens. It is a GTK 4 / libadwaita app, so it follows your theme (light/dark, accent colour, Yaru on Ubuntu) without any custom styling.
 
-1. Go to [Google Ai](https://ai.google.dev/) and click the `Get API key in Google AI studio`
-2. On [API key page](https://aistudio.google.com/app/apikey) you can create new api key for gemini
-   1. **Note:** if you are planing to use vertex api choose `create new project`
-3. Copy the api key to addon settings
-4. All done!
+Version 3 is a full rewrite. The old Rust "Advanced UI", the Vertex mode and the IP-based location lookup are gone.
 
-## Using Vertex API (ADVANCE)
+## Supported systems
 
-**Note that:** Vertex api is a SaaS (paid service) from Google so you will pay your own queries and  you should know theese:
+| Ubuntu | GNOME Shell | Extension build |
+|---|---|---|
+| 22.04 LTS | 42 | `legacy` (GNOME 42–44) |
+| 24.04 LTS | 46 | `modern` (GNOME 45–50) |
+| 26.04 LTS | 50 | `modern` (GNOME 45–50) |
 
-* Basic knowledge about Google Developer Console
-* Basic knowledge about installing packages via terminal
-* Basic knowledge about Google billing
+Other distributions with GNOME 42–50 work the same way. The chat app needs `gjs`, GTK 4 and libadwaita, which every GNOME 42+ desktop already has.
 
-### Installing
+## Backends
 
-1. create billing information
-2. knowledge to gcloud-cli. ref: [Install the gcloud CLI](https://cloud.google.com/sdk/docs/install)
-3. Shortcut for Auth: If you test the vertex api from you account it will generate Auth credential. ref:
-   * https://console.developers.google.com/apis/api/aiplatform.googleapis.com/overview?project=`PROJECT_ID`
-   * if you create new project on Google Ai site you can learn your `PROJECT_ID` from [Google Dev Console](https://console.cloud.google.com/cloud-resource-manager)
-4. After the installization of `gcloud-cli` you need to login via: `gcloud auth login`
-5. Once you login via cli you need to follow theese steps (1-3) on your local: [Vertex AI Gemini API Beginner Guide](https://cloud.google.com/vertex-ai/generative-ai/docs/start/quickstarts/quickstart-multimodal?cloudshell=true#gemini-beginner-samples-drest)
-6. Finally you can create JWT key by: `gcloud auth application-default print-access-token` on terminal
-   * **Note:** You need to create manually JWT, Once you set the key to `Gemini API key` on addon settings, the addon will automaticly create new JWT's when token was expired
+- **Gemini** with your own API key. Get one for free at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and paste it into Preferences. The model list is loaded from Google, and the default `gemini-flash-latest` always points to Google's newest Flash model. Optional "Search the web" uses Google Search grounding.
+- More backends (your own Claude Code login, Anthropic API key, OpenAI-compatible and local models) are planned.
 
-## Additional infos
+The API key is stored in the GNOME keyring, not in plain settings. Conversations are saved as JSON in `~/.local/share/ai-assistant/chats/` (you can turn this off).
 
-### Diffrence between Gemini API and Vertex API
+## Features
 
-Vertex has internet access and it can be search on internet but Gemini API has no internet accsess and model update date is **(06-2023)** so it can not react to recent events. Basicly Gemini is free but outdated, Vertex is paid, outated but it can search  on internet when info isn't in the model.
+- Streaming answers with Markdown: headings, lists, tables, quotes, links and code blocks with a copy button
+- Selectable text, copy whole answer
+- Conversation history, new chat (Ctrl+N), preferences (Ctrl+,)
+- Global shortcut (default Super+C, configurable), left click on the top bar icon toggles the window, right click shows a small menu
+- Stays in the background after closing so it reopens instantly (can be turned off)
+- Editable system prompt with a neutral default
+- Translations: Turkish
 
-### Prices for Vertex API (03-2024)
+## How it is built
 
-`GCP > Cloud AI and Industry Solutions > Vertex AI Model Garden > Language > Gemini > Gemini Pro`
+```
+extension/legacy/   GNOME 42-44 launcher (top bar icon, shortcut)
+extension/esm/      GNOME 45-50 launcher (same code, ES modules)
+app/                the chat app: GTK 4 + libadwaita, plain GJS, shared by both
+app/backends/       one file per AI provider
+schemas/  po/  data/icons/
+scripts/build.sh    builds dist/ai-assistant-legacy.zip and dist/ai-assistant-modern.zip
+```
 
-Per Unit 1K output: **0.00036$**
+The extension only draws the icon, registers the shortcut and starts or toggles the app over D-Bus (`io.github.wwardaww.AIAssistant`). extensions.gnome.org does not allow GTK inside GNOME Shell or bundled binaries, so the chat lives in a separate GJS process.
 
-Per Unit 1K input: **0.00012$**
+You can also drive the app from a terminal or your own shortcut:
 
-* According the google Per unit means:
-  > * The SKU's pricing tier unit quantity. For example, if the tier price is \$1 per 1000000 Bytes, then this column will show 1000000.
+```bash
+gjs -m ~/.local/share/gnome-shell/extensions/geminiaiubuntu@arda.com/app/main.js --toggle
+# other options: --new-chat, --preferences, --background
+```
 
-**For reference:** When I developed this addon, I sent 248 requests (it means 248 inputs and 248 outputs) and the cost was **0.019$.**
+## Development
 
+```bash
+glib-compile-schemas schemas/
+AI_ASSISTANT_FAKE_BACKEND=1 gjs -m app/main.js   # run the app with a fake offline backend
+gjs -m tests/run.js                               # unit tests (no display needed)
+npm install && npx eslint .                       # lint
+scripts/build.sh                                  # build both EGO zips into dist/
+scripts/install-local.sh                          # build + install the right zip for this machine
+scripts/update-po.sh                              # refresh po/geminiaiubuntu.pot and the .po files
+```
+
+Testing the extension: on GNOME 45–48 use `dbus-run-session -- gnome-shell --nested --wayland`; on 49+ nested mode is gone, use `dbus-run-session -- gnome-shell --devkit --wayland` or a VM.
+
+## License
+
+GPL-2.0-or-later. See [LICENSE](LICENSE).
+
+This project is not affiliated with, funded by, or associated with Google or Anthropic.

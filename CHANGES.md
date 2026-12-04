@@ -1,4 +1,17 @@
 # CHANGES
+
+## 3.0.0 (rewrite, unreleased)
+
+* Complete rewrite as a native GTK 4 / libadwaita app with a thin GNOME Shell extension. Follows your theme, no custom CSS.
+* One code base for Ubuntu 22.04 (GNOME 42), 24.04 (GNOME 46) and 26.04 (GNOME 50): two small launchers (GNOME 42-44 and 45-50) share the same app.
+* Removed the Rust "Advanced UI", Vertex mode, the IP location lookup and the old date/location system prompt ([#19](https://github.com/wwardaww/gnome-gemini-ai/issues/19)).
+* Gemini: streaming answers, model list loaded from Google, default `gemini-flash-latest` (fixes [#21](https://github.com/wwardaww/gnome-gemini-ai/issues/21), [#22](https://github.com/wwardaww/gnome-gemini-ai/issues/22)), optional web search.
+* API key moved to the GNOME keyring (migrated automatically from older versions).
+* The top bar icon appears immediately ([#14](https://github.com/wwardaww/gnome-gemini-ai/issues/14)), works with libsoup 2 and 3 ([#12](https://github.com/wwardaww/gnome-gemini-ai/issues/12)), and the window reopens instantly ([#23](https://github.com/wwardaww/gnome-gemini-ai/issues/23)).
+* Global shortcut (default Super+C), conversation history, editable system prompt.
+* Source on GitHub now matches what is published ([#13](https://github.com/wwardaww/gnome-gemini-ai/issues/13)). Added LICENSE (GPL-2.0-or-later), build script and CI.
+* Dutch and Korean translations of the old UI no longer apply to the new strings; thanks to [@Vistaus](https://github.com/Vistaus) and [@hywol](https://github.com/hywol) for them, new translations are welcome.
+
 ## UI 2.6 Update 
 * some html tags get corrupt via process md -> html -> string -> crypted binary -> string -> html X, FIXED.
  [Update UI](https://github.com/wwardaww/gnome-gemini-ai/releases/latest)
