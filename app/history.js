@@ -5,6 +5,7 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 import {CHATS_DIR} from './config.js';
+import {forHistory} from './attachments.js';
 
 export function newConversation() {
     const now = Date.now();
@@ -33,7 +34,13 @@ export function save(conversation) {
     GLib.mkdir_with_parents(CHATS_DIR, 0o700);
     conversation.updated = Date.now();
     conversation.title = titleFor(conversation);
-    GLib.file_set_contents(pathFor(conversation.id), JSON.stringify(conversation));
+    const stored = {
+        ...conversation,
+        messages: conversation.messages.map(m => m.attachments
+            ? {...m, attachments: m.attachments.map(forHistory)}
+            : m),
+    };
+    GLib.file_set_contents(pathFor(conversation.id), JSON.stringify(stored));
 }
 
 export function load(id) {

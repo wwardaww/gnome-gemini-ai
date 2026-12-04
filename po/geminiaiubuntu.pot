@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:25+0000\n"
+"POT-Creation-Date: 2026-12-04 22:36+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -27,19 +27,23 @@ msgid ""
 "Anthropic."
 msgstr ""
 
-#: app/messageView.js:68
+#: app/attachmentBar.js:68
+msgid "Remove"
+msgstr ""
+
+#: app/messageView.js:70
 msgid "Code"
 msgstr ""
 
-#: app/messageView.js:73
+#: app/messageView.js:75
 msgid "Copy code"
 msgstr ""
 
-#: app/messageView.js:208
+#: app/messageView.js:211
 msgid "Copy answer"
 msgstr ""
 
-#: app/preferences.js:32 app/window.js:97 extension/esm/extension.js:170
+#: app/preferences.js:32 app/window.js:105 extension/esm/extension.js:170
 #: extension/legacy/extension.js:170
 msgid "Preferences"
 msgstr ""
@@ -138,11 +142,11 @@ msgstr ""
 msgid "Checking…"
 msgstr ""
 
-#: app/preferences.js:170 app/window.js:240
+#: app/preferences.js:170 app/window.js:426
 msgid "Sign in"
 msgstr ""
 
-#: app/preferences.js:171 app/window.js:232
+#: app/preferences.js:171 app/window.js:418
 msgid "How to install"
 msgstr ""
 
@@ -260,7 +264,7 @@ msgstr ""
 msgid "Delete all saved conversations"
 msgstr ""
 
-#: app/preferences.js:300 app/window.js:343
+#: app/preferences.js:300 app/window.js:529
 msgid "Delete"
 msgstr ""
 
@@ -268,166 +272,207 @@ msgstr ""
 msgid "All conversations deleted"
 msgstr ""
 
-#: app/window.js:71 extension/esm/extension.js:168
+#: app/window.js:79 extension/esm/extension.js:168
 #: extension/legacy/extension.js:168
 msgid "New conversation"
 msgstr ""
 
-#: app/window.js:91
+#: app/window.js:99
 msgid "Previous conversations"
 msgstr ""
 
-#: app/window.js:98
+#: app/window.js:106
 msgid "About"
 msgstr ""
 
-#: app/window.js:99
+#: app/window.js:107
 msgid "Quit"
 msgstr ""
 
-#: app/window.js:103
+#: app/window.js:111
 msgid "Main menu"
 msgstr ""
 
-#: app/window.js:119
+#: app/window.js:127
 msgid "How can I help?"
 msgstr ""
 
-#: app/window.js:120
+#: app/window.js:128
 msgid "Ask anything. Press Enter to send and Shift+Enter for a new line."
 msgstr ""
 
-#: app/window.js:170 app/window.js:375
+#: app/window.js:178 app/window.js:561
 msgid "Send"
 msgstr ""
 
+#: app/window.js:197
+msgid "Attach Files…"
+msgstr ""
+
+#: app/window.js:198
+msgid "Take Screenshot…"
+msgstr ""
+
 #: app/window.js:199
+msgid "Paste Image"
+msgstr ""
+
+#: app/window.js:202
+msgid "Attach"
+msgstr ""
+
+#: app/window.js:243
+msgid "There is no image or file on the clipboard"
+msgstr ""
+
+#: app/window.js:264
+msgid "Folders cannot be attached"
+msgstr ""
+
+#: app/window.js:270
+#, javascript-format
+msgid "Could not attach %s"
+msgstr ""
+
+#: app/window.js:277 app/window.js:294
+msgid "Attach Files"
+msgstr ""
+
+#: app/window.js:322
+msgid "Could not take a screenshot"
+msgstr ""
+
+#: app/window.js:365
+msgid "Could not paste the image"
+msgstr ""
+
+#: app/window.js:385
 msgid "default model"
 msgstr ""
 
-#: app/window.js:230
+#: app/window.js:416
 msgid "Install Claude Code"
 msgstr ""
 
-#: app/window.js:231
+#: app/window.js:417
 msgid ""
 "This option uses your own Claude Code installation and your own Claude "
 "login. Install Claude Code first, or pick another provider in Preferences."
 msgstr ""
 
-#: app/window.js:238
+#: app/window.js:424
 msgid "Sign in to Claude Code"
 msgstr ""
 
-#: app/window.js:239
+#: app/window.js:425
 msgid ""
 "Claude Code will open in a terminal and ask you to sign in with your Claude "
 "account in the browser. This app never sees your login."
 msgstr ""
 
-#: app/window.js:248
+#: app/window.js:434
 msgid "Add your API key"
 msgstr ""
 
-#: app/window.js:250
+#: app/window.js:436
 msgid "Paste an Anthropic API key in Preferences to start chatting."
 msgstr ""
 
-#: app/window.js:251
+#: app/window.js:437
 msgid "Paste a Gemini API key in Preferences to start chatting."
 msgstr ""
 
-#: app/window.js:252
+#: app/window.js:438
 msgid "Open Preferences"
 msgstr ""
 
-#: app/window.js:302
+#: app/window.js:488
 msgid "Could not open that conversation"
 msgstr ""
 
-#: app/window.js:323
+#: app/window.js:509
 msgid "No saved conversations yet"
 msgstr ""
 
-#: app/window.js:335
+#: app/window.js:521
 msgid "Untitled"
 msgstr ""
 
-#: app/window.js:375
+#: app/window.js:561
 msgid "Stop"
 msgstr ""
 
-#: app/window.js:390
+#: app/window.js:576
 msgid "Finish the setup first"
 msgstr ""
 
-#: app/window.js:446
+#: app/window.js:632
 msgid "Stopped."
 msgstr ""
 
-#: app/window.js:474
+#: app/window.js:660
 msgid "No API key set. Add one in Preferences."
 msgstr ""
 
-#: app/window.js:476
+#: app/window.js:662
 msgid "Claude Code was not found. Install it, or set its path in Preferences."
 msgstr ""
 
-#: app/window.js:478
+#: app/window.js:664
 msgid "Claude Code is not signed in. Use “Sign in” in Preferences."
 msgstr ""
 
-#: app/window.js:480
+#: app/window.js:666
 msgid "The model declined to answer this request."
 msgstr ""
 
-#: app/window.js:483
+#: app/window.js:669
 msgid "the request was rejected. Check your API key and model in Preferences."
 msgstr ""
 
-#: app/window.js:485
+#: app/window.js:671
 msgid "This model is not available. Pick another one in Preferences."
 msgstr ""
 
-#: app/window.js:487
+#: app/window.js:673
 msgid "Rate limit reached or service busy. Wait a moment and try again."
 msgstr ""
 
-#: app/window.js:488
+#: app/window.js:674
 msgid "Something went wrong:"
 msgstr ""
 
-#: app/window.js:497
+#: app/window.js:683
 #, javascript-format
 msgid "Reading %s…"
 msgstr ""
 
-#: app/window.js:497
+#: app/window.js:683
 msgid "Reading a file…"
 msgstr ""
 
-#: app/window.js:500
+#: app/window.js:686
 #, javascript-format
 msgid "Editing %s…"
 msgstr ""
 
-#: app/window.js:500
+#: app/window.js:686
 msgid "Editing a file…"
 msgstr ""
 
-#: app/window.js:503
+#: app/window.js:689
 msgid "Searching files…"
 msgstr ""
 
-#: app/window.js:506
+#: app/window.js:692
 msgid "Searching the web…"
 msgstr ""
 
-#: app/window.js:508
+#: app/window.js:694
 msgid "Opening a web page…"
 msgstr ""
 
-#: app/window.js:510
+#: app/window.js:696
 msgid "Working…"
 msgstr ""
 

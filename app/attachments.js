@@ -81,10 +81,13 @@ export function attachmentAsText(a) {
     return `Attached file "${a.name}" at ${a.path} (${a.mime}, ${a.size} bytes). Its content is not included.`;
 }
 
-/** Light copy for saving in history: keep inline data only for images. */
+/**
+ * Light copy for saving in history. Inline data is dropped when the file is
+ * on disk, because `rehydrate` reads it again before it is sent.
+ */
 export function forHistory(a) {
     const copy = {...a};
-    if (!isImage(a))
+    if (copy.path || !isImage(a))
         delete copy.data;
     return copy;
 }

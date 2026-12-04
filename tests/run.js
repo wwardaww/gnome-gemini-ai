@@ -5,6 +5,7 @@ import {parse, inlineToMarkup} from '../app/markdown.js';
 import {buildRequest, chunkText, toContents} from '../app/backends/gemini.js';
 import * as Anthropic from '../app/backends/anthropic.js';
 import * as ClaudeCode from '../app/backends/claudeCode.js';
+import * as Attachments from '../app/attachments.js';
 
 let failed = 0;
 let passed = 0;
@@ -75,6 +76,14 @@ eq(ClaudeCode.buildArgs({allowEdits: true})[ClaudeCode.buildArgs({allowEdits: tr
 const cc = ClaudeCode.buildContent({text: 'hi', attachments: [{name: 'a.png', mime: 'image/png', data: 'AAA'}, {name: 'r.txt', mime: 'text/plain', path: '/tmp/r.txt'}]}, 'earlier');
 eq(cc.map(b => b.type), ['image', 'text', 'text'], 'cc content blocks');
 eq(cc[2].text, 'earlier\n\nhi', 'cc preamble');
+
+// Attachments
+const hist = Attachments.forHistory({name: 'p.png', mime: 'image/png', path: '/tmp/p.png', data: 'AAA'});
+eq(hist.data, undefined, 'history drops data when file is on disk');
+eq(Attachments.forHistory({name: 'p.png', mime: 'image/png', data: 'AAA'}).data, 'AAA', 'history keeps data without path');
+const readme = Attachments.fromPath(`${import.meta.url.replace('file://', '').replace(/tests\/run\.js$/, '')}README.md`);
+eq([readme.mime, Boolean(readme.data)], ['text/markdown', true], 'text file attached inline');
+eq(Attachments.rehydrate({...readme, data: undefined}).data, readme.data, 'rehydrate reads file again');
 
 print(`${passed} passed, ${failed} failed`);
 System.exit(failed ? 1 : 0);

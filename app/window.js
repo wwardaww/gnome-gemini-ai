@@ -10,12 +10,20 @@ import Adw from 'gi://Adw';
 
 import {APP_NAME, getSystemPrompt} from './config.js';
 import {MODEL_KEY} from './backends/index.js';
-import {rehydrate} from './attachments.js';
+import {fromPath, fromPngBytes, rehydrate} from './attachments.js';
+import {AttachmentBar} from './attachmentBar.js';
+import {takeScreenshot} from './screenshot.js';
 import {MessageView} from './messageView.js';
 import * as History from './history.js';
 import {_} from './i18n.js';
 
 const RENDER_INTERVAL_MS = 60;
+
+function mimeTypes(formats) {
+    const result = formats.get_mime_types();
+    // Some GJS versions return [array, length].
+    return (Array.isArray(result?.[0]) ? result[0] : result) ?? [];
+}
 
 export const ChatWindow = GObject.registerClass(
 class ChatWindow extends Adw.ApplicationWindow {
@@ -179,9 +187,38 @@ class ChatWindow extends Adw.ApplicationWindow {
                 this._send();
         });
 
-        const inputBox = new Gtk.Box({spacing: 6, css_classes: ['card', 'input-box']});
-        inputBox.append(inputScroller);
-        inputBox.append(this._sendButton);
+        this._attachmentBar = new AttachmentBar();
+        this._input.connect('paste-clipboard', view => {
+            if (this._pasteFromClipboard({onlyIfNotText: true}))
+                GObject.signal_stop_emission_by_name(view, 'paste-clipboard');
+        });
+
+        const attachMenu = new Gio.Menu();
+        attachMenu.append(_('Attach Files…'), 'win.attach-files');
+        attachMenu.append(_('Take Screenshot…'), 'win.attach-screenshot');
+        attachMenu.append(_('Paste Image'), 'win.paste-image');
+        const attachButton = new Gtk.MenuButton({
+            icon_name: 'mail-attachment-symbolic',
+            tooltip_text: _('Attach'),
+            menu_model: attachMenu,
+            css_classes: ['flat', 'circular'],
+            valign: Gtk.Align.END,
+            margin_bottom: 4,
+            direction: Gtk.ArrowType.UP,
+        });
+        this._addAttachActions();
+        this._setupDrop();
+
+        const inputRow = new Gtk.Box({spacing: 6});
+        inputRow.append(attachButton);
+        inputRow.append(inputScroller);
+        inputRow.append(this._sendButton);
+        const inputBox = new Gtk.Box({
+            orientation: Gtk.Orientation.VERTICAL,
+            css_classes: ['card', 'input-box'],
+        });
+        inputBox.append(this._attachmentBar);
+        inputBox.append(inputRow);
         const inputBar = new Adw.Clamp({
             maximum_size: 820,
             child: inputBox,
@@ -191,6 +228,155 @@ class ChatWindow extends Adw.ApplicationWindow {
             margin_top: 6,
         });
         root.append(inputBar);
+    }
+
+    _addAttachActions() {
+        const add = (name, callback) => {
+            const action = new Gio.SimpleAction({name});
+            action.connect('activate', () => callback());
+            this.add_action(action);
+        };
+        add('attach-files', () => this._chooseFiles());
+        add('attach-screenshot', () => this._attachScreenshot());
+        add('paste-image', () => {
+            if (!this._pasteFromClipboard({onlyIfNotText: false}))
+                this.toast(_('There is no image or file on the clipboard'));
+        });
+    }
+
+    _setupDrop() {
+        const target = Gtk.DropTarget.new(Gdk.FileList.$gtype, Gdk.DragAction.COPY);
+        target.connect('drop', (_t, value) => {
+            const files = value?.get_files?.() ?? [];
+            this._attachFiles(files);
+            return files.length > 0;
+        });
+        this.add_controller(target);
+    }
+
+    _attachFiles(files) {
+        for (const file of files) {
+            const path = file.get_path();
+            if (!path)
+                continue;
+            try {
+                if (GLib.file_test(path, GLib.FileTest.IS_DIR)) {
+                    this.toast(_('Folders cannot be attached'));
+                    continue;
+                }
+                this._attachmentBar.add(fromPath(path));
+            } catch (e) {
+                logError(e, `Could not attach ${path}`);
+                this.toast(_('Could not attach %s').format(file.get_basename()));
+            }
+        }
+    }
+
+    _chooseFiles() {
+        if (Gtk.FileDialog) {
+            const dialog = new Gtk.FileDialog({title: _('Attach Files'), modal: true});
+            dialog.open_multiple(this, null, (_d, res) => {
+                try {
+                    const list = dialog.open_multiple_finish(res);
+                    const files = [];
+                    for (let i = 0; i < list.get_n_items(); i++)
+                        files.push(list.get_item(i));
+                    this._attachFiles(files);
+                } catch (e) {
+                    if (!e.matches?.(Gtk.DialogError, Gtk.DialogError.DISMISSED))
+                        logError(e);
+                }
+            });
+            return;
+        }
+        // GTK < 4.10 (Ubuntu 22.04)
+        const chooser = new Gtk.FileChooserNative({
+            title: _('Attach Files'),
+            transient_for: this,
+            modal: true,
+            action: Gtk.FileChooserAction.OPEN,
+            select_multiple: true,
+        });
+        chooser.connect('response', (_c, response) => {
+            if (response === Gtk.ResponseType.ACCEPT) {
+                const list = chooser.get_files();
+                const files = [];
+                for (let i = 0; i < list.get_n_items(); i++)
+                    files.push(list.get_item(i));
+                this._attachFiles(files);
+            }
+            chooser.destroy();
+        });
+        chooser.show();
+    }
+
+    async _attachScreenshot() {
+        // Hide the window so it is not in the way of the picture.
+        this.hide();
+        try {
+            const path = await takeScreenshot({interactive: true});
+            this._attachmentBar.add(fromPath(path));
+        } catch (e) {
+            if (e.code !== 'CANCELLED') {
+                logError(e, 'Screenshot failed');
+                this.toast(_('Could not take a screenshot'));
+            }
+        } finally {
+            this.present();
+            this._input.grab_focus();
+        }
+    }
+
+    /**
+     * Attach files or an image from the clipboard.
+     *
+     * @param {object} options
+     * @param {boolean} options.onlyIfNotText leave plain text to the normal paste
+     * @returns {boolean} true if the clipboard is being handled here
+     */
+    _pasteFromClipboard({onlyIfNotText}) {
+        const clipboard = this.get_clipboard();
+        const formats = clipboard.get_formats();
+        const hasFiles = formats.contain_gtype(Gdk.FileList.$gtype) ||
+            formats.contain_mime_type('text/uri-list');
+        const hasImage = formats.contain_gtype(Gdk.Texture.$gtype) ||
+            mimeTypes(formats).some(m => m.startsWith('image/'));
+        const hasText = formats.contain_mime_type('text/plain') ||
+            formats.contain_mime_type('text/plain;charset=utf-8');
+
+        if (hasFiles) {
+            clipboard.read_value_async(Gdk.FileList.$gtype, GLib.PRIORITY_DEFAULT, null, (_c, res) => {
+                try {
+                    const value = clipboard.read_value_finish(res);
+                    this._attachFiles(value?.get_files?.() ?? []);
+                } catch (e) {
+                    logError(e, 'Could not paste files');
+                }
+            });
+            return true;
+        }
+        if (hasImage && !(onlyIfNotText && hasText)) {
+            clipboard.read_texture_async(null, (_c, res) => {
+                try {
+                    const texture = clipboard.read_texture_finish(res);
+                    this._attachmentBar.add(fromPngBytes(texture.save_to_png_bytes(), 'pasted'));
+                } catch (e) {
+                    logError(e, 'Could not paste image');
+                    this.toast(_('Could not paste the image'));
+                }
+            });
+            return true;
+        }
+        return false;
+    }
+
+    _takeAttachments() {
+        return this._attachmentBar.take();
+    }
+
+    _restoreAttachments(attachments) {
+        for (const a of attachments)
+            this._attachmentBar.add(a);
     }
 
     _updateSubtitle() {
@@ -381,14 +567,14 @@ class ChatWindow extends Adw.ApplicationWindow {
             return;
         const buffer = this._input.buffer;
         const text = buffer.text.trim();
-        const attachments = this._takeAttachments?.() ?? [];
+        const attachments = this._takeAttachments();
         if (!text && !attachments.length)
             return;
         if (!this._ready) {
             await this.refreshSetupState();
             if (!this._ready) {
                 this.toast(_('Finish the setup first'));
-                this._restoreAttachments?.(attachments);
+                this._restoreAttachments(attachments);
                 return;
             }
         }

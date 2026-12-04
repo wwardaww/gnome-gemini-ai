@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:25+0000\n"
+"POT-Creation-Date: 2026-12-04 22:36+0000\n"
 "PO-Revision-Date: 2026-12-04 22:10+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Turkish\n"
@@ -29,19 +29,23 @@ msgstr ""
 "GNOME masaüstü için bir yapay zeka asistanı. Google veya Anthropic ile "
 "bağlantısı yoktur."
 
-#: app/messageView.js:68
+#: app/attachmentBar.js:68
+msgid "Remove"
+msgstr "Kaldır"
+
+#: app/messageView.js:70
 msgid "Code"
 msgstr "Kod"
 
-#: app/messageView.js:73
+#: app/messageView.js:75
 msgid "Copy code"
 msgstr "Kodu kopyala"
 
-#: app/messageView.js:208
+#: app/messageView.js:211
 msgid "Copy answer"
 msgstr "Cevabı kopyala"
 
-#: app/preferences.js:32 app/window.js:97 extension/esm/extension.js:170
+#: app/preferences.js:32 app/window.js:105 extension/esm/extension.js:170
 #: extension/legacy/extension.js:170
 msgid "Preferences"
 msgstr "Tercihler"
@@ -73,7 +77,9 @@ msgstr "Claude API"
 msgid ""
 "Uses your own Anthropic API key from platform.claude.com. Usage is billed to "
 "that key."
-msgstr "platform.claude.com’dan aldığınız kendi Anthropic API anahtarınızı kullanır. Kullanım o anahtara faturalanır."
+msgstr ""
+"platform.claude.com’dan aldığınız kendi Anthropic API anahtarınızı kullanır. "
+"Kullanım o anahtara faturalanır."
 
 #: app/preferences.js:59
 msgid "Lets Claude search the web (billed per search)"
@@ -132,7 +138,10 @@ msgid ""
 "Runs your own Claude Code installation with your own Claude login (Pro, Max, "
 "Team, Enterprise or Console). This app never sees or stores your login. Not "
 "affiliated with Anthropic."
-msgstr "Kendi Claude Code kurulumunuzu kendi Claude girişinizle (Pro, Max, Team, Enterprise veya Console) çalıştırır. Bu uygulama girişinizi hiçbir zaman görmez ve saklamaz. Anthropic ile bağlantısı yoktur."
+msgstr ""
+"Kendi Claude Code kurulumunuzu kendi Claude girişinizle (Pro, Max, Team, "
+"Enterprise veya Console) çalıştırır. Bu uygulama girişinizi hiçbir zaman "
+"görmez ve saklamaz. Anthropic ile bağlantısı yoktur."
 
 #: app/preferences.js:169
 msgid "Status"
@@ -142,11 +151,11 @@ msgstr "Durum"
 msgid "Checking…"
 msgstr "Kontrol ediliyor…"
 
-#: app/preferences.js:170 app/window.js:240
+#: app/preferences.js:170 app/window.js:426
 msgid "Sign in"
 msgstr "Giriş yap"
 
-#: app/preferences.js:171 app/window.js:232
+#: app/preferences.js:171 app/window.js:418
 msgid "How to install"
 msgstr "Nasıl kurulur"
 
@@ -171,7 +180,9 @@ msgstr "Giriş yapıldı (%s), sürüm %s"
 #: app/preferences.js:194
 msgid ""
 "opus, sonnet, haiku or a full model id. Empty uses Claude Code’s default."
-msgstr "opus, sonnet, haiku veya tam model kimliği. Boş bırakılırsa Claude Code’un varsayılanı kullanılır."
+msgstr ""
+"opus, sonnet, haiku veya tam model kimliği. Boş bırakılırsa Claude Code’un "
+"varsayılanı kullanılır."
 
 #: app/preferences.js:201
 msgid "Allow editing files"
@@ -181,7 +192,9 @@ msgstr "Dosya düzenlemeye izin ver"
 msgid ""
 "Off: Claude Code can only read files and search the web. On: it can also "
 "edit and create files. It never runs commands."
-msgstr "Kapalı: Claude Code yalnızca dosya okuyabilir ve internette arama yapabilir. Açık: dosya düzenleyip oluşturabilir de. Hiçbir zaman komut çalıştırmaz."
+msgstr ""
+"Kapalı: Claude Code yalnızca dosya okuyabilir ve internette arama yapabilir. "
+"Açık: dosya düzenleyip oluşturabilir de. Hiçbir zaman komut çalıştırmaz."
 
 #: app/preferences.js:205
 msgid "Path to claude"
@@ -267,7 +280,7 @@ msgstr "Yalnızca bu bilgisayarda saklanır"
 msgid "Delete all saved conversations"
 msgstr "Kayıtlı tüm konuşmaları sil"
 
-#: app/preferences.js:300 app/window.js:343
+#: app/preferences.js:300 app/window.js:529
 msgid "Delete"
 msgstr "Sil"
 
@@ -275,166 +288,215 @@ msgstr "Sil"
 msgid "All conversations deleted"
 msgstr "Tüm konuşmalar silindi"
 
-#: app/window.js:71 extension/esm/extension.js:168
+#: app/window.js:79 extension/esm/extension.js:168
 #: extension/legacy/extension.js:168
 msgid "New conversation"
 msgstr "Yeni konuşma"
 
-#: app/window.js:91
+#: app/window.js:99
 msgid "Previous conversations"
 msgstr "Önceki konuşmalar"
 
-#: app/window.js:98
+#: app/window.js:106
 msgid "About"
 msgstr "Hakkında"
 
-#: app/window.js:99
+#: app/window.js:107
 msgid "Quit"
 msgstr "Çık"
 
-#: app/window.js:103
+#: app/window.js:111
 msgid "Main menu"
 msgstr "Ana menü"
 
-#: app/window.js:119
+#: app/window.js:127
 msgid "How can I help?"
 msgstr "Nasıl yardımcı olabilirim?"
 
-#: app/window.js:120
+#: app/window.js:128
 msgid "Ask anything. Press Enter to send and Shift+Enter for a new line."
 msgstr "Ne istersen sor. Göndermek için Enter, yeni satır için Shift+Enter."
 
-#: app/window.js:170 app/window.js:375
+#: app/window.js:178 app/window.js:561
 msgid "Send"
 msgstr "Gönder"
 
+#: app/window.js:197
+msgid "Attach Files…"
+msgstr "Dosya Ekle…"
+
+#: app/window.js:198
+msgid "Take Screenshot…"
+msgstr "Ekran Görüntüsü Al…"
+
 #: app/window.js:199
+msgid "Paste Image"
+msgstr "Görseli Yapıştır"
+
+#: app/window.js:202
+msgid "Attach"
+msgstr "Ekle"
+
+#: app/window.js:243
+msgid "There is no image or file on the clipboard"
+msgstr "Panoda görsel ya da dosya yok"
+
+#: app/window.js:264
+msgid "Folders cannot be attached"
+msgstr "Klasörler eklenemez"
+
+#: app/window.js:270
+#, javascript-format
+msgid "Could not attach %s"
+msgstr "%s eklenemedi"
+
+#: app/window.js:277 app/window.js:294
+msgid "Attach Files"
+msgstr "Dosya Ekle"
+
+#: app/window.js:322
+msgid "Could not take a screenshot"
+msgstr "Ekran görüntüsü alınamadı"
+
+#: app/window.js:365
+msgid "Could not paste the image"
+msgstr "Görsel yapıştırılamadı"
+
+#: app/window.js:385
 msgid "default model"
 msgstr "varsayılan model"
 
-#: app/window.js:230
+#: app/window.js:416
 msgid "Install Claude Code"
 msgstr "Claude Code’u kurun"
 
-#: app/window.js:231
+#: app/window.js:417
 msgid ""
 "This option uses your own Claude Code installation and your own Claude "
 "login. Install Claude Code first, or pick another provider in Preferences."
-msgstr "Bu seçenek kendi Claude Code kurulumunuzu ve kendi Claude girişinizi kullanır. Önce Claude Code’u kurun ya da Tercihler’den başka bir sağlayıcı seçin."
+msgstr ""
+"Bu seçenek kendi Claude Code kurulumunuzu ve kendi Claude girişinizi "
+"kullanır. Önce Claude Code’u kurun ya da Tercihler’den başka bir sağlayıcı "
+"seçin."
 
-#: app/window.js:238
+#: app/window.js:424
 msgid "Sign in to Claude Code"
 msgstr "Claude Code’a giriş yapın"
 
-#: app/window.js:239
+#: app/window.js:425
 msgid ""
 "Claude Code will open in a terminal and ask you to sign in with your Claude "
 "account in the browser. This app never sees your login."
-msgstr "Claude Code bir terminalde açılacak ve tarayıcıda Claude hesabınızla giriş yapmanızı isteyecek. Bu uygulama girişinizi hiçbir zaman görmez."
+msgstr ""
+"Claude Code bir terminalde açılacak ve tarayıcıda Claude hesabınızla giriş "
+"yapmanızı isteyecek. Bu uygulama girişinizi hiçbir zaman görmez."
 
-#: app/window.js:248
+#: app/window.js:434
 msgid "Add your API key"
 msgstr "API anahtarınızı ekleyin"
 
-#: app/window.js:250
+#: app/window.js:436
 msgid "Paste an Anthropic API key in Preferences to start chatting."
-msgstr "Sohbete başlamak için Tercihler’e bir Anthropic API anahtarı yapıştırın."
+msgstr ""
+"Sohbete başlamak için Tercihler’e bir Anthropic API anahtarı yapıştırın."
 
-#: app/window.js:251
+#: app/window.js:437
 msgid "Paste a Gemini API key in Preferences to start chatting."
 msgstr "Sohbete başlamak için Tercihler’e bir Gemini API anahtarı yapıştırın."
 
-#: app/window.js:252
+#: app/window.js:438
 msgid "Open Preferences"
 msgstr "Tercihleri aç"
 
-#: app/window.js:302
+#: app/window.js:488
 msgid "Could not open that conversation"
 msgstr "Bu konuşma açılamadı"
 
-#: app/window.js:323
+#: app/window.js:509
 msgid "No saved conversations yet"
 msgstr "Henüz kayıtlı konuşma yok"
 
-#: app/window.js:335
+#: app/window.js:521
 msgid "Untitled"
 msgstr "Adsız"
 
-#: app/window.js:375
+#: app/window.js:561
 msgid "Stop"
 msgstr "Durdur"
 
-#: app/window.js:390
+#: app/window.js:576
 msgid "Finish the setup first"
 msgstr "Önce kurulumu tamamlayın"
 
-#: app/window.js:446
+#: app/window.js:632
 msgid "Stopped."
 msgstr "Durduruldu."
 
-#: app/window.js:474
+#: app/window.js:660
 msgid "No API key set. Add one in Preferences."
 msgstr "API anahtarı yok. Tercihler’den ekleyin."
 
-#: app/window.js:476
+#: app/window.js:662
 msgid "Claude Code was not found. Install it, or set its path in Preferences."
 msgstr "Claude Code bulunamadı. Kurun ya da Tercihler’de yolunu belirtin."
 
-#: app/window.js:478
+#: app/window.js:664
 msgid "Claude Code is not signed in. Use “Sign in” in Preferences."
 msgstr "Claude Code’a giriş yapılmamış. Tercihler’deki “Giriş yap”ı kullanın."
 
-#: app/window.js:480
+#: app/window.js:666
 msgid "The model declined to answer this request."
 msgstr "Model bu isteği yanıtlamayı reddetti."
 
-#: app/window.js:483
+#: app/window.js:669
 msgid "the request was rejected. Check your API key and model in Preferences."
-msgstr "istek reddedildi. Tercihler’de API anahtarınızı ve modeli kontrol edin."
+msgstr ""
+"istek reddedildi. Tercihler’de API anahtarınızı ve modeli kontrol edin."
 
-#: app/window.js:485
+#: app/window.js:671
 msgid "This model is not available. Pick another one in Preferences."
 msgstr "Bu model kullanılamıyor. Tercihler’den başka bir model seçin."
 
-#: app/window.js:487
+#: app/window.js:673
 msgid "Rate limit reached or service busy. Wait a moment and try again."
-msgstr "İstek sınırına ulaşıldı ya da servis yoğun. Biraz bekleyip tekrar deneyin."
+msgstr ""
+"İstek sınırına ulaşıldı ya da servis yoğun. Biraz bekleyip tekrar deneyin."
 
-#: app/window.js:488
+#: app/window.js:674
 msgid "Something went wrong:"
 msgstr "Bir şeyler ters gitti:"
 
-#: app/window.js:497
+#: app/window.js:683
 #, javascript-format
 msgid "Reading %s…"
 msgstr "%s okunuyor…"
 
-#: app/window.js:497
+#: app/window.js:683
 msgid "Reading a file…"
 msgstr "Bir dosya okunuyor…"
 
-#: app/window.js:500
+#: app/window.js:686
 #, javascript-format
 msgid "Editing %s…"
 msgstr "%s düzenleniyor…"
 
-#: app/window.js:500
+#: app/window.js:686
 msgid "Editing a file…"
 msgstr "Bir dosya düzenleniyor…"
 
-#: app/window.js:503
+#: app/window.js:689
 msgid "Searching files…"
 msgstr "Dosyalarda aranıyor…"
 
-#: app/window.js:506
+#: app/window.js:692
 msgid "Searching the web…"
 msgstr "İnternette aranıyor…"
 
-#: app/window.js:508
+#: app/window.js:694
 msgid "Opening a web page…"
 msgstr "Bir web sayfası açılıyor…"
 
-#: app/window.js:510
+#: app/window.js:696
 msgid "Working…"
 msgstr "Çalışıyor…"
 

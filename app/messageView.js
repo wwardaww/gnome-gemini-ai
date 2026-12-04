@@ -9,6 +9,8 @@ import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 
 import {parse} from './markdown.js';
+import {isImage} from './attachments.js';
+import {previewFor} from './attachmentBar.js';
 import {_} from './i18n.js';
 
 function stripTags(markup) {
@@ -183,11 +185,12 @@ class MessageView extends Gtk.Box {
         if (attachments?.length) {
             const chips = new Gtk.Box({spacing: 6, halign: role === 'user' ? Gtk.Align.END : Gtk.Align.START});
             for (const a of attachments) {
-                chips.append(new Gtk.Label({
-                    label: `📎 ${a.name}`,
-                    css_classes: ['caption', 'dim-label'],
-                    tooltip_text: a.path ?? a.name,
-                }));
+                const chip = new Gtk.Box({spacing: 4, tooltip_text: a.path ?? a.name});
+                const image = isImage(a) && a.path && GLib.file_test(a.path, GLib.FileTest.EXISTS);
+                chip.append(previewFor(a, image ? 72 : 16));
+                if (!image)
+                    chip.append(new Gtk.Label({label: a.name, css_classes: ['caption', 'dim-label']}));
+                chips.append(chip);
             }
             this.append(chips);
         }

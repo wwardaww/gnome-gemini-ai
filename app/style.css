@@ -19,3 +19,12 @@
 .input-box textview text {
   background: none;
 }
+
+.attachment-chip {
+  border-radius: 10px;
+  padding: 3px 3px 3px 6px;
+}
+
+.attachment-thumb {
+  border-radius: 6px;
+}

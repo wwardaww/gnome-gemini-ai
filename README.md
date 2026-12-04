@@ -31,6 +31,9 @@ API keys are stored in the GNOME keyring, not in plain settings. Conversations a
 
 - Streaming answers with Markdown: headings, lists, tables, quotes, links and code blocks with a copy button
 - Selectable text, copy whole answer
+- Attach files with the paperclip menu or by dragging them onto the window
+- Paste images or copied files with Ctrl+V
+- Take a screenshot (area or full screen, through the desktop portal) and send it with your question
 - Conversation history, new chat (Ctrl+N), preferences (Ctrl+,)
 - Global shortcut (default Super+C, configurable), left click on the top bar icon toggles the window, right click shows a small menu
 - Stays in the background after closing so it reopens instantly (can be turned off)
