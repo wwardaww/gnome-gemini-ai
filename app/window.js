@@ -9,9 +9,8 @@ import Gtk from 'gi://Gtk';
 import Adw from 'gi://Adw';
 
 import {APP_NAME, getSystemPrompt} from './config.js';
-import {GeminiBackend} from './backends/gemini.js';
-import {FakeBackend} from './backends/fake.js';
-import {getKey} from './secrets.js';
+import {MODEL_KEY} from './backends/index.js';
+import {rehydrate} from './attachments.js';
 import {MessageView} from './messageView.js';
 import * as History from './history.js';
 import {_} from './i18n.js';
@@ -20,7 +19,7 @@ const RENDER_INTERVAL_MS = 60;
 
 export const ChatWindow = GObject.registerClass(
 class ChatWindow extends Adw.ApplicationWindow {
-    _init({application, settings}) {
+    _init({application, settings, backends}) {
         super._init({
             application,
             title: APP_NAME,
@@ -30,14 +29,18 @@ class ChatWindow extends Adw.ApplicationWindow {
             height_request: 360,
         });
         this._settings = settings;
-        this._fake = !!GLib.getenv('AI_ASSISTANT_FAKE_BACKEND');
-        this._backend = this._fake ? new FakeBackend() : new GeminiBackend();
+        this._backends = backends;
         this._conversation = History.newConversation();
         this._cancellable = null;
 
         this._buildUi();
         this._updateSubtitle();
-        this._settingsId = this._settings.connect('changed::gemini-model', () => this._updateSubtitle());
+        this._settingsId = this._settings.connect('changed', (_s, key) => {
+            if (key === 'backend' || Object.values(MODEL_KEY).includes(key)) {
+                this._updateSubtitle();
+                this.refreshSetupState();
+            }
+        });
         this.connect('destroy', () => this._settings.disconnect(this._settingsId));
 
         this.connect('close-request', () => this._onCloseRequest());
@@ -104,18 +107,12 @@ class ChatWindow extends Adw.ApplicationWindow {
         // Body: setup page, empty page or the conversation
         this._stack = new Gtk.Stack({vexpand: true, transition_type: Gtk.StackTransitionType.CROSSFADE});
 
-        const setupButton = new Gtk.Button({
-            label: _('Open Preferences'),
+        this._setupButton = new Gtk.Button({
             halign: Gtk.Align.CENTER,
             css_classes: ['pill', 'suggested-action'],
-            action_name: 'app.preferences',
         });
-        this._stack.add_named(new Adw.StatusPage({
-            icon_name: 'dialog-password-symbolic',
-            title: _('Add your API key'),
-            description: _('Paste a Gemini API key in Preferences to start chatting.'),
-            child: setupButton,
-        }), 'setup');
+        this._setupPage = new Adw.StatusPage({child: this._setupButton});
+        this._stack.add_named(this._setupPage, 'setup');
 
         this._stack.add_named(new Adw.StatusPage({
             icon_name: 'ai-assistant-symbolic',
@@ -197,21 +194,64 @@ class ChatWindow extends Adw.ApplicationWindow {
     }
 
     _updateSubtitle() {
-        this._title.subtitle = this._settings.get_string('gemini-model');
+        const labels = {'gemini': 'Gemini', 'anthropic': 'Claude API', 'claude-code': 'Claude Code'};
+        const id = this._backends.currentId;
+        const model = this._backends.currentModel() || _('default model');
+        this._title.subtitle = `${labels[id] ?? id} · ${model}`;
+    }
+
+    _showSetup({icon, title, description, button, action}) {
+        this._setupPage.icon_name = icon;
+        this._setupPage.title = title;
+        this._setupPage.description = description;
+        this._setupButton.label = button;
+        this._setupButton.action_name = action;
+        this._stack.visible_child_name = 'setup';
     }
 
     async refreshSetupState() {
-        let hasKey = false;
+        const id = this._backends.currentId;
+        let ready = false;
         try {
-            hasKey = this._fake || !!(await getKey('gemini'));
+            ready = await this._backends.current.isReady();
         } catch (e) {
             logError(e);
         }
-        if (!hasKey)
-            this._stack.visible_child_name = 'setup';
-        else
+        this._ready = ready;
+        if (ready) {
             this._stack.visible_child_name = this._conversation.messages.length ? 'chat' : 'empty';
-        this._hasKey = hasKey;
+            return;
+        }
+        if (id === 'claude-code') {
+            const status = await this._backends.get('claude-code').status();
+            if (!status.installed) {
+                this._showSetup({
+                    icon: 'system-software-install-symbolic',
+                    title: _('Install Claude Code'),
+                    description: _('This option uses your own Claude Code installation and your own Claude login. Install Claude Code first, or pick another provider in Preferences.'),
+                    button: _('How to install'),
+                    action: 'app.claude-install-help',
+                });
+            } else {
+                this._showSetup({
+                    icon: 'system-users-symbolic',
+                    title: _('Sign in to Claude Code'),
+                    description: _('Claude Code will open in a terminal and ask you to sign in with your Claude account in the browser. This app never sees your login.'),
+                    button: _('Sign in'),
+                    action: 'app.claude-login',
+                });
+            }
+            return;
+        }
+        this._showSetup({
+            icon: 'dialog-password-symbolic',
+            title: _('Add your API key'),
+            description: id === 'anthropic'
+                ? _('Paste an Anthropic API key in Preferences to start chatting.')
+                : _('Paste a Gemini API key in Preferences to start chatting.'),
+            button: _('Open Preferences'),
+            action: 'app.preferences',
+        });
     }
 
     focusInput() {
@@ -246,6 +286,7 @@ class ChatWindow extends Adw.ApplicationWindow {
 
     newConversation() {
         this._cancellable?.cancel();
+        this._backends.closeConversation(this._conversation.id);
         this._conversation = History.newConversation();
         this._clearMessages();
         this.refreshSetupState();
@@ -255,6 +296,7 @@ class ChatWindow extends Adw.ApplicationWindow {
     openConversation(id) {
         try {
             this._cancellable?.cancel();
+            this._backends.closeConversation(this._conversation.id);
             this._conversation = History.load(id);
         } catch (e) {
             this.toast(_('Could not open that conversation'));
@@ -263,7 +305,7 @@ class ChatWindow extends Adw.ApplicationWindow {
         }
         this._clearMessages();
         for (const m of this._conversation.messages) {
-            const view = this._appendMessage(m.role, m.text, m.model);
+            const view = this._appendMessage(m.role, m.text, m.model, m.attachments);
             view.finish();
         }
         this.refreshSetupState();
@@ -313,9 +355,9 @@ class ChatWindow extends Adw.ApplicationWindow {
         }
     }
 
-    _appendMessage(role, text, model = '') {
+    _appendMessage(role, text, model = '', attachments = []) {
         const caption = role === 'user' ? '' : model;
-        const view = new MessageView({role, text, caption});
+        const view = new MessageView({role, text, caption, attachments});
         this._messages.append(view);
         return view;
     }
@@ -339,23 +381,30 @@ class ChatWindow extends Adw.ApplicationWindow {
             return;
         const buffer = this._input.buffer;
         const text = buffer.text.trim();
-        if (!text)
+        const attachments = this._takeAttachments?.() ?? [];
+        if (!text && !attachments.length)
             return;
-        if (!this._hasKey) {
+        if (!this._ready) {
             await this.refreshSetupState();
-            if (!this._hasKey) {
-                this.toast(_('Add your Gemini API key in Preferences first'));
+            if (!this._ready) {
+                this.toast(_('Finish the setup first'));
+                this._restoreAttachments?.(attachments);
                 return;
             }
         }
         buffer.text = '';
 
-        const model = this._settings.get_string('gemini-model');
+        const backend = this._backends.current;
+        const model = this._backends.currentModel();
+        const caption = model || this._backends.currentId;
         const conversation = this._conversation;
-        conversation.messages.push({role: 'user', text});
+        const userMessage = {role: 'user', text};
+        if (attachments.length)
+            userMessage.attachments = attachments;
+        conversation.messages.push(userMessage);
         this._stack.visible_child_name = 'chat';
-        this._appendMessage('user', text);
-        const reply = this._appendMessage('assistant', '', model);
+        this._appendMessage('user', text, '', attachments);
+        const reply = this._appendMessage('assistant', '', caption);
         this._scrollToEnd();
 
         const cancellable = new Gio.Cancellable();
@@ -374,16 +423,20 @@ class ChatWindow extends Adw.ApplicationWindow {
         });
 
         try {
-            full = await this._backend.send({
-                messages: conversation.messages,
+            full = await backend.send({
+                conversation,
+                messages: conversation.messages.map(m => m.attachments
+                    ? {...m, attachments: m.attachments.map(rehydrate)}
+                    : m),
                 systemPrompt: getSystemPrompt(this._settings),
                 model,
-                webSearch: this._settings.get_boolean('gemini-web-search'),
+                webSearch: this._backends.currentWebSearch(),
                 cancellable,
                 onDelta: delta => {
                     full += delta;
                     dirty = true;
                 },
+                onActivity: (tool, input) => reply.setActivity(describeActivity(tool, input)),
             });
             reply.setText(full);
         } catch (e) {
@@ -405,7 +458,7 @@ class ChatWindow extends Adw.ApplicationWindow {
         }
 
         if (full && conversation === this._conversation) {
-            conversation.messages.push({role: 'assistant', text: full, model});
+            conversation.messages.push({role: 'assistant', text: full, model: caption});
             if (this._settings.get_boolean('save-history'))
                 History.save(conversation);
         } else if (!full) {
@@ -415,14 +468,45 @@ class ChatWindow extends Adw.ApplicationWindow {
     }
 
     _friendlyError(e) {
-        if (e.message === 'NO_API_KEY')
+        const provider = {'gemini': 'Gemini', 'anthropic': 'Claude API', 'claude-code': 'Claude Code'}[this._backends.currentId] ?? '';
+        switch (e.message) {
+        case 'NO_API_KEY':
             return _('No API key set. Add one in Preferences.');
-        if (e.status === 400 || e.status === 403)
-            return `${_('Gemini rejected the request. Check your API key and model in Preferences.')}\n${e.message}`;
+        case 'CLAUDE_NOT_FOUND':
+            return _('Claude Code was not found. Install it, or set its path in Preferences.');
+        case 'CLAUDE_NOT_LOGGED_IN':
+            return _('Claude Code is not signed in. Use “Sign in” in Preferences.');
+        case 'REFUSED':
+            return _('The model declined to answer this request.');
+        }
+        if (e.status === 400 || e.status === 401 || e.status === 403)
+            return `${provider}: ${_('the request was rejected. Check your API key and model in Preferences.')}\n${e.message}`;
         if (e.status === 404)
             return `${_('This model is not available. Pick another one in Preferences.')}\n${e.message}`;
-        if (e.status === 429)
-            return `${_('Rate limit reached. Wait a moment and try again.')}\n${e.message}`;
+        if (e.status === 429 || e.status === 529)
+            return `${_('Rate limit reached or service busy. Wait a moment and try again.')}\n${e.message}`;
         return `${_('Something went wrong:')} ${e.message}`;
     }
 });
+
+function describeActivity(tool, input) {
+    const file = input?.file_path ?? input?.path ?? input?.pattern ?? '';
+    const name = file ? GLib.path_get_basename(file) : '';
+    switch (tool) {
+    case 'Read':
+        return name ? _('Reading %s…').replace('%s', name) : _('Reading a file…');
+    case 'Edit':
+    case 'Write':
+        return name ? _('Editing %s…').replace('%s', name) : _('Editing a file…');
+    case 'Glob':
+    case 'Grep':
+        return _('Searching files…');
+    case 'WebSearch':
+    case 'web_search':
+        return _('Searching the web…');
+    case 'WebFetch':
+        return _('Opening a web page…');
+    default:
+        return _('Working…');
+    }
+}

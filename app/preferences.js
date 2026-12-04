@@ -10,7 +10,9 @@ import Adw from 'gi://Adw';
 
 import {DEFAULT_SYSTEM_PROMPT} from './config.js';
 import {getKey, setKey} from './secrets.js';
-import {GeminiBackend, FALLBACK_MODELS} from './backends/gemini.js';
+import {FALLBACK_MODELS as GEMINI_MODELS} from './backends/gemini.js';
+import {FALLBACK_MODELS as ANTHROPIC_MODELS} from './backends/anthropic.js';
+import {BACKEND_IDS} from './backends/index.js';
 import * as History from './history.js';
 import {_} from './i18n.js';
 
@@ -25,7 +27,7 @@ function switchRow(settings, key, title, subtitle = '') {
 
 export const PreferencesWindow = GObject.registerClass(
 class PreferencesWindow extends Adw.PreferencesWindow {
-    _init({settings, ...params}) {
+    _init({settings, backends, ...params}) {
         super._init({
             title: _('Preferences'),
             search_enabled: false,
@@ -34,10 +36,39 @@ class PreferencesWindow extends Adw.PreferencesWindow {
             ...params,
         });
         this._settings = settings;
-        this._backend = new GeminiBackend();
+        this._backends = backends;
 
         const page = new Adw.PreferencesPage({icon_name: 'preferences-system-symbolic', title: _('General')});
-        page.add(this._buildGeminiGroup());
+        page.add(this._buildProviderGroup());
+        this._groups = {
+            'gemini': this._buildApiGroup({
+                id: 'gemini',
+                title: _('Gemini'),
+                description: _('Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey.'),
+                modelKey: 'gemini-model',
+                webKey: 'gemini-web-search',
+                webSubtitle: _('Lets Gemini use Google Search for up-to-date answers'),
+                fallback: GEMINI_MODELS,
+            }),
+            'anthropic': this._buildApiGroup({
+                id: 'anthropic',
+                title: _('Claude API'),
+                description: _('Uses your own Anthropic API key from platform.claude.com. Usage is billed to that key.'),
+                modelKey: 'anthropic-model',
+                webKey: 'anthropic-web-search',
+                webSubtitle: _('Lets Claude search the web (billed per search)'),
+                fallback: ANTHROPIC_MODELS,
+            }),
+            'claude-code': this._buildClaudeCodeGroup(),
+        };
+        for (const g of Object.values(this._groups))
+            page.add(g);
+        this._syncGroups();
+        this._backendChangedId = this._settings.connect('changed::backend', () => this._syncGroups());
+        this.connect('close-request', () => {
+            this._settings.disconnect(this._backendChangedId);
+            return false;
+        });
         page.add(this._buildPromptGroup());
         page.add(this._buildBehaviourGroup());
         page.add(this._buildDataGroup());
@@ -48,13 +79,28 @@ class PreferencesWindow extends Adw.PreferencesWindow {
         this.add_toast(new Adw.Toast({title: text, timeout: 3}));
     }
 
-    _buildGeminiGroup() {
-        const group = new Adw.PreferencesGroup({
-            title: _('Gemini'),
-            description: _('Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey.'),
+    _buildProviderGroup() {
+        const group = new Adw.PreferencesGroup({title: _('Provider')});
+        const names = [_('Gemini (API key)'), _('Claude API (API key)'), _('Claude Code (your own login)')];
+        const row = new Adw.ComboRow({
+            title: _('Talk to'),
+            model: Gtk.StringList.new(names),
+            selected: Math.max(0, BACKEND_IDS.indexOf(this._settings.get_string('backend'))),
         });
+        row.connect('notify::selected', () => this._settings.set_string('backend', BACKEND_IDS[row.selected]));
+        group.add(row);
+        return group;
+    }
 
-        // API key
+    _syncGroups() {
+        const current = this._settings.get_string('backend');
+        for (const [id, g] of Object.entries(this._groups))
+            g.visible = id === current;
+    }
+
+    _buildApiGroup({id, title, description, modelKey, webKey, webSubtitle, fallback}) {
+        const group = new Adw.PreferencesGroup({title, description});
+
         const keyRow = new Adw.ActionRow({title: _('API key')});
         const keyEntry = new Gtk.PasswordEntry({
             show_peek_icon: true,
@@ -66,16 +112,42 @@ class PreferencesWindow extends Adw.PreferencesWindow {
         keyRow.add_suffix(keyEntry);
         keyRow.add_suffix(saveKey);
         group.add(keyRow);
-
-        getKey('gemini').then(k => {
+        getKey(id).then(k => {
             keyEntry.text = k;
         }).catch(logError);
 
+        const modelList = new Gtk.StringList();
+        const modelRow = new Adw.ComboRow({title: _('Model'), model: modelList});
+        let filling = false;
+        const fill = ids => {
+            const current = this._settings.get_string(modelKey);
+            const all = [...new Set([current, ...ids])].filter(Boolean);
+            filling = true;
+            modelList.splice(0, modelList.get_n_items(), all);
+            modelRow.selected = Math.max(0, all.indexOf(current));
+            filling = false;
+        };
+        const load = async () => {
+            try {
+                fill(await this._backends.get(id).listModels());
+            } catch (e) {
+                if (e.message !== 'NO_API_KEY')
+                    console.warn(`Could not list ${id} models: ${e.message}`);
+            }
+        };
+        modelRow.connect('notify::selected', () => {
+            if (!filling && modelRow.selected_item)
+                this._settings.set_string(modelKey, modelRow.selected_item.string);
+        });
+        group.add(modelRow);
+        fill(fallback);
+        load();
+
         const doSave = async () => {
             try {
-                await setKey('gemini', keyEntry.text.trim());
+                await setKey(id, keyEntry.text.trim());
                 this._toast(_('API key saved'));
-                this._loadModels();
+                load();
             } catch (e) {
                 this._toast(e.message);
             }
@@ -83,45 +155,62 @@ class PreferencesWindow extends Adw.PreferencesWindow {
         saveKey.connect('clicked', () => doSave());
         keyEntry.connect('activate', () => doSave());
 
-        // Model
-        this._modelList = new Gtk.StringList();
-        this._modelRow = new Adw.ComboRow({
-            title: _('Model'),
-            subtitle: _('“latest” models always point to Google’s newest version'),
-            model: this._modelList,
-        });
-        this._modelRow.connect('notify::selected', () => {
-            if (this._fillingModels)
-                return;
-            const item = this._modelRow.selected_item;
-            if (item)
-                this._settings.set_string('gemini-model', item.string);
-        });
-        group.add(this._modelRow);
-        this._fillModels(FALLBACK_MODELS);
-        this._loadModels();
-
-        group.add(switchRow(this._settings, 'gemini-web-search', _('Search the web'),
-            _('Lets Gemini use Google Search for up-to-date answers')));
+        group.add(switchRow(this._settings, webKey, _('Search the web'), webSubtitle));
         return group;
     }
 
-    _fillModels(ids) {
-        const current = this._settings.get_string('gemini-model');
-        const all = [...new Set([current, ...ids])].filter(Boolean);
-        this._fillingModels = true;
-        this._modelList.splice(0, this._modelList.get_n_items(), all);
-        this._modelRow.selected = Math.max(0, all.indexOf(current));
-        this._fillingModels = false;
-    }
+    _buildClaudeCodeGroup() {
+        const backend = this._backends.get('claude-code');
+        const group = new Adw.PreferencesGroup({
+            title: _('Claude Code'),
+            description: _('Runs your own Claude Code installation with your own Claude login (Pro, Max, Team, Enterprise or Console). This app never sees or stores your login. Not affiliated with Anthropic.'),
+        });
 
-    async _loadModels() {
-        try {
-            this._fillModels(await this._backend.listModels());
-        } catch (e) {
-            if (e.message !== 'NO_API_KEY')
-                console.warn(`Could not list Gemini models: ${e.message}`);
-        }
+        const statusRow = new Adw.ActionRow({title: _('Status'), subtitle: _('Checking…')});
+        const signIn = new Gtk.Button({label: _('Sign in'), valign: Gtk.Align.CENTER, visible: false, action_name: 'app.claude-login'});
+        const install = new Gtk.Button({label: _('How to install'), valign: Gtk.Align.CENTER, visible: false, action_name: 'app.claude-install-help'});
+        const refresh = new Gtk.Button({icon_name: 'view-refresh-symbolic', valign: Gtk.Align.CENTER, css_classes: ['flat'], tooltip_text: _('Check again')});
+        statusRow.add_suffix(signIn);
+        statusRow.add_suffix(install);
+        statusRow.add_suffix(refresh);
+        group.add(statusRow);
+
+        const update = async () => {
+            const st = await backend.status(true);
+            install.visible = !st.installed;
+            signIn.visible = st.installed && !st.loggedIn;
+            if (!st.installed)
+                statusRow.subtitle = _('Claude Code was not found');
+            else if (!st.loggedIn)
+                statusRow.subtitle = _('Installed (%s), not signed in').replace('%s', st.version || '?');
+            else
+                statusRow.subtitle = _('Signed in (%s), version %s').replace('%s', st.method || '?').replace('%s', st.version || '?');
+        };
+        refresh.connect('clicked', () => update().catch(logError));
+        update().catch(logError);
+
+        const modelRow = new Adw.ActionRow({
+            title: _('Model'),
+            subtitle: _('opus, sonnet, haiku or a full model id. Empty uses Claude Code’s default.'),
+        });
+        const modelEntry = new Gtk.Entry({valign: Gtk.Align.CENTER, width_chars: 14});
+        this._settings.bind('claude-code-model', modelEntry, 'text', Gio.SettingsBindFlags.DEFAULT);
+        modelRow.add_suffix(modelEntry);
+        group.add(modelRow);
+
+        group.add(switchRow(this._settings, 'claude-code-allow-edits', _('Allow editing files'),
+            _('Off: Claude Code can only read files and search the web. On: it can also edit and create files. It never runs commands.')));
+
+        const pathRow = new Adw.ActionRow({
+            title: _('Path to claude'),
+            subtitle: _('Leave empty to find it automatically'),
+        });
+        const pathEntry = new Gtk.Entry({valign: Gtk.Align.CENTER, width_chars: 18, placeholder_text: '~/.local/bin/claude'});
+        this._settings.bind('claude-code-path', pathEntry, 'text', Gio.SettingsBindFlags.DEFAULT);
+        pathEntry.connect('activate', () => update().catch(logError));
+        pathRow.add_suffix(pathEntry);
+        group.add(pathRow);
+        return group;
     }
 
     _buildPromptGroup() {

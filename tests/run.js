@@ -3,6 +3,8 @@
 import System from 'system';
 import {parse, inlineToMarkup} from '../app/markdown.js';
 import {buildRequest, chunkText, toContents} from '../app/backends/gemini.js';
+import * as Anthropic from '../app/backends/anthropic.js';
+import * as ClaudeCode from '../app/backends/claudeCode.js';
 
 let failed = 0;
 let passed = 0;
@@ -50,6 +52,29 @@ eq(req.systemInstruction, {parts: [{text: 'sys'}]}, 'system instruction');
 eq(req.tools, [{google_search: {}}], 'web search tool');
 eq(buildRequest({messages: msgs, systemPrompt: '', webSearch: false}).tools, undefined, 'no tools');
 eq(chunkText({candidates: [{content: {parts: [{text: 'a'}, {text: 'x', thought: true}, {text: 'b'}]}}]}), 'ab', 'chunk text skips thoughts');
+
+// anthropic request shape
+const areq = Anthropic.buildRequest({messages: msgs, systemPrompt: 'sys', model: 'claude-opus-5-5', webSearch: true});
+eq(areq.messages.map(m => m.role), ['user', 'assistant', 'user'], 'anthropic roles');
+eq(areq.messages[2].content[0], {type: 'image', source: {type: 'base64', media_type: 'image/png', data: 'AAA'}}, 'anthropic image block');
+eq(areq.system, 'sys', 'anthropic system');
+eq(areq.stream, true, 'anthropic streams');
+eq(areq.tools[0].type, 'web_search_20260318', 'anthropic web search tool');
+eq('temperature' in areq, false, 'no temperature on 2026-10-21');
+
+// claude code
+const args = ClaudeCode.buildArgs({systemPrompt: 'sys', model: 'sonnet', allowEdits: false, resume: 'abc', dirs: ['/tmp/x'], version: '2.1.337'});
+eq(args.slice(0, 5), ['-p', '--input-format', 'stream-json', '--output-format', 'stream-json'], 'cc stream-json');
+eq(args[args.indexOf('--tools') + 1], 'Read,Glob,Grep,WebSearch,WebFetch', 'cc read-only tools');
+eq(args[args.indexOf('--permission-mode') + 1], 'dontAsk', 'cc dontAsk');
+eq(args.includes('--permission-prompts'), true, 'cc no prompts on new versions');
+eq(ClaudeCode.buildArgs({version: '2.1.100'}).includes('--permission-prompts'), false, 'cc old version');
+eq(args[args.indexOf('--resume') + 1], 'abc', 'cc resume');
+eq(args[args.indexOf('--add-dir') + 1], '/tmp/x', 'cc add-dir');
+eq(ClaudeCode.buildArgs({allowEdits: true})[ClaudeCode.buildArgs({allowEdits: true}).indexOf('--permission-mode') + 1], 'acceptEdits', 'cc edits');
+const cc = ClaudeCode.buildContent({text: 'hi', attachments: [{name: 'a.png', mime: 'image/png', data: 'AAA'}, {name: 'r.txt', mime: 'text/plain', path: '/tmp/r.txt'}]}, 'earlier');
+eq(cc.map(b => b.type), ['image', 'text', 'text'], 'cc content blocks');
+eq(cc[2].text, 'earlier\n\nhi', 'cc preamble');
 
 print(`${passed} passed, ${failed} failed`);
 System.exit(failed ? 1 : 0);

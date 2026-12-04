@@ -162,7 +162,7 @@ export function renderBlock(block) {
 
 export const MessageView = GObject.registerClass(
 class MessageView extends Gtk.Box {
-    _init({role, text = '', caption = ''}) {
+    _init({role, text = '', caption = '', attachments = []}) {
         super._init({
             orientation: Gtk.Orientation.VERTICAL,
             spacing: 6,
@@ -178,6 +178,18 @@ class MessageView extends Gtk.Box {
                 xalign: role === 'user' ? 1 : 0,
                 css_classes: ['caption', 'dim-label'],
             }));
+        }
+
+        if (attachments?.length) {
+            const chips = new Gtk.Box({spacing: 6, halign: role === 'user' ? Gtk.Align.END : Gtk.Align.START});
+            for (const a of attachments) {
+                chips.append(new Gtk.Label({
+                    label: `📎 ${a.name}`,
+                    css_classes: ['caption', 'dim-label'],
+                    tooltip_text: a.path ?? a.name,
+                }));
+            }
+            this.append(chips);
         }
 
         this._content = new Gtk.Box({
@@ -229,7 +241,17 @@ class MessageView extends Gtk.Box {
             this._content.append(renderBlock(block));
     }
 
+    setActivity(text) {
+        if (!this._activity) {
+            this._activity = new Gtk.Label({xalign: 0, css_classes: ['caption', 'dim-label']});
+            this.insert_child_after(this._activity, this._content);
+        }
+        this._activity.label = text;
+        this._activity.visible = !!text;
+    }
+
     finish() {
+        this._activity?.set_visible(false);
         this._footer.visible = this.role === 'assistant' && this._text.length > 0;
     }
 

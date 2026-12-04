@@ -28,11 +28,16 @@ export class FakeBackend {
         return 'fake';
     }
 
+    isReady() {
+        return Promise.resolve(true);
+    }
+
     listModels() {
         return Promise.resolve(['fake-model']);
     }
 
-    send({onDelta, cancellable}) {
+    send({onDelta, onActivity, cancellable}) {
+        onActivity?.('Read', {file_path: '/tmp/example.txt'});
         return new Promise((resolve, reject) => {
             const words = REPLY.split(/(?<=\s)/);
             let i = 0;

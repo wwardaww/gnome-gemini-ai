@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:10+0000\n"
+"POT-Creation-Date: 2026-12-04 22:25+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,7 +17,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: app/application.js:151 app/application.js:159
+#: app/application.js:101
+msgid "No terminal found. Run “claude auth login” in a terminal."
+msgstr ""
+
+#: app/application.js:186 app/application.js:194
 msgid ""
 "An AI assistant for the GNOME desktop. Not affiliated with Google or "
 "Anthropic."
@@ -31,243 +35,414 @@ msgstr ""
 msgid "Copy code"
 msgstr ""
 
-#: app/messageView.js:196
+#: app/messageView.js:208
 msgid "Copy answer"
 msgstr ""
 
-#: app/preferences.js:30 app/window.js:94 extension/esm/extension.js:151
-#: extension/legacy/extension.js:151
+#: app/preferences.js:32 app/window.js:97 extension/esm/extension.js:170
+#: extension/legacy/extension.js:170
 msgid "Preferences"
 msgstr ""
 
-#: app/preferences.js:39
+#: app/preferences.js:41
 msgid "General"
 msgstr ""
 
-#: app/preferences.js:53
+#: app/preferences.js:46
 msgid "Gemini"
 msgstr ""
 
-#: app/preferences.js:54
+#: app/preferences.js:47
 msgid ""
 "Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey."
 msgstr ""
 
-#: app/preferences.js:58
-msgid "API key"
-msgstr ""
-
-#: app/preferences.js:63
-msgid "Paste your API key"
-msgstr ""
-
-#: app/preferences.js:65 app/preferences.js:151
-msgid "Save"
-msgstr ""
-
-#: app/preferences.js:77
-msgid "API key saved"
-msgstr ""
-
-#: app/preferences.js:89
-msgid "Model"
-msgstr ""
-
-#: app/preferences.js:90
-msgid "“latest” models always point to Google’s newest version"
-msgstr ""
-
-#: app/preferences.js:104
-msgid "Search the web"
-msgstr ""
-
-#: app/preferences.js:105
+#: app/preferences.js:50
 msgid "Lets Gemini use Google Search for up-to-date answers"
 msgstr ""
 
-#: app/preferences.js:129
+#: app/preferences.js:55
+msgid "Claude API"
+msgstr ""
+
+#: app/preferences.js:56
+msgid ""
+"Uses your own Anthropic API key from platform.claude.com. Usage is billed to "
+"that key."
+msgstr ""
+
+#: app/preferences.js:59
+msgid "Lets Claude search the web (billed per search)"
+msgstr ""
+
+#: app/preferences.js:83
+msgid "Provider"
+msgstr ""
+
+#: app/preferences.js:84
+msgid "Gemini (API key)"
+msgstr ""
+
+#: app/preferences.js:84
+msgid "Claude API (API key)"
+msgstr ""
+
+#: app/preferences.js:84
+msgid "Claude Code (your own login)"
+msgstr ""
+
+#: app/preferences.js:86
+msgid "Talk to"
+msgstr ""
+
+#: app/preferences.js:104
+msgid "API key"
+msgstr ""
+
+#: app/preferences.js:109
+msgid "Paste your API key"
+msgstr ""
+
+#: app/preferences.js:111 app/preferences.js:240
+msgid "Save"
+msgstr ""
+
+#: app/preferences.js:120 app/preferences.js:193
+msgid "Model"
+msgstr ""
+
+#: app/preferences.js:149
+msgid "API key saved"
+msgstr ""
+
+#: app/preferences.js:158
+msgid "Search the web"
+msgstr ""
+
+#: app/preferences.js:165
+msgid "Claude Code"
+msgstr ""
+
+#: app/preferences.js:166
+msgid ""
+"Runs your own Claude Code installation with your own Claude login (Pro, Max, "
+"Team, Enterprise or Console). This app never sees or stores your login. Not "
+"affiliated with Anthropic."
+msgstr ""
+
+#: app/preferences.js:169
+msgid "Status"
+msgstr ""
+
+#: app/preferences.js:169
+msgid "Checking…"
+msgstr ""
+
+#: app/preferences.js:170 app/window.js:240
+msgid "Sign in"
+msgstr ""
+
+#: app/preferences.js:171 app/window.js:232
+msgid "How to install"
+msgstr ""
+
+#: app/preferences.js:172
+msgid "Check again"
+msgstr ""
+
+#: app/preferences.js:183
+msgid "Claude Code was not found"
+msgstr ""
+
+#: app/preferences.js:185
+#, javascript-format
+msgid "Installed (%s), not signed in"
+msgstr ""
+
+#: app/preferences.js:187
+#, javascript-format
+msgid "Signed in (%s), version %s"
+msgstr ""
+
+#: app/preferences.js:194
+msgid ""
+"opus, sonnet, haiku or a full model id. Empty uses Claude Code’s default."
+msgstr ""
+
+#: app/preferences.js:201
+msgid "Allow editing files"
+msgstr ""
+
+#: app/preferences.js:202
+msgid ""
+"Off: Claude Code can only read files and search the web. On: it can also "
+"edit and create files. It never runs commands."
+msgstr ""
+
+#: app/preferences.js:205
+msgid "Path to claude"
+msgstr ""
+
+#: app/preferences.js:206
+msgid "Leave empty to find it automatically"
+msgstr ""
+
+#: app/preferences.js:218
 msgid "System prompt"
 msgstr ""
 
-#: app/preferences.js:130
+#: app/preferences.js:219
 msgid ""
 "Instructions sent with every conversation. Leave empty to use the default."
 msgstr ""
 
-#: app/preferences.js:150
+#: app/preferences.js:239
 msgid "Reset to default"
 msgstr ""
 
-#: app/preferences.js:159
+#: app/preferences.js:248
 msgid "System prompt saved"
 msgstr ""
 
-#: app/preferences.js:164
+#: app/preferences.js:253
 msgid "System prompt reset"
 msgstr ""
 
-#: app/preferences.js:170
+#: app/preferences.js:259
 msgid "Behaviour"
 msgstr ""
 
-#: app/preferences.js:171
+#: app/preferences.js:260
 msgid "Show icon in the top bar"
 msgstr ""
 
-#: app/preferences.js:172
+#: app/preferences.js:261
 msgid "Keep running in the background"
 msgstr ""
 
-#: app/preferences.js:173
+#: app/preferences.js:262
 msgid "Closing the window only hides it, so it opens instantly next time"
 msgstr ""
 
-#: app/preferences.js:176
+#: app/preferences.js:265
 msgid "Keyboard shortcut"
 msgstr ""
 
-#: app/preferences.js:177
+#: app/preferences.js:266
 msgid "For example <Super>c. Leave empty to disable."
 msgstr ""
 
-#: app/preferences.js:188
+#: app/preferences.js:277
 msgid "Shortcut disabled"
 msgstr ""
 
-#: app/preferences.js:193
+#: app/preferences.js:282
 msgid "That is not a valid shortcut"
 msgstr ""
 
-#: app/preferences.js:197
+#: app/preferences.js:286
 msgid "Shortcut saved"
 msgstr ""
 
-#: app/preferences.js:205
+#: app/preferences.js:294
 msgid "Conversations"
 msgstr ""
 
-#: app/preferences.js:206
+#: app/preferences.js:295
 msgid "Save conversations"
 msgstr ""
 
-#: app/preferences.js:207
+#: app/preferences.js:296
 msgid "Stored only on this computer"
 msgstr ""
 
-#: app/preferences.js:209
+#: app/preferences.js:298
 msgid "Delete all saved conversations"
 msgstr ""
 
-#: app/preferences.js:211 app/window.js:301
+#: app/preferences.js:300 app/window.js:343
 msgid "Delete"
 msgstr ""
 
-#: app/preferences.js:217
+#: app/preferences.js:306
 msgid "All conversations deleted"
 msgstr ""
 
-#: app/window.js:68 extension/esm/extension.js:149
-#: extension/legacy/extension.js:149
+#: app/window.js:71 extension/esm/extension.js:168
+#: extension/legacy/extension.js:168
 msgid "New conversation"
 msgstr ""
 
-#: app/window.js:88
+#: app/window.js:91
 msgid "Previous conversations"
 msgstr ""
 
-#: app/window.js:95
+#: app/window.js:98
 msgid "About"
 msgstr ""
 
-#: app/window.js:96
+#: app/window.js:99
 msgid "Quit"
 msgstr ""
 
-#: app/window.js:100
+#: app/window.js:103
 msgid "Main menu"
 msgstr ""
 
-#: app/window.js:108
-msgid "Open Preferences"
-msgstr ""
-
-#: app/window.js:115
-msgid "Add your API key"
-msgstr ""
-
-#: app/window.js:116
-msgid "Paste a Gemini API key in Preferences to start chatting."
-msgstr ""
-
-#: app/window.js:122
+#: app/window.js:119
 msgid "How can I help?"
 msgstr ""
 
-#: app/window.js:123
+#: app/window.js:120
 msgid "Ask anything. Press Enter to send and Shift+Enter for a new line."
 msgstr ""
 
-#: app/window.js:173 app/window.js:333
+#: app/window.js:170 app/window.js:375
 msgid "Send"
 msgstr ""
 
-#: app/window.js:260
+#: app/window.js:199
+msgid "default model"
+msgstr ""
+
+#: app/window.js:230
+msgid "Install Claude Code"
+msgstr ""
+
+#: app/window.js:231
+msgid ""
+"This option uses your own Claude Code installation and your own Claude "
+"login. Install Claude Code first, or pick another provider in Preferences."
+msgstr ""
+
+#: app/window.js:238
+msgid "Sign in to Claude Code"
+msgstr ""
+
+#: app/window.js:239
+msgid ""
+"Claude Code will open in a terminal and ask you to sign in with your Claude "
+"account in the browser. This app never sees your login."
+msgstr ""
+
+#: app/window.js:248
+msgid "Add your API key"
+msgstr ""
+
+#: app/window.js:250
+msgid "Paste an Anthropic API key in Preferences to start chatting."
+msgstr ""
+
+#: app/window.js:251
+msgid "Paste a Gemini API key in Preferences to start chatting."
+msgstr ""
+
+#: app/window.js:252
+msgid "Open Preferences"
+msgstr ""
+
+#: app/window.js:302
 msgid "Could not open that conversation"
 msgstr ""
 
-#: app/window.js:281
+#: app/window.js:323
 msgid "No saved conversations yet"
 msgstr ""
 
-#: app/window.js:293
+#: app/window.js:335
 msgid "Untitled"
 msgstr ""
 
-#: app/window.js:333
+#: app/window.js:375
 msgid "Stop"
 msgstr ""
 
-#: app/window.js:347
-msgid "Add your Gemini API key in Preferences first"
+#: app/window.js:390
+msgid "Finish the setup first"
 msgstr ""
 
-#: app/window.js:393
+#: app/window.js:446
 msgid "Stopped."
 msgstr ""
 
-#: app/window.js:419
+#: app/window.js:474
 msgid "No API key set. Add one in Preferences."
 msgstr ""
 
-#: app/window.js:421
-msgid ""
-"Gemini rejected the request. Check your API key and model in Preferences."
+#: app/window.js:476
+msgid "Claude Code was not found. Install it, or set its path in Preferences."
 msgstr ""
 
-#: app/window.js:423
+#: app/window.js:478
+msgid "Claude Code is not signed in. Use “Sign in” in Preferences."
+msgstr ""
+
+#: app/window.js:480
+msgid "The model declined to answer this request."
+msgstr ""
+
+#: app/window.js:483
+msgid "the request was rejected. Check your API key and model in Preferences."
+msgstr ""
+
+#: app/window.js:485
 msgid "This model is not available. Pick another one in Preferences."
 msgstr ""
 
-#: app/window.js:425
-msgid "Rate limit reached. Wait a moment and try again."
+#: app/window.js:487
+msgid "Rate limit reached or service busy. Wait a moment and try again."
 msgstr ""
 
-#: app/window.js:426
+#: app/window.js:488
 msgid "Something went wrong:"
 msgstr ""
 
-#: extension/esm/extension.js:116 extension/esm/extension.js:131
-#: extension/esm/extension.js:139 extension/esm/prefs.js:21
-#: extension/legacy/extension.js:116 extension/legacy/extension.js:131
-#: extension/legacy/extension.js:139 extension/legacy/prefs.js:24
+#: app/window.js:497
+#, javascript-format
+msgid "Reading %s…"
+msgstr ""
+
+#: app/window.js:497
+msgid "Reading a file…"
+msgstr ""
+
+#: app/window.js:500
+#, javascript-format
+msgid "Editing %s…"
+msgstr ""
+
+#: app/window.js:500
+msgid "Editing a file…"
+msgstr ""
+
+#: app/window.js:503
+msgid "Searching files…"
+msgstr ""
+
+#: app/window.js:506
+msgid "Searching the web…"
+msgstr ""
+
+#: app/window.js:508
+msgid "Opening a web page…"
+msgstr ""
+
+#: app/window.js:510
+msgid "Working…"
+msgstr ""
+
+#: extension/esm/extension.js:135 extension/esm/extension.js:150
+#: extension/esm/extension.js:158 extension/esm/prefs.js:21
+#: extension/legacy/extension.js:135 extension/legacy/extension.js:150
+#: extension/legacy/extension.js:158 extension/legacy/prefs.js:24
 msgid "AI Assistant"
 msgstr ""
 
-#: extension/esm/extension.js:116 extension/legacy/extension.js:116
+#: extension/esm/extension.js:135 extension/legacy/extension.js:135
 msgid "Could not find “gjs”. Please install the gjs package."
 msgstr ""
 
-#: extension/esm/extension.js:148 extension/legacy/extension.js:148
+#: extension/esm/extension.js:167 extension/legacy/extension.js:167
 msgid "Open"
 msgstr ""
 

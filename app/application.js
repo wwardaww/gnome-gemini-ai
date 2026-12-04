@@ -13,6 +13,8 @@ import Adw from 'gi://Adw';
 import {APP_ID, APP_NAME, PROJECT_URL, ROOT_DIR, VERSION, getSettings} from './config.js';
 import {migrateLegacyKey} from './secrets.js';
 import {ChatWindow} from './window.js';
+import {BackendRegistry} from './backends/index.js';
+import {openLoginTerminal} from './backends/claudeCode.js';
 import {PreferencesWindow} from './preferences.js';
 import {_} from './i18n.js';
 
@@ -39,6 +41,7 @@ class Application extends Adw.Application {
         super.vfunc_startup();
         this.settings = getSettings();
         migrateLegacyKey(this.settings).catch(logError);
+        this.backends = new BackendRegistry(this.settings);
 
         const display = Gdk.Display.get_default();
         const icons = Gtk.IconTheme.get_for_display(display);
@@ -59,6 +62,9 @@ class Application extends Adw.Application {
         this._addAction('about', () => this._showAbout());
         this._addAction('quit', () => this._quit());
         this._addAction('history-changed', () => this._window?.refreshHistory());
+        this._addAction('claude-login', () => this._claudeLogin());
+        this._addAction('claude-install-help', () =>
+            Gtk.show_uri(this._window ?? null, 'https://code.claude.com/docs/en/setup', Gdk.CURRENT_TIME));
         this.set_accels_for_action('app.new-chat', ['<Control>n']);
         this.set_accels_for_action('app.preferences', ['<Control>comma']);
         this.set_accels_for_action('app.quit', ['<Control>q']);
@@ -84,6 +90,34 @@ class Application extends Adw.Application {
         }
     }
 
+    _claudeLogin() {
+        const backend = this.backends.get('claude-code');
+        const binary = backend.binary();
+        if (!binary) {
+            this.activate_action('claude-install-help', null);
+            return;
+        }
+        if (!openLoginTerminal(binary)) {
+            this._window?.toast(_('No terminal found. Run “claude auth login” in a terminal.'));
+            return;
+        }
+        // Check again a few times while the user signs in.
+        let tries = 0;
+        GLib.timeout_add_seconds(GLib.PRIORITY_DEFAULT, 5, () => {
+            tries++;
+            backend.status(true).then(st => {
+                if (st.loggedIn)
+                    this._window?.refreshSetupState();
+            }).catch(logError);
+            return tries < 24 ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE;
+        });
+    }
+
+    vfunc_shutdown() {
+        this.backends?.closeAll();
+        super.vfunc_shutdown();
+    }
+
     _quit() {
         if (this._held) {
             this.release();
@@ -96,7 +130,7 @@ class Application extends Adw.Application {
 
     _ensureWindow() {
         if (!this._window) {
-            this._window = new ChatWindow({application: this, settings: this.settings});
+            this._window = new ChatWindow({application: this, settings: this.settings, backends: this.backends});
             this._window.connect('destroy', () => {
                 this._window = null;
             });
@@ -122,6 +156,7 @@ class Application extends Adw.Application {
         const parent = this._window?.visible ? this._window : null;
         const prefs = new PreferencesWindow({
             settings: this.settings,
+            backends: this.backends,
             application: this,
             transient_for: parent,
             modal: !!parent,

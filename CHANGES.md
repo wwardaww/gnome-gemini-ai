@@ -8,6 +8,7 @@
 * Gemini: streaming answers, model list loaded from Google, default `gemini-flash-latest` (fixes [#21](https://github.com/wwardaww/gnome-gemini-ai/issues/21), [#22](https://github.com/wwardaww/gnome-gemini-ai/issues/22)), optional web search.
 * API key moved to the GNOME keyring (migrated automatically from older versions).
 * The top bar icon appears immediately ([#14](https://github.com/wwardaww/gnome-gemini-ai/issues/14)), works with libsoup 2 and 3 ([#12](https://github.com/wwardaww/gnome-gemini-ai/issues/12)), and the window reopens instantly ([#23](https://github.com/wwardaww/gnome-gemini-ai/issues/23)).
+* New providers: Claude API (your own Anthropic API key) and Claude Code (runs your own installed Claude Code with your own login, read-only by default).
 * Global shortcut (default Super+C), conversation history, editable system prompt.
 * Source on GitHub now matches what is published ([#13](https://github.com/wwardaww/gnome-gemini-ai/issues/13)). Added LICENSE (GPL-2.0-or-later), build script and CI.
 * Dutch and Korean translations of the old UI no longer apply to the new strings; thanks to [@Vistaus](https://github.com/Vistaus) and [@hywol](https://github.com/hywol) for them, new translations are welcome.

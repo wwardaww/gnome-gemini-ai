@@ -3,6 +3,7 @@
 
 import {requestJson, streamSse} from '../http.js';
 import {getKey} from '../secrets.js';
+import {attachmentAsText, isImage, isPdf} from '../attachments.js';
 
 const API = 'https://generativelanguage.googleapis.com/v1beta';
 
@@ -18,8 +19,12 @@ export function toContents(messages) {
         .filter(m => m.role === 'user' || m.role === 'assistant')
         .map(m => {
             const parts = [];
-            for (const a of m.attachments ?? [])
-                parts.push({inline_data: {mime_type: a.mime, data: a.data}});
+            for (const a of m.attachments ?? []) {
+                if (a.data && (isImage(a) || isPdf(a)))
+                    parts.push({inline_data: {mime_type: a.mime, data: a.data}});
+                else
+                    parts.push({text: attachmentAsText(a)});
+            }
             if (m.text)
                 parts.push({text: m.text});
             return {role: m.role === 'assistant' ? 'model' : 'user', parts};
@@ -45,6 +50,10 @@ export function chunkText(chunk) {
 export class GeminiBackend {
     get id() {
         return 'gemini';
+    }
+
+    async isReady() {
+        return !!(await getKey('gemini'));
     }
 
     async _key() {

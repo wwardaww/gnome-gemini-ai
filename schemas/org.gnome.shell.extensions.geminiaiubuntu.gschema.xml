@@ -8,6 +8,8 @@
     <key name="backend" type="s">
       <choices>
         <choice value="gemini"/>
+        <choice value="anthropic"/>
+        <choice value="claude-code"/>
       </choices>
       <default>"gemini"</default>
       <summary>Which AI backend to talk to</summary>
@@ -22,6 +24,31 @@
     <key name="gemini-web-search" type="b">
       <default>false</default>
       <summary>Let Gemini search the web (Google Search grounding)</summary>
+    </key>
+
+    <key name="anthropic-model" type="s">
+      <default>"claude-opus-5-5"</default>
+      <summary>Anthropic API model id</summary>
+    </key>
+
+    <key name="anthropic-web-search" type="b">
+      <default>false</default>
+      <summary>Let Claude search the web (Anthropic web search tool, billed per search)</summary>
+    </key>
+
+    <key name="claude-code-model" type="s">
+      <default>""</default>
+      <summary>Model passed to Claude Code with --model (empty = Claude Code's default)</summary>
+    </key>
+
+    <key name="claude-code-allow-edits" type="b">
+      <default>false</default>
+      <summary>Let Claude Code edit and create files (it can always read the files you attach)</summary>
+    </key>
+
+    <key name="claude-code-path" type="s">
+      <default>""</default>
+      <summary>Path to the claude binary (empty = search PATH and the usual install locations)</summary>
     </key>
 
     <key name="system-prompt" type="s">

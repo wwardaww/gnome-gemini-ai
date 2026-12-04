@@ -19,9 +19,13 @@ Other distributions with GNOME 42–50 work the same way. The chat app needs `gj
 ## Backends
 
 - **Gemini** with your own API key. Get one for free at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and paste it into Preferences. The model list is loaded from Google, and the default `gemini-flash-latest` always points to Google's newest Flash model. Optional "Search the web" uses Google Search grounding.
-- More backends (your own Claude Code login, Anthropic API key, OpenAI-compatible and local models) are planned.
+- **Claude API** with your own Anthropic API key (platform.claude.com). Default model `claude-opus-5-5`, model list loaded from Anthropic, optional web search (billed per search).
+- **Claude Code (your own login).** If you have Claude Code installed, the assistant can run it for you with your own Claude login (Pro, Max, Team, Enterprise or Console). Sign-in happens in Claude Code itself (`claude auth login`, opened in a terminal by the Sign in button); this app never reads, copies or stores your Claude credentials and runs the official `claude` binary unmodified. By default Claude Code may only read files and search the web; "Allow editing files" lets it edit and create files. It never runs shell commands from here.
+- OpenAI-compatible and local models are planned.
 
-The API key is stored in the GNOME keyring, not in plain settings. Conversations are saved as JSON in `~/.local/share/ai-assistant/chats/` (you can turn this off).
+Anthropic's terms allow signing in to the unmodified Claude Code with your own subscription, but say third-party developers may not route requests through Claude subscription credentials on behalf of their users. This project only starts the Claude Code you installed, signed in as you, on your own computer. If you are unsure whether your use is fine, use the Claude API option with an API key instead.
+
+API keys are stored in the GNOME keyring, not in plain settings. Conversations are saved as JSON in `~/.local/share/ai-assistant/chats/` (you can turn this off).
 
 ## Features
 
