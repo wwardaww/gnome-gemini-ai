@@ -18,6 +18,9 @@ import * as History from './history.js';
 import {_} from './i18n.js';
 
 const RENDER_INTERVAL_MS = 60;
+function providerLabel(id) {
+    return {'gemini': 'Gemini', 'anthropic': 'Claude API', 'claude-code': 'Claude Code', 'local': _('Local')}[id] ?? id;
+}
 
 function mimeTypes(formats) {
     const result = formats.get_mime_types();
@@ -380,10 +383,9 @@ class ChatWindow extends Adw.ApplicationWindow {
     }
 
     _updateSubtitle() {
-        const labels = {'gemini': 'Gemini', 'anthropic': 'Claude API', 'claude-code': 'Claude Code'};
         const id = this._backends.currentId;
         const model = this._backends.currentModel() || _('default model');
-        this._title.subtitle = `${labels[id] ?? id} · ${model}`;
+        this._title.subtitle = `${providerLabel(id)} · ${model}`;
     }
 
     _showSetup({icon, title, description, button, action}) {
@@ -654,7 +656,7 @@ class ChatWindow extends Adw.ApplicationWindow {
     }
 
     _friendlyError(e) {
-        const provider = {'gemini': 'Gemini', 'anthropic': 'Claude API', 'claude-code': 'Claude Code'}[this._backends.currentId] ?? '';
+        const provider = providerLabel(this._backends.currentId);
         switch (e.message) {
         case 'NO_API_KEY':
             return _('No API key set. Add one in Preferences.');
@@ -662,6 +664,9 @@ class ChatWindow extends Adw.ApplicationWindow {
             return _('Claude Code was not found. Install it, or set its path in Preferences.');
         case 'CLAUDE_NOT_LOGGED_IN':
             return _('Claude Code is not signed in. Use “Sign in” in Preferences.');
+        case 'LOCAL_UNREACHABLE':
+            return _('Could not reach the local server at %s. Start the server in LM Studio (Developer tab) or Ollama, or check the address in Preferences.')
+                .replace('%s', this._backends.get('local').url);
         case 'REFUSED':
             return _('The model declined to answer this request.');
         }

@@ -8,15 +8,17 @@ import GLib from 'gi://GLib';
 import {GeminiBackend} from './gemini.js';
 import {AnthropicBackend} from './anthropic.js';
 import {ClaudeCodeBackend} from './claudeCode.js';
+import {LocalBackend} from './local.js';
 import {FakeBackend} from './fake.js';
 
-export const BACKEND_IDS = ['gemini', 'anthropic', 'claude-code'];
+export const BACKEND_IDS = ['gemini', 'anthropic', 'claude-code', 'local'];
 
 /** Settings keys for the model and web search toggle of each backend. */
 export const MODEL_KEY = {
     'gemini': 'gemini-model',
     'anthropic': 'anthropic-model',
     'claude-code': 'claude-code-model',
+    'local': 'local-model',
 };
 export const WEB_SEARCH_KEY = {
     'gemini': 'gemini-web-search',
@@ -31,6 +33,7 @@ export class BackendRegistry {
             'gemini': new GeminiBackend(),
             'anthropic': new AnthropicBackend(),
             'claude-code': new ClaudeCodeBackend(settings),
+            'local': new LocalBackend(settings),
         };
     }
 

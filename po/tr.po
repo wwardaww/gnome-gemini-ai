@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:36+0000\n"
+"POT-Creation-Date: 2026-12-04 22:38+0000\n"
 "PO-Revision-Date: 2026-12-04 22:10+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Turkish\n"
@@ -45,332 +45,383 @@ msgstr "Kodu kopyala"
 msgid "Copy answer"
 msgstr "Cevabı kopyala"
 
-#: app/preferences.js:32 app/window.js:105 extension/esm/extension.js:170
+#: app/preferences.js:33 app/window.js:108 extension/esm/extension.js:170
 #: extension/legacy/extension.js:170
 msgid "Preferences"
 msgstr "Tercihler"
 
-#: app/preferences.js:41
+#: app/preferences.js:42
 msgid "General"
 msgstr "Genel"
 
-#: app/preferences.js:46
+#: app/preferences.js:47
 msgid "Gemini"
 msgstr "Gemini"
 
-#: app/preferences.js:47
+#: app/preferences.js:48
 msgid ""
-"Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey."
+"Uses your own Gemini API key. Get one for free at "
+"aistudio.google.com/apikey."
 msgstr ""
 "Kendi Gemini API anahtarınızı kullanır. aistudio.google.com/apikey "
 "adresinden ücretsiz alabilirsiniz."
 
-#: app/preferences.js:50
+#: app/preferences.js:51
 msgid "Lets Gemini use Google Search for up-to-date answers"
 msgstr "Gemini güncel cevaplar için Google Arama’yı kullanabilir"
 
-#: app/preferences.js:55
+#: app/preferences.js:56
 msgid "Claude API"
 msgstr "Claude API"
 
-#: app/preferences.js:56
+#: app/preferences.js:57
 msgid ""
-"Uses your own Anthropic API key from platform.claude.com. Usage is billed to "
-"that key."
+"Uses your own Anthropic API key from platform.claude.com. Usage is billed to"
+" that key."
 msgstr ""
-"platform.claude.com’dan aldığınız kendi Anthropic API anahtarınızı kullanır. "
-"Kullanım o anahtara faturalanır."
+"platform.claude.com’dan aldığınız kendi Anthropic API anahtarınızı kullanır."
+" Kullanım o anahtara faturalanır."
 
-#: app/preferences.js:59
+#: app/preferences.js:60
 msgid "Lets Claude search the web (billed per search)"
 msgstr "Claude internette arama yapabilir (arama başına ücretlendirilir)"
 
-#: app/preferences.js:83
+#: app/preferences.js:85
 msgid "Provider"
 msgstr "Sağlayıcı"
 
-#: app/preferences.js:84
+#: app/preferences.js:86
 msgid "Gemini (API key)"
 msgstr "Gemini (API anahtarı)"
 
-#: app/preferences.js:84
+#: app/preferences.js:86
 msgid "Claude API (API key)"
 msgstr "Claude API (API anahtarı)"
 
-#: app/preferences.js:84
+#: app/preferences.js:86
 msgid "Claude Code (your own login)"
 msgstr "Claude Code (kendi girişiniz)"
 
 #: app/preferences.js:86
+msgid "Local model (LM Studio, Ollama…)"
+msgstr "Yerel model (LM Studio, Ollama…)"
+
+#: app/preferences.js:88
 msgid "Talk to"
 msgstr "Konuşulacak"
 
-#: app/preferences.js:104
+#: app/preferences.js:106 app/preferences.js:274
 msgid "API key"
 msgstr "API anahtarı"
 
-#: app/preferences.js:109
+#: app/preferences.js:111
 msgid "Paste your API key"
 msgstr "API anahtarınızı yapıştırın"
 
-#: app/preferences.js:111 app/preferences.js:240
+#: app/preferences.js:113 app/preferences.js:276 app/preferences.js:321
 msgid "Save"
 msgstr "Kaydet"
 
-#: app/preferences.js:120 app/preferences.js:193
+#: app/preferences.js:122 app/preferences.js:195 app/preferences.js:238
 msgid "Model"
 msgstr "Model"
 
-#: app/preferences.js:149
+#: app/preferences.js:151 app/preferences.js:286
 msgid "API key saved"
 msgstr "API anahtarı kaydedildi"
 
-#: app/preferences.js:158
+#: app/preferences.js:160
 msgid "Search the web"
 msgstr "İnternette ara"
 
-#: app/preferences.js:165
+#: app/preferences.js:167
 msgid "Claude Code"
 msgstr "Claude Code"
 
-#: app/preferences.js:166
+#: app/preferences.js:168
 msgid ""
-"Runs your own Claude Code installation with your own Claude login (Pro, Max, "
-"Team, Enterprise or Console). This app never sees or stores your login. Not "
-"affiliated with Anthropic."
+"Runs your own Claude Code installation with your own Claude login (Pro, Max,"
+" Team, Enterprise or Console). This app never sees or stores your login. Not"
+" affiliated with Anthropic."
 msgstr ""
 "Kendi Claude Code kurulumunuzu kendi Claude girişinizle (Pro, Max, Team, "
 "Enterprise veya Console) çalıştırır. Bu uygulama girişinizi hiçbir zaman "
 "görmez ve saklamaz. Anthropic ile bağlantısı yoktur."
 
-#: app/preferences.js:169
+#: app/preferences.js:171 app/preferences.js:231
 msgid "Status"
 msgstr "Durum"
 
-#: app/preferences.js:169
+#: app/preferences.js:171 app/preferences.js:231 app/preferences.js:257
 msgid "Checking…"
 msgstr "Kontrol ediliyor…"
 
-#: app/preferences.js:170 app/window.js:426
+#: app/preferences.js:172 app/window.js:428
 msgid "Sign in"
 msgstr "Giriş yap"
 
-#: app/preferences.js:171 app/window.js:418
+#: app/preferences.js:173 app/window.js:420
 msgid "How to install"
 msgstr "Nasıl kurulur"
 
-#: app/preferences.js:172
+#: app/preferences.js:174 app/preferences.js:232
 msgid "Check again"
 msgstr "Tekrar kontrol et"
 
-#: app/preferences.js:183
+#: app/preferences.js:185
 msgid "Claude Code was not found"
 msgstr "Claude Code bulunamadı"
 
-#: app/preferences.js:185
+#: app/preferences.js:187
 #, javascript-format
 msgid "Installed (%s), not signed in"
 msgstr "Kurulu (%s), giriş yapılmamış"
 
-#: app/preferences.js:187
+#: app/preferences.js:189
 #, javascript-format
 msgid "Signed in (%s), version %s"
 msgstr "Giriş yapıldı (%s), sürüm %s"
 
-#: app/preferences.js:194
+#: app/preferences.js:196
 msgid ""
 "opus, sonnet, haiku or a full model id. Empty uses Claude Code’s default."
 msgstr ""
 "opus, sonnet, haiku veya tam model kimliği. Boş bırakılırsa Claude Code’un "
 "varsayılanı kullanılır."
 
-#: app/preferences.js:201
+#: app/preferences.js:203
 msgid "Allow editing files"
 msgstr "Dosya düzenlemeye izin ver"
 
-#: app/preferences.js:202
+#: app/preferences.js:204
 msgid ""
 "Off: Claude Code can only read files and search the web. On: it can also "
 "edit and create files. It never runs commands."
 msgstr ""
-"Kapalı: Claude Code yalnızca dosya okuyabilir ve internette arama yapabilir. "
-"Açık: dosya düzenleyip oluşturabilir de. Hiçbir zaman komut çalıştırmaz."
+"Kapalı: Claude Code yalnızca dosya okuyabilir ve internette arama yapabilir."
+" Açık: dosya düzenleyip oluşturabilir de. Hiçbir zaman komut çalıştırmaz."
 
-#: app/preferences.js:205
+#: app/preferences.js:207
 msgid "Path to claude"
 msgstr "claude yolu"
 
-#: app/preferences.js:206
+#: app/preferences.js:208
 msgid "Leave empty to find it automatically"
 msgstr "Otomatik bulmak için boş bırakın"
 
-#: app/preferences.js:218
+#: app/preferences.js:221
+msgid "Local model"
+msgstr "Yerel model"
+
+#: app/preferences.js:222
+msgid ""
+"Talks to a model running on this computer through an OpenAI compatible "
+"server. In LM Studio, load a model and start the server in the Developer "
+"tab. Ollama works too with http://localhost:11434/v1."
+msgstr ""
+"Bu bilgisayarda çalışan bir modelle OpenAI uyumlu bir sunucu üzerinden "
+"konuşur. LM Studio'da bir model yükleyip Developer sekmesinden sunucuyu "
+"başlatın. Ollama da http://localhost:11434/v1 adresiyle çalışır."
+
+#: app/preferences.js:225
+msgid "Server address"
+msgstr "Sunucu adresi"
+
+#: app/preferences.js:236
+msgid "Automatic (first model the server lists)"
+msgstr "Otomatik (sunucunun listelediği ilk model)"
+
+#: app/preferences.js:262
+#, javascript-format
+msgid "Connected, %d models available"
+msgstr "Bağlandı, %d model mevcut"
+
+#: app/preferences.js:263
+msgid ""
+"Connected, but no models are available. Download or load one in LM Studio."
+msgstr ""
+"Bağlandı ama hiç model yok. LM Studio'da bir model indirin ya da yükleyin."
+
+#: app/preferences.js:266
+msgid "Not running. Start the server in LM Studio or Ollama."
+msgstr "Çalışmıyor. LM Studio ya da Ollama'da sunucuyu başlatın."
+
+#: app/preferences.js:274
+msgid "Optional, only if your server needs one"
+msgstr "İsteğe bağlı, sadece sunucunuz istiyorsa"
+
+#: app/preferences.js:299
 msgid "System prompt"
 msgstr "Sistem istemi"
 
-#: app/preferences.js:219
+#: app/preferences.js:300
 msgid ""
 "Instructions sent with every conversation. Leave empty to use the default."
 msgstr ""
-"Her konuşmayla gönderilen talimatlar. Varsayılanı kullanmak için boş bırakın."
+"Her konuşmayla gönderilen talimatlar. Varsayılanı kullanmak için boş "
+"bırakın."
 
-#: app/preferences.js:239
+#: app/preferences.js:320
 msgid "Reset to default"
 msgstr "Varsayılana dön"
 
-#: app/preferences.js:248
+#: app/preferences.js:329
 msgid "System prompt saved"
 msgstr "Sistem istemi kaydedildi"
 
-#: app/preferences.js:253
+#: app/preferences.js:334
 msgid "System prompt reset"
 msgstr "Sistem istemi sıfırlandı"
 
-#: app/preferences.js:259
+#: app/preferences.js:340
 msgid "Behaviour"
 msgstr "Davranış"
 
-#: app/preferences.js:260
+#: app/preferences.js:341
 msgid "Show icon in the top bar"
 msgstr "Üst çubukta simgeyi göster"
 
-#: app/preferences.js:261
+#: app/preferences.js:342
 msgid "Keep running in the background"
 msgstr "Arka planda çalışmaya devam et"
 
-#: app/preferences.js:262
+#: app/preferences.js:343
 msgid "Closing the window only hides it, so it opens instantly next time"
 msgstr ""
 "Pencereyi kapatmak onu yalnızca gizler, böylece bir dahaki sefere anında "
 "açılır"
 
-#: app/preferences.js:265
+#: app/preferences.js:346
 msgid "Keyboard shortcut"
 msgstr "Klavye kısayolu"
 
-#: app/preferences.js:266
+#: app/preferences.js:347
 msgid "For example <Super>c. Leave empty to disable."
 msgstr "Örneğin <Super>c. Kapatmak için boş bırakın."
 
-#: app/preferences.js:277
+#: app/preferences.js:358
 msgid "Shortcut disabled"
 msgstr "Kısayol kapatıldı"
 
-#: app/preferences.js:282
+#: app/preferences.js:363
 msgid "That is not a valid shortcut"
 msgstr "Bu geçerli bir kısayol değil"
 
-#: app/preferences.js:286
+#: app/preferences.js:367
 msgid "Shortcut saved"
 msgstr "Kısayol kaydedildi"
 
-#: app/preferences.js:294
+#: app/preferences.js:375
 msgid "Conversations"
 msgstr "Konuşmalar"
 
-#: app/preferences.js:295
+#: app/preferences.js:376
 msgid "Save conversations"
 msgstr "Konuşmaları kaydet"
 
-#: app/preferences.js:296
+#: app/preferences.js:377
 msgid "Stored only on this computer"
 msgstr "Yalnızca bu bilgisayarda saklanır"
 
-#: app/preferences.js:298
+#: app/preferences.js:379
 msgid "Delete all saved conversations"
 msgstr "Kayıtlı tüm konuşmaları sil"
 
-#: app/preferences.js:300 app/window.js:529
+#: app/preferences.js:381 app/window.js:531
 msgid "Delete"
 msgstr "Sil"
 
-#: app/preferences.js:306
+#: app/preferences.js:387
 msgid "All conversations deleted"
 msgstr "Tüm konuşmalar silindi"
 
-#: app/window.js:79 extension/esm/extension.js:168
+#: app/window.js:22
+msgid "Local"
+msgstr "Yerel"
+
+#: app/window.js:82 extension/esm/extension.js:168
 #: extension/legacy/extension.js:168
 msgid "New conversation"
 msgstr "Yeni konuşma"
 
-#: app/window.js:99
+#: app/window.js:102
 msgid "Previous conversations"
 msgstr "Önceki konuşmalar"
 
-#: app/window.js:106
+#: app/window.js:109
 msgid "About"
 msgstr "Hakkında"
 
-#: app/window.js:107
+#: app/window.js:110
 msgid "Quit"
 msgstr "Çık"
 
-#: app/window.js:111
+#: app/window.js:114
 msgid "Main menu"
 msgstr "Ana menü"
 
-#: app/window.js:127
+#: app/window.js:130
 msgid "How can I help?"
 msgstr "Nasıl yardımcı olabilirim?"
 
-#: app/window.js:128
+#: app/window.js:131
 msgid "Ask anything. Press Enter to send and Shift+Enter for a new line."
 msgstr "Ne istersen sor. Göndermek için Enter, yeni satır için Shift+Enter."
 
-#: app/window.js:178 app/window.js:561
+#: app/window.js:181 app/window.js:563
 msgid "Send"
 msgstr "Gönder"
 
-#: app/window.js:197
+#: app/window.js:200
 msgid "Attach Files…"
 msgstr "Dosya Ekle…"
 
-#: app/window.js:198
+#: app/window.js:201
 msgid "Take Screenshot…"
 msgstr "Ekran Görüntüsü Al…"
 
-#: app/window.js:199
+#: app/window.js:202
 msgid "Paste Image"
 msgstr "Görseli Yapıştır"
 
-#: app/window.js:202
+#: app/window.js:205
 msgid "Attach"
 msgstr "Ekle"
 
-#: app/window.js:243
+#: app/window.js:246
 msgid "There is no image or file on the clipboard"
 msgstr "Panoda görsel ya da dosya yok"
 
-#: app/window.js:264
+#: app/window.js:267
 msgid "Folders cannot be attached"
 msgstr "Klasörler eklenemez"
 
-#: app/window.js:270
+#: app/window.js:273
 #, javascript-format
 msgid "Could not attach %s"
 msgstr "%s eklenemedi"
 
-#: app/window.js:277 app/window.js:294
+#: app/window.js:280 app/window.js:297
 msgid "Attach Files"
 msgstr "Dosya Ekle"
 
-#: app/window.js:322
+#: app/window.js:325
 msgid "Could not take a screenshot"
 msgstr "Ekran görüntüsü alınamadı"
 
-#: app/window.js:365
+#: app/window.js:368
 msgid "Could not paste the image"
 msgstr "Görsel yapıştırılamadı"
 
-#: app/window.js:385
+#: app/window.js:387
 msgid "default model"
 msgstr "varsayılan model"
 
-#: app/window.js:416
+#: app/window.js:418
 msgid "Install Claude Code"
 msgstr "Claude Code’u kurun"
 
-#: app/window.js:417
+#: app/window.js:419
 msgid ""
 "This option uses your own Claude Code installation and your own Claude "
 "login. Install Claude Code first, or pick another provider in Preferences."
@@ -379,11 +430,11 @@ msgstr ""
 "kullanır. Önce Claude Code’u kurun ya da Tercihler’den başka bir sağlayıcı "
 "seçin."
 
-#: app/window.js:424
+#: app/window.js:426
 msgid "Sign in to Claude Code"
 msgstr "Claude Code’a giriş yapın"
 
-#: app/window.js:425
+#: app/window.js:427
 msgid ""
 "Claude Code will open in a terminal and ask you to sign in with your Claude "
 "account in the browser. This app never sees your login."
@@ -391,112 +442,121 @@ msgstr ""
 "Claude Code bir terminalde açılacak ve tarayıcıda Claude hesabınızla giriş "
 "yapmanızı isteyecek. Bu uygulama girişinizi hiçbir zaman görmez."
 
-#: app/window.js:434
+#: app/window.js:436
 msgid "Add your API key"
 msgstr "API anahtarınızı ekleyin"
 
-#: app/window.js:436
+#: app/window.js:438
 msgid "Paste an Anthropic API key in Preferences to start chatting."
 msgstr ""
 "Sohbete başlamak için Tercihler’e bir Anthropic API anahtarı yapıştırın."
 
-#: app/window.js:437
+#: app/window.js:439
 msgid "Paste a Gemini API key in Preferences to start chatting."
 msgstr "Sohbete başlamak için Tercihler’e bir Gemini API anahtarı yapıştırın."
 
-#: app/window.js:438
+#: app/window.js:440
 msgid "Open Preferences"
 msgstr "Tercihleri aç"
 
-#: app/window.js:488
+#: app/window.js:490
 msgid "Could not open that conversation"
 msgstr "Bu konuşma açılamadı"
 
-#: app/window.js:509
+#: app/window.js:511
 msgid "No saved conversations yet"
 msgstr "Henüz kayıtlı konuşma yok"
 
-#: app/window.js:521
+#: app/window.js:523
 msgid "Untitled"
 msgstr "Adsız"
 
-#: app/window.js:561
+#: app/window.js:563
 msgid "Stop"
 msgstr "Durdur"
 
-#: app/window.js:576
+#: app/window.js:578
 msgid "Finish the setup first"
 msgstr "Önce kurulumu tamamlayın"
 
-#: app/window.js:632
+#: app/window.js:634
 msgid "Stopped."
 msgstr "Durduruldu."
 
-#: app/window.js:660
+#: app/window.js:662
 msgid "No API key set. Add one in Preferences."
 msgstr "API anahtarı yok. Tercihler’den ekleyin."
 
-#: app/window.js:662
+#: app/window.js:664
 msgid "Claude Code was not found. Install it, or set its path in Preferences."
 msgstr "Claude Code bulunamadı. Kurun ya da Tercihler’de yolunu belirtin."
 
-#: app/window.js:664
+#: app/window.js:666
 msgid "Claude Code is not signed in. Use “Sign in” in Preferences."
 msgstr "Claude Code’a giriş yapılmamış. Tercihler’deki “Giriş yap”ı kullanın."
 
-#: app/window.js:666
+#: app/window.js:668
+#, javascript-format
+msgid ""
+"Could not reach the local server at %s. Start the server in LM Studio "
+"(Developer tab) or Ollama, or check the address in Preferences."
+msgstr ""
+"%s adresindeki yerel sunucuya ulaşılamadı. LM Studio'da (Developer sekmesi) "
+"ya da Ollama'da sunucuyu başlatın veya Tercihler'deki adresi kontrol edin."
+
+#: app/window.js:671
 msgid "The model declined to answer this request."
 msgstr "Model bu isteği yanıtlamayı reddetti."
 
-#: app/window.js:669
+#: app/window.js:674
 msgid "the request was rejected. Check your API key and model in Preferences."
 msgstr ""
 "istek reddedildi. Tercihler’de API anahtarınızı ve modeli kontrol edin."
 
-#: app/window.js:671
+#: app/window.js:676
 msgid "This model is not available. Pick another one in Preferences."
 msgstr "Bu model kullanılamıyor. Tercihler’den başka bir model seçin."
 
-#: app/window.js:673
+#: app/window.js:678
 msgid "Rate limit reached or service busy. Wait a moment and try again."
 msgstr ""
 "İstek sınırına ulaşıldı ya da servis yoğun. Biraz bekleyip tekrar deneyin."
 
-#: app/window.js:674
+#: app/window.js:679
 msgid "Something went wrong:"
 msgstr "Bir şeyler ters gitti:"
 
-#: app/window.js:683
+#: app/window.js:688
 #, javascript-format
 msgid "Reading %s…"
 msgstr "%s okunuyor…"
 
-#: app/window.js:683
+#: app/window.js:688
 msgid "Reading a file…"
 msgstr "Bir dosya okunuyor…"
 
-#: app/window.js:686
+#: app/window.js:691
 #, javascript-format
 msgid "Editing %s…"
 msgstr "%s düzenleniyor…"
 
-#: app/window.js:686
+#: app/window.js:691
 msgid "Editing a file…"
 msgstr "Bir dosya düzenleniyor…"
 
-#: app/window.js:689
+#: app/window.js:694
 msgid "Searching files…"
 msgstr "Dosyalarda aranıyor…"
 
-#: app/window.js:692
+#: app/window.js:697
 msgid "Searching the web…"
 msgstr "İnternette aranıyor…"
 
-#: app/window.js:694
+#: app/window.js:699
 msgid "Opening a web page…"
 msgstr "Bir web sayfası açılıyor…"
 
-#: app/window.js:696
+#: app/window.js:701
 msgid "Working…"
 msgstr "Çalışıyor…"
 

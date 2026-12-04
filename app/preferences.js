@@ -13,6 +13,7 @@ import {getKey, setKey} from './secrets.js';
 import {FALLBACK_MODELS as GEMINI_MODELS} from './backends/gemini.js';
 import {FALLBACK_MODELS as ANTHROPIC_MODELS} from './backends/anthropic.js';
 import {BACKEND_IDS} from './backends/index.js';
+import {DEFAULT_URL as DEFAULT_LOCAL_URL} from './backends/local.js';
 import * as History from './history.js';
 import {_} from './i18n.js';
 
@@ -60,6 +61,7 @@ class PreferencesWindow extends Adw.PreferencesWindow {
                 fallback: ANTHROPIC_MODELS,
             }),
             'claude-code': this._buildClaudeCodeGroup(),
+            'local': this._buildLocalGroup(),
         };
         for (const g of Object.values(this._groups))
             page.add(g);
@@ -81,7 +83,7 @@ class PreferencesWindow extends Adw.PreferencesWindow {
 
     _buildProviderGroup() {
         const group = new Adw.PreferencesGroup({title: _('Provider')});
-        const names = [_('Gemini (API key)'), _('Claude API (API key)'), _('Claude Code (your own login)')];
+        const names = [_('Gemini (API key)'), _('Claude API (API key)'), _('Claude Code (your own login)'), _('Local model (LM Studio, Ollama…)')];
         const row = new Adw.ComboRow({
             title: _('Talk to'),
             model: Gtk.StringList.new(names),
@@ -210,6 +212,85 @@ class PreferencesWindow extends Adw.PreferencesWindow {
         pathEntry.connect('activate', () => update().catch(logError));
         pathRow.add_suffix(pathEntry);
         group.add(pathRow);
+        return group;
+    }
+
+    _buildLocalGroup() {
+        const backend = this._backends.get('local');
+        const group = new Adw.PreferencesGroup({
+            title: _('Local model'),
+            description: _('Talks to a model running on this computer through an OpenAI compatible server. In LM Studio, load a model and start the server in the Developer tab. Ollama works too with http://localhost:11434/v1.'),
+        });
+
+        const urlRow = new Adw.ActionRow({title: _('Server address')});
+        const urlEntry = new Gtk.Entry({valign: Gtk.Align.CENTER, hexpand: true, placeholder_text: DEFAULT_LOCAL_URL});
+        this._settings.bind('local-url', urlEntry, 'text', Gio.SettingsBindFlags.DEFAULT);
+        urlRow.add_suffix(urlEntry);
+        group.add(urlRow);
+
+        const statusRow = new Adw.ActionRow({title: _('Status'), subtitle: _('Checking…')});
+        const refresh = new Gtk.Button({icon_name: 'view-refresh-symbolic', valign: Gtk.Align.CENTER, css_classes: ['flat'], tooltip_text: _('Check again')});
+        statusRow.add_suffix(refresh);
+        group.add(statusRow);
+
+        const auto = _('Automatic (first model the server lists)');
+        const modelList = new Gtk.StringList();
+        const modelRow = new Adw.ComboRow({title: _('Model'), model: modelList});
+        let filling = false;
+        const fill = ids => {
+            const current = this._settings.get_string('local-model');
+            const all = [...new Set([current, ...ids])].filter(Boolean);
+            filling = true;
+            modelList.splice(0, modelList.get_n_items(), [auto, ...all]);
+            modelRow.selected = current ? all.indexOf(current) + 1 : 0;
+            filling = false;
+        };
+        modelRow.connect('notify::selected', () => {
+            if (filling || !modelRow.selected_item)
+                return;
+            this._settings.set_string('local-model', modelRow.selected === 0 ? '' : modelRow.selected_item.string);
+        });
+        group.add(modelRow);
+        fill([]);
+
+        const check = async () => {
+            statusRow.subtitle = _('Checking…');
+            try {
+                const ids = await backend.listModels();
+                fill(ids);
+                statusRow.subtitle = ids.length
+                    ? _('Connected, %d models available').replace('%d', String(ids.length))
+                    : _('Connected, but no models are available. Download or load one in LM Studio.');
+            } catch (e) {
+                statusRow.subtitle = e.message === 'LOCAL_UNREACHABLE'
+                    ? _('Not running. Start the server in LM Studio or Ollama.')
+                    : e.message;
+            }
+        };
+        refresh.connect('clicked', () => check().catch(logError));
+        urlEntry.connect('activate', () => check().catch(logError));
+        check().catch(logError);
+
+        const keyRow = new Adw.ActionRow({title: _('API key'), subtitle: _('Optional, only if your server needs one')});
+        const keyEntry = new Gtk.PasswordEntry({show_peek_icon: true, valign: Gtk.Align.CENTER, hexpand: true});
+        const saveKey = new Gtk.Button({label: _('Save'), valign: Gtk.Align.CENTER});
+        keyRow.add_suffix(keyEntry);
+        keyRow.add_suffix(saveKey);
+        group.add(keyRow);
+        getKey('local').then(k => {
+            keyEntry.text = k;
+        }).catch(logError);
+        const doSave = async () => {
+            try {
+                await setKey('local', keyEntry.text.trim());
+                this._toast(_('API key saved'));
+                check().catch(logError);
+            } catch (e) {
+                this._toast(e.message);
+            }
+        };
+        saveKey.connect('clicked', () => doSave());
+        keyEntry.connect('activate', () => doSave());
         return group;
     }
 

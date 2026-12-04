@@ -6,6 +6,7 @@ import {buildRequest, chunkText, toContents} from '../app/backends/gemini.js';
 import * as Anthropic from '../app/backends/anthropic.js';
 import * as ClaudeCode from '../app/backends/claudeCode.js';
 import * as Attachments from '../app/attachments.js';
+import * as Local from '../app/backends/local.js';
 
 let failed = 0;
 let passed = 0;
@@ -76,6 +77,14 @@ eq(ClaudeCode.buildArgs({allowEdits: true})[ClaudeCode.buildArgs({allowEdits: tr
 const cc = ClaudeCode.buildContent({text: 'hi', attachments: [{name: 'a.png', mime: 'image/png', data: 'AAA'}, {name: 'r.txt', mime: 'text/plain', path: '/tmp/r.txt'}]}, 'earlier');
 eq(cc.map(b => b.type), ['image', 'text', 'text'], 'cc content blocks');
 eq(cc[2].text, 'earlier\n\nhi', 'cc preamble');
+
+// Local (OpenAI compatible)
+const lm = Local.toMessages([{role: 'user', text: 'hi'}, {role: 'assistant', text: 'yo'}, {role: 'user', text: 'pic', attachments: [{name: 'a.png', mime: 'image/png', data: 'AAA'}]}], 'sys');
+eq(lm.map(m => m.role), ['system', 'user', 'assistant', 'user'], 'local roles');
+eq(lm[1].content, 'hi', 'local text-only content is a string');
+eq(lm[3].content[0], {type: 'image_url', image_url: {url: 'data:image/png;base64,AAA'}}, 'local image part');
+eq(Local.normalizeUrl('http://h:1234/v1/chat/completions/'), 'http://h:1234/v1', 'local url normalised');
+eq(Local.buildRequest({messages: [], model: ''}).model, undefined, 'local no empty model');
 
 // Attachments
 const hist = Attachments.forHistory({name: 'p.png', mime: 'image/png', path: '/tmp/p.png', data: 'AAA'});

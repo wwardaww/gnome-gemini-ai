@@ -10,6 +10,7 @@
         <choice value="gemini"/>
         <choice value="anthropic"/>
         <choice value="claude-code"/>
+        <choice value="local"/>
       </choices>
       <default>"gemini"</default>
       <summary>Which AI backend to talk to</summary>
@@ -34,6 +35,16 @@
     <key name="anthropic-web-search" type="b">
       <default>false</default>
       <summary>Let Claude search the web (Anthropic web search tool, billed per search)</summary>
+    </key>
+
+    <key name="local-url" type="s">
+      <default>"http://localhost:1234/v1"</default>
+      <summary>Base URL of an OpenAI compatible server (LM Studio, Ollama, llama.cpp…)</summary>
+    </key>
+
+    <key name="local-model" type="s">
+      <default>""</default>
+      <summary>Model id for the local server (empty = first model the server lists)</summary>
     </key>
 
     <key name="claude-code-model" type="s">
