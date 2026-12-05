@@ -32,6 +32,17 @@ gnome-extensions install --force ai-assistant-modern.zip   # or -legacy on 22.04
 gnome-extensions enable geminiaiubuntu@arda.com
 ```
 
+**Manual install (unzip):** if you unzip instead of using `gnome-extensions install`, the folder name must be the extension id. Compiling the settings schema is optional (the extension compiles a private copy if it is missing), but it keeps things standard:
+
+```bash
+DIR=~/.local/share/gnome-shell/extensions/geminiaiubuntu@arda.com
+rm -rf "$DIR" && mkdir -p "$DIR"
+unzip -q ai-assistant-modern.zip -d "$DIR"   # or -legacy on 22.04
+glib-compile-schemas "$DIR/schemas"
+# log out and back in (Wayland), or Alt+F2 → r (X11)
+gnome-extensions enable geminiaiubuntu@arda.com
+```
+
 **From source:** `scripts/install-local.sh` builds and installs the right zip for your GNOME version.
 
 Nothing else is needed: the chat app uses `gjs`, GTK 4 and libadwaita, which every GNOME 42+ desktop already has.

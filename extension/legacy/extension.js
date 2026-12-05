@@ -748,14 +748,44 @@ class Indicator extends PanelMenu.Button {
     }
 });
 
+// A manual install (unzipping into ~/.local/share/gnome-shell/extensions)
+// skips the schema compile step that the extension manager does. Compile a
+// private copy into the cache then, instead of failing to enable.
+const SCHEMA_ID = 'org.gnome.shell.extensions.geminiaiubuntu';
+
+function settingsFromXml(extensionPath) {
+    const srcDir = GLib.build_filenamev([extensionPath, 'schemas']);
+    const target = GLib.build_filenamev([GLib.get_user_cache_dir(), 'ai-assistant', 'shell-schemas']);
+    GLib.mkdir_with_parents(target, 0o700);
+    const [, , stderr, status] = GLib.spawn_sync(null,
+        ['glib-compile-schemas', `--targetdir=${target}`, srcDir],
+        null, GLib.SpawnFlags.SEARCH_PATH, null);
+    if (status !== 0)
+        throw new Error(`glib-compile-schemas failed: ${new TextDecoder().decode(stderr)}`);
+    const source = Gio.SettingsSchemaSource.new_from_directory(target,
+        Gio.SettingsSchemaSource.get_default(), false);
+    const schema = source.lookup(SCHEMA_ID, false);
+    if (!schema)
+        throw new Error(`Settings schema ${SCHEMA_ID} not found`);
+    return new Gio.Settings({settings_schema: schema});
+}
+
 class AssistantExtension {
     constructor() {
         this.path = Me.path;
         this.uuid = Me.metadata.uuid;
     }
 
+    _loadSettings() {
+        const compiled = GLib.build_filenamev([this.path, 'schemas', 'gschemas.compiled']);
+        if (GLib.file_test(compiled, GLib.FileTest.EXISTS))
+            return ExtensionUtils.getSettings();
+        console.warn('AI Assistant: no compiled settings schema (manual install?), compiling a copy');
+        return settingsFromXml(this.path);
+    }
+
     enable() {
-        this._settings = ExtensionUtils.getSettings();
+        this._settings = this._loadSettings();
         this._launcher = new AppLauncher(this.path);
         this._launcher.onAppeared = () => this._indicator?.appAppeared();
         this._launcher.onVanished = () => this._indicator?.appVanished();
