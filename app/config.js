@@ -38,7 +38,7 @@ export function getSettings() {
     const defaultSource = Gio.SettingsSchemaSource.get_default();
     let dir = GLib.build_filenamev([ROOT_DIR, 'schemas']);
     let source = defaultSource;
-    if (!GLib.file_test(GLib.build_filenamev([dir, 'gschemas.compiled']), GLib.FileTest.EXISTS))
+    if (!compiledIsFresh(dir))
         dir = compileSchemasToCache(dir) ?? dir;
     if (GLib.file_test(GLib.build_filenamev([dir, 'gschemas.compiled']), GLib.FileTest.EXISTS))
         source = Gio.SettingsSchemaSource.new_from_directory(dir, defaultSource, false);
@@ -47,6 +47,22 @@ export function getSettings() {
     if (!schema)
         throw new Error(`Settings schema ${SETTINGS_SCHEMA} not found in ${dir}`);
     return new Gio.Settings({settings_schema: schema});
+}
+
+// True when <dir>/gschemas.compiled exists and is newer than the XML, so a
+// stale compiled file (for example in a git checkout) is not used.
+function compiledIsFresh(dir) {
+    const mtime = name => {
+        try {
+            return Gio.File.new_for_path(GLib.build_filenamev([dir, name]))
+                .query_info('time::modified', Gio.FileQueryInfoFlags.NONE, null)
+                .get_attribute_uint64('time::modified');
+        } catch {
+            return -1;
+        }
+    };
+    const compiled = mtime('gschemas.compiled');
+    return compiled >= 0 && compiled >= mtime(`${SETTINGS_SCHEMA}.gschema.xml`);
 }
 
 // GNOME 44+ installs extensions without a compiled schema. The shell

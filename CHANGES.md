@@ -12,7 +12,7 @@
 * New provider: local models through LM Studio, Ollama or any OpenAI compatible server.
 * Quick question popup in the top bar (Super+Shift+C), optionally with a screenshot of the screen.
 * Attachments: files (picker or drag and drop), pasted images and copied files, and screenshots through the desktop portal. Images and PDFs are sent to the model, text files are included as text.
-* Global shortcut (default Super+C), conversation history, editable system prompt.
+* Global shortcuts (default Super+C and Super+Shift+C) you can set by pressing them in Preferences, conversation history, editable system prompt.
 * Source on GitHub now matches what is published ([#13](https://github.com/wwardaww/gnome-gemini-ai/issues/13)). Added LICENSE (GPL-2.0-or-later), build script and CI.
 * Dutch and Korean translations of the old UI no longer apply to the new strings; thanks to [@Vistaus](https://github.com/Vistaus) and [@hywol](https://github.com/hywol) for them, new translations are welcome.
 

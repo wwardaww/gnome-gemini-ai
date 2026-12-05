@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 12:10+0000\n"
+"POT-Creation-Date: 2026-12-05 12:14+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -241,7 +241,7 @@ msgid ""
 "Instructions sent with every conversation. Leave empty to use the default."
 msgstr ""
 
-#: app/preferences.js:320
+#: app/preferences.js:320 app/preferences.js:365
 msgid "Reset to default"
 msgstr ""
 
@@ -269,47 +269,51 @@ msgstr ""
 msgid "Closing the window only hides it, so it opens instantly next time"
 msgstr ""
 
+#: app/preferences.js:345
+msgid "Open or hide the assistant"
+msgstr ""
+
 #: app/preferences.js:346
-msgid "Keyboard shortcut"
+msgid "Quick question popup"
 msgstr ""
 
-#: app/preferences.js:347
-msgid "For example <Super>c. Leave empty to disable."
+#: app/preferences.js:353
+msgid "Disabled"
 msgstr ""
 
-#: app/preferences.js:358
-msgid "Shortcut disabled"
+#: app/preferences.js:389
+msgid "Press the new shortcut"
 msgstr ""
 
-#: app/preferences.js:363
-msgid "That is not a valid shortcut"
+#: app/preferences.js:390
+msgid "Press Esc to cancel or Backspace to disable the shortcut."
 msgstr ""
 
-#: app/preferences.js:367
-msgid "Shortcut saved"
+#: app/preferences.js:416
+msgid "Use at least one modifier such as Super, Ctrl or Alt."
 msgstr ""
 
-#: app/preferences.js:375
+#: app/preferences.js:428
 msgid "Conversations"
 msgstr ""
 
-#: app/preferences.js:376
+#: app/preferences.js:429
 msgid "Save conversations"
 msgstr ""
 
-#: app/preferences.js:377
+#: app/preferences.js:430
 msgid "Stored only on this computer"
 msgstr ""
 
-#: app/preferences.js:379
+#: app/preferences.js:432
 msgid "Delete all saved conversations"
 msgstr ""
 
-#: app/preferences.js:381 app/window.js:575
+#: app/preferences.js:434 app/window.js:575
 msgid "Delete"
 msgstr ""
 
-#: app/preferences.js:387
+#: app/preferences.js:440
 msgid "All conversations deleted"
 msgstr ""
 

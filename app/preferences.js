@@ -3,7 +3,7 @@
 // (Ubuntu 22.04) and picks newer ones when they are available.
 
 import GObject from 'gi://GObject';
-import GLib from 'gi://GLib';
+import Gdk from 'gi://Gdk';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 import Adw from 'gi://Adw';
@@ -342,33 +342,86 @@ class PreferencesWindow extends Adw.PreferencesWindow {
         group.add(switchRow(this._settings, 'keep-running', _('Keep running in the background'),
             _('Closing the window only hides it, so it opens instantly next time')));
 
-        const shortcutRow = new Adw.ActionRow({
-            title: _('Keyboard shortcut'),
-            subtitle: GLib.markup_escape_text(_('For example <Super>c. Leave empty to disable.'), -1),
-        });
-        const entry = new Gtk.Entry({
-            valign: Gtk.Align.CENTER,
-            text: this._settings.get_strv('toggle-shortcut')[0] ?? '',
-            width_chars: 14,
-        });
-        entry.connect('activate', () => {
-            const value = entry.text.trim();
-            if (!value) {
-                this._settings.set_strv('toggle-shortcut', []);
-                this._toast(_('Shortcut disabled'));
-                return;
-            }
-            const [ok, key] = Gtk.accelerator_parse(value);
-            if (!ok || !key) {
-                this._toast(_('That is not a valid shortcut'));
-                return;
-            }
-            this._settings.set_strv('toggle-shortcut', [value]);
-            this._toast(_('Shortcut saved'));
-        });
-        shortcutRow.add_suffix(entry);
-        group.add(shortcutRow);
+        group.add(this._shortcutRow('toggle-shortcut', _('Open or hide the assistant')));
+        group.add(this._shortcutRow('quick-ask-shortcut', _('Quick question popup')));
         return group;
+    }
+
+    _shortcutRow(key, title) {
+        const row = new Adw.ActionRow({title, activatable: true});
+        const label = new Gtk.ShortcutLabel({
+            disabled_text: _('Disabled'),
+            valign: Gtk.Align.CENTER,
+        });
+        const sync = () => {
+            label.accelerator = this._settings.get_strv(key)[0] ?? '';
+        };
+        sync();
+        const changedId = this._settings.connect(`changed::${key}`, sync);
+        row.connect('destroy', () => this._settings.disconnect(changedId));
+
+        const reset = new Gtk.Button({
+            icon_name: 'edit-undo-symbolic',
+            tooltip_text: _('Reset to default'),
+            valign: Gtk.Align.CENTER,
+            css_classes: ['flat'],
+        });
+        reset.connect('clicked', () => this._settings.reset(key));
+        row.add_suffix(label);
+        row.add_suffix(reset);
+        row.connect('activated', () => this._captureShortcut(title, value => {
+            this._settings.set_strv(key, value ? [value] : []);
+        }));
+        return row;
+    }
+
+    // A small window that waits for a key combination, like GNOME Settings.
+    _captureShortcut(title, done) {
+        const dialog = new Adw.Window({
+            transient_for: this,
+            modal: true,
+            default_width: 420,
+            resizable: false,
+            title,
+        });
+        const page = new Adw.StatusPage({
+            icon_name: 'preferences-desktop-keyboard-shortcuts-symbolic',
+            title: _('Press the new shortcut'),
+            description: _('Press Esc to cancel or Backspace to disable the shortcut.'),
+        });
+        const box = new Gtk.Box({orientation: Gtk.Orientation.VERTICAL});
+        box.append(new Adw.HeaderBar({show_title: false, css_classes: ['flat']}));
+        box.append(page);
+        dialog.content = box;
+
+        const keys = new Gtk.EventControllerKey();
+        keys.connect('key-pressed', (_c, keyval, _code, state) => {
+            const mods = state & Gtk.accelerator_get_default_mod_mask();
+            if (!mods && keyval === Gdk.KEY_Escape) {
+                dialog.close();
+                return Gdk.EVENT_STOP;
+            }
+            if (!mods && keyval === Gdk.KEY_BackSpace) {
+                done('');
+                dialog.close();
+                return Gdk.EVENT_STOP;
+            }
+            const lower = Gdk.keyval_to_lower(keyval);
+            if (isModifierKey(lower))
+                return Gdk.EVENT_STOP;
+            // Plain letters would break typing everywhere: require a
+            // modifier, except for function keys and the like.
+            const isFunctionKey = lower >= Gdk.KEY_F1 && lower <= Gdk.KEY_F35;
+            if ((!mods && !isFunctionKey) || !Gtk.accelerator_valid(lower, mods)) {
+                page.description = _('Use at least one modifier such as Super, Ctrl or Alt.');
+                return Gdk.EVENT_STOP;
+            }
+            done(Gtk.accelerator_name(lower, mods));
+            dialog.close();
+            return Gdk.EVENT_STOP;
+        });
+        dialog.add_controller(keys);
+        dialog.present();
     }
 
     _buildDataGroup() {
@@ -392,3 +445,12 @@ class PreferencesWindow extends Adw.PreferencesWindow {
         return group;
     }
 });
+
+function isModifierKey(keyval) {
+    return [
+        Gdk.KEY_Shift_L, Gdk.KEY_Shift_R, Gdk.KEY_Control_L, Gdk.KEY_Control_R,
+        Gdk.KEY_Alt_L, Gdk.KEY_Alt_R, Gdk.KEY_Meta_L, Gdk.KEY_Meta_R,
+        Gdk.KEY_Super_L, Gdk.KEY_Super_R, Gdk.KEY_Hyper_L, Gdk.KEY_Hyper_R,
+        Gdk.KEY_ISO_Level3_Shift, Gdk.KEY_Caps_Lock,
+    ].includes(keyval);
+}

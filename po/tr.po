@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 12:10+0000\n"
+"POT-Creation-Date: 2026-12-05 12:14+0000\n"
 "PO-Revision-Date: 2026-12-04 22:10+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Turkish\n"
@@ -261,7 +261,7 @@ msgstr ""
 "Her konuşmayla gönderilen talimatlar. Varsayılanı kullanmak için boş "
 "bırakın."
 
-#: app/preferences.js:320
+#: app/preferences.js:320 app/preferences.js:365
 msgid "Reset to default"
 msgstr "Varsayılana dön"
 
@@ -291,47 +291,51 @@ msgstr ""
 "Pencereyi kapatmak onu yalnızca gizler, böylece bir dahaki sefere anında "
 "açılır"
 
+#: app/preferences.js:345
+msgid "Open or hide the assistant"
+msgstr "Asistanı aç ya da gizle"
+
 #: app/preferences.js:346
-msgid "Keyboard shortcut"
-msgstr "Klavye kısayolu"
+msgid "Quick question popup"
+msgstr "Hızlı soru penceresi"
 
-#: app/preferences.js:347
-msgid "For example <Super>c. Leave empty to disable."
-msgstr "Örneğin <Super>c. Kapatmak için boş bırakın."
+#: app/preferences.js:353
+msgid "Disabled"
+msgstr "Kapalı"
 
-#: app/preferences.js:358
-msgid "Shortcut disabled"
-msgstr "Kısayol kapatıldı"
+#: app/preferences.js:389
+msgid "Press the new shortcut"
+msgstr "Yeni kısayola basın"
 
-#: app/preferences.js:363
-msgid "That is not a valid shortcut"
-msgstr "Bu geçerli bir kısayol değil"
+#: app/preferences.js:390
+msgid "Press Esc to cancel or Backspace to disable the shortcut."
+msgstr "İptal için Esc'ye, kısayolu kapatmak için Backspace'e basın."
 
-#: app/preferences.js:367
-msgid "Shortcut saved"
-msgstr "Kısayol kaydedildi"
+#: app/preferences.js:416
+msgid "Use at least one modifier such as Super, Ctrl or Alt."
+msgstr "En az bir değiştirici tuş kullanın: Super, Ctrl ya da Alt."
 
-#: app/preferences.js:375
+#: app/preferences.js:428
 msgid "Conversations"
 msgstr "Konuşmalar"
 
-#: app/preferences.js:376
+#: app/preferences.js:429
 msgid "Save conversations"
 msgstr "Konuşmaları kaydet"
 
-#: app/preferences.js:377
+#: app/preferences.js:430
 msgid "Stored only on this computer"
 msgstr "Yalnızca bu bilgisayarda saklanır"
 
-#: app/preferences.js:379
+#: app/preferences.js:432
 msgid "Delete all saved conversations"
 msgstr "Kayıtlı tüm konuşmaları sil"
 
-#: app/preferences.js:381 app/window.js:575
+#: app/preferences.js:434 app/window.js:575
 msgid "Delete"
 msgstr "Sil"
 
-#: app/preferences.js:387
+#: app/preferences.js:440
 msgid "All conversations deleted"
 msgstr "Tüm konuşmalar silindi"
 
@@ -610,6 +614,21 @@ msgstr ""
 #: extension/esm/prefs.js:25 extension/legacy/prefs.js:28
 msgid "Open assistant settings"
 msgstr "Asistan ayarlarını aç"
+
+#~ msgid "Keyboard shortcut"
+#~ msgstr "Klavye kısayolu"
+
+#~ msgid "For example <Super>c. Leave empty to disable."
+#~ msgstr "Örneğin <Super>c. Kapatmak için boş bırakın."
+
+#~ msgid "Shortcut disabled"
+#~ msgstr "Kısayol kapatıldı"
+
+#~ msgid "That is not a valid shortcut"
+#~ msgstr "Bu geçerli bir kısayol değil"
+
+#~ msgid "Shortcut saved"
+#~ msgstr "Kısayol kaydedildi"
 
 #~ msgid "“latest” models always point to Google’s newest version"
 #~ msgstr "“latest” modeller her zaman Google’ın en yeni sürümünü kullanır"
