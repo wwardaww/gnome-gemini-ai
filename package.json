@@ -1,0 +1,13 @@
+{
+  "name": "ai-assistant-gnome",
+  "private": true,
+  "type": "module",
+  "description": "Dev tooling only (lint). The extension itself has no npm dependencies.",
+  "scripts": {
+    "lint": "eslint .",
+    "test": "gjs -m tests/run.js"
+  },
+  "devDependencies": {
+    "eslint": "^9.0.0"
+  }
+}

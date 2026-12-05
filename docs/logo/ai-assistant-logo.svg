@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 128 128">
+  <!-- SPDX-License-Identifier: GPL-2.0-or-later. AI Assistant logo for extensions.gnome.org: dark navy, a top bar with a chat dropping down from it (what the extension does) -->
+  <defs>
+    <linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a2f4a"/><stop offset="1" stop-color="#161925"/></linearGradient>
+    <linearGradient id="cacc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3584e4"/><stop offset="1" stop-color="#c50ed2"/></linearGradient>
+  </defs>
+  <rect x="8" y="12" width="112" height="108" rx="24" fill="#0b0d14"/>
+  <rect x="8" y="8" width="112" height="106" rx="24" fill="url(#cbg)"/>
+  <path d="M8 32V32a24 24 0 0 1 24-24h64a24 24 0 0 1 24 24v0z" fill="#0f111a"/>
+  <circle cx="92" cy="20" r="6" fill="url(#cacc)"/>
+  <path d="M92 32l-7 8h7z" fill="#ffffff"/>
+  <path d="M92 32l7 8h-7z" fill="#ffffff"/>
+  <rect x="8.5" y="8.5" width="111" height="105" rx="23.5" fill="none" stroke="#ffffff" stroke-opacity="0.12"/>
+  <rect x="26" y="40" width="80" height="62" rx="12" fill="#ffffff"/>
+  <rect x="36" y="52" width="44" height="7" rx="3.5" fill="url(#cacc)"/>
+  <rect x="36" y="66" width="58" height="7" rx="3.5" fill="#c0c4d6"/>
+  <rect x="36" y="80" width="34" height="7" rx="3.5" fill="#c0c4d6"/>
+</svg>
