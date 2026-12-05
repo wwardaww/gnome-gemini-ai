@@ -4,6 +4,7 @@
 
 import GObject from 'gi://GObject';
 import Gdk from 'gi://Gdk';
+import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 import Adw from 'gi://Adw';
@@ -14,6 +15,8 @@ import {FALLBACK_MODELS as GEMINI_MODELS} from './backends/gemini.js';
 import {FALLBACK_MODELS as ANTHROPIC_MODELS} from './backends/anthropic.js';
 import {BACKEND_IDS} from './backends/index.js';
 import {DEFAULT_URL as DEFAULT_LOCAL_URL} from './backends/local.js';
+import {isStockTheme} from './themeColors.js';
+import {parseTextActions} from './textActions.js';
 import * as History from './history.js';
 import {_} from './i18n.js';
 
@@ -73,6 +76,8 @@ class PreferencesWindow extends Adw.PreferencesWindow {
         });
         page.add(this._buildPromptGroup());
         page.add(this._buildBehaviourGroup());
+        page.add(this._buildAppearanceGroup());
+        page.add(this._buildTextActionsGroup());
         page.add(this._buildDataGroup());
         this.add(page);
     }
@@ -336,6 +341,78 @@ class PreferencesWindow extends Adw.PreferencesWindow {
         return group;
     }
 
+    _buildAppearanceGroup() {
+        const group = new Adw.PreferencesGroup({title: _('Appearance')});
+        const theme = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'}).get_string('gtk-theme');
+        group.add(switchRow(this._settings, 'match-gtk-theme', _('Use the colours of my GTK theme'),
+            isStockTheme(theme)
+                ? _('Your theme (%s) is already supported by the window').replace('%s', theme)
+                : _('Reads the colours of “%s” for the window. The compact chat always uses the shell theme.').replace('%s', theme)));
+
+        const opacityRow = new Adw.ActionRow({
+            title: _('Background opacity'),
+            subtitle: _('In percent. Lower values make the compact chat and the window see-through'),
+        });
+        const scale = Gtk.Scale.new_with_range(Gtk.Orientation.HORIZONTAL, 50, 100, 5);
+        scale.set_size_request(180, -1);
+        scale.valign = Gtk.Align.CENTER;
+        scale.draw_value = true;
+        scale.value_pos = Gtk.PositionType.LEFT;
+        scale.digits = 0;
+        scale.set_value(this._settings.get_int('background-opacity'));
+        scale.connect('value-changed', () =>
+            this._settings.set_int('background-opacity', Math.round(scale.get_value())));
+        opacityRow.add_suffix(scale);
+        group.add(opacityRow);
+
+        group.add(switchRow(this._settings, 'background-blur', _('Blur behind the compact chat'),
+            _('Only for the compact chat when it is see-through. Apps cannot blur behind their own window on Wayland.')));
+        return group;
+    }
+
+    // Selected text actions for the quick question popup, one per line as
+    // "Label: instruction".
+    _buildTextActionsGroup() {
+        const group = new Adw.PreferencesGroup({
+            title: _('Actions for selected text'),
+            description: _('Select text in any app and press Super+Shift+C: these buttons send the selection with the instruction. One per line, as “Label: instruction”.'),
+        });
+        const toText = () => this._settings.get_value('text-actions').deepUnpack()
+            .map(([label, prompt]) => `${label}: ${prompt}`).join('\n');
+        const buffer = new Gtk.TextBuffer({text: toText()});
+        const view = new Gtk.TextView({
+            buffer,
+            wrap_mode: Gtk.WrapMode.WORD_CHAR,
+            top_margin: 10,
+            bottom_margin: 10,
+            left_margin: 12,
+            right_margin: 12,
+        });
+        group.add(new Gtk.ScrolledWindow({
+            child: view,
+            min_content_height: 110,
+            css_classes: ['card'],
+            hscrollbar_policy: Gtk.PolicyType.NEVER,
+        }));
+        const buttons = new Gtk.Box({spacing: 6, halign: Gtk.Align.END, margin_top: 6});
+        const reset = new Gtk.Button({label: _('Reset to default')});
+        const save = new Gtk.Button({label: _('Save'), css_classes: ['suggested-action']});
+        buttons.append(reset);
+        buttons.append(save);
+        group.add(buttons);
+        save.connect('clicked', () => {
+            const actions = parseTextActions(buffer.text);
+            this._settings.set_value('text-actions', new GLib.Variant('a(ss)', actions));
+            buffer.text = toText();
+            this._toast(_('Actions saved'));
+        });
+        reset.connect('clicked', () => {
+            this._settings.reset('text-actions');
+            buffer.text = toText();
+        });
+        return group;
+    }
+
     _buildBehaviourGroup() {
         const group = new Adw.PreferencesGroup({title: _('Behaviour')});
         group.add(switchRow(this._settings, 'show-indicator', _('Show icon in the top bar')));
@@ -456,3 +533,4 @@ function isModifierKey(keyval) {
         Gdk.KEY_ISO_Level3_Shift, Gdk.KEY_Caps_Lock,
     ].includes(keyval);
 }
+

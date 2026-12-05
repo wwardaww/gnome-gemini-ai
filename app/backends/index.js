@@ -28,9 +28,10 @@ export class BackendRegistry {
     constructor(settings) {
         this._settings = settings;
         this._fake = null;
+        this.ready = Promise.resolve();
         // Development only; fake.js is not part of the released zips.
         if (GLib.getenv('AI_ASSISTANT_FAKE_BACKEND')) {
-            import('./fake.js').then(m => {
+            this.ready = import('./fake.js').then(m => {
                 this._fake = new m.FakeBackend();
             }).catch(logError);
         }

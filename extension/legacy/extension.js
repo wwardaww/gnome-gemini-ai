@@ -187,11 +187,19 @@ class AppLauncher {
 
 // A small "run dialog" style popup to ask a question without opening the
 // window first. Uses the shell's own dialog widgets and styles.
+const MAX_SELECTION_PREVIEW = 140;
+
+// Join an instruction and the selected text into one message.
+function withSelection(instruction, selection) {
+    return selection ? `${instruction}\n\n---\n${selection}\n---` : instruction;
+}
+
 const QuickAskDialog = GObject.registerClass(
 class QuickAskDialog extends ModalDialog.ModalDialog {
-    _init(settings, onAsk) {
+    _init(settings, selection, onAsk) {
         super._init({styleClass: 'run-dialog', destroyOnClose: true});
         this._settings = settings;
+        this._selection = selection;
         this._onAsk = onAsk;
 
         const content = new Dialog.MessageDialogContent({title: _('Quick Question')});
@@ -199,12 +207,37 @@ class QuickAskDialog extends ModalDialog.ModalDialog {
 
         this._entry = new St.Entry({
             style_class: 'run-dialog-entry',
-            hint_text: _('Ask anything…'),
+            hint_text: selection ? _('What should I do with the selected text?') : _('Ask anything…'),
             can_focus: true,
         });
         ShellEntry.addContextMenu(this._entry);
         content.add_child(this._entry);
         this.setInitialKeyFocus(this._entry.clutter_text);
+
+        if (selection) {
+            // Text selected in any app (primary selection) with one-click
+            // actions such as Revise or Translate.
+            let preview = selection.replace(/\s+/g, ' ').trim();
+            if (preview.length > MAX_SELECTION_PREVIEW)
+                preview = `${preview.slice(0, MAX_SELECTION_PREVIEW)}…`;
+            this._useSelection = new CheckBox(_('Use the selected text: “%s”').replace('%s', preview));
+            this._useSelection.checked = true;
+            content.add_child(this._useSelection);
+
+            const actions = new St.BoxLayout({style: 'spacing: 6px;', x_expand: true});
+            this.actionButtons = [];
+            for (const [label, prompt] of settings.get_value('text-actions').deepUnpack()) {
+                const button = new St.Button({
+                    label,
+                    can_focus: true,
+                    style: 'padding: 4px 12px; border-radius: 99px; background-color: rgba(127, 127, 127, 0.2);',
+                });
+                button.connect('clicked', () => this._finish(withSelection(prompt, selection), false));
+                actions.add_child(button);
+                this.actionButtons.push(button);
+            }
+            content.add_child(actions);
+        }
 
         this._screenshot = new CheckBox(_('Include a screenshot of my screen'));
         this._screenshot.checked = settings.get_boolean('quick-ask-screenshot');
@@ -221,8 +254,13 @@ class QuickAskDialog extends ModalDialog.ModalDialog {
         const text = this._entry.get_text().trim();
         if (!text)
             return;
+        const useSelection = this._selection && this._useSelection?.checked;
         const withScreenshot = this._screenshot.checked;
         this._settings.set_boolean('quick-ask-screenshot', withScreenshot);
+        this._finish(useSelection ? withSelection(text, this._selection) : text, withScreenshot);
+    }
+
+    _finish(text, withScreenshot) {
         this.close();
         this._onAsk(text, withScreenshot);
     }
@@ -405,11 +443,24 @@ class CompactView extends St.BoxLayout {
         this._setBusy(false);
     }
 
+    /** Start a new conversation with this question (quick question popup). */
+    ask(text) {
+        if (this._client.ready)
+            this._client.call('NewChat');
+        else
+            this._newChatPending = true;
+        this._sendText(text);
+    }
+
     _send() {
         const text = this.entry.get_text().trim();
         if (!text)
             return;
         this.entry.set_text('');
+        this._sendText(text);
+    }
+
+    _sendText(text) {
         this._setStatus('');
         if (this._client.ready) {
             this._client.call('Send', new GLib.Variant('(s)', [text]));
@@ -424,6 +475,10 @@ class CompactView extends St.BoxLayout {
     _onSignal(name, args) {
         switch (name) {
         case 'Ready':
+            if (this._newChatPending) {
+                this._newChatPending = false;
+                this._client.call('NewChat');
+            }
             for (const text of this._pending.splice(0))
                 this._client.call('Send', new GLib.Variant('(s)', [text]));
             this._refresh();
@@ -571,8 +626,10 @@ class Indicator extends PanelMenu.Button {
         this._buildMenu();
         this._compactId = this._settings.connect('changed::compact-mode', () => this._buildMenu());
         this.menu.connect('open-state-changed', (_m, open) => {
-            if (open)
+            if (open) {
+                this._applyLook();
                 this._view?.opened();
+            }
         });
     }
 
@@ -611,6 +668,11 @@ class Indicator extends PanelMenu.Button {
         this._view?.appAppeared();
     }
 
+    askInCompact(text) {
+        this.menu.open();
+        this._view?.ask(text);
+    }
+
     appVanished() {
         this._view?.appVanished();
     }
@@ -635,6 +697,49 @@ class Indicator extends PanelMenu.Button {
             }
         }
         return super.vfunc_event(event);
+    }
+
+    // Optional see-through background (and blur) for the compact chat.
+    // The colour is taken from the shell theme, only its alpha changes.
+    _applyLook() {
+        const box = this.menu.box;
+        const pointer = this.menu._boxPointer ?? this.menu.actor;
+        box.style = null;
+        pointer.style = null;
+        if (this._blur) {
+            this._blurTarget?.remove_effect(this._blur);
+            this._blur = null;
+        }
+        const alpha = this.compact ? this._settings.get_int('background-opacity') / 100 : 1;
+        if (alpha >= 1)
+            return;
+        const rgba = c => `rgba(${c.red}, ${c.green}, ${c.blue}, ${(c.alpha / 255 * alpha).toFixed(2)})`;
+        try {
+            // GNOME 45+ paints the menu background on the content box;
+            // GNOME 42-44 paints it as the box pointer's arrow background.
+            const bg = box.get_theme_node().get_background_color();
+            if (bg.alpha > 0) {
+                box.style = `background-color: ${rgba(bg)};`;
+                this._blurTarget = box;
+            } else {
+                const [found, arrow] = pointer.get_theme_node().lookup_color('-arrow-background-color', false);
+                if (!found)
+                    return;
+                pointer.style = `-arrow-background-color: ${rgba(arrow)};`;
+                this._blurTarget = pointer;
+            }
+        } catch (e) {
+            console.warn(`AI Assistant: could not apply opacity: ${e.message}`);
+            return;
+        }
+        if (this._settings.get_boolean('background-blur') && Shell.BlurEffect) {
+            this._blur = new Shell.BlurEffect({mode: Shell.BlurMode.BACKGROUND, brightness: 0.9});
+            if ('radius' in this._blur)
+                this._blur.radius = 30;
+            else
+                this._blur.sigma = 15;
+            this._blurTarget.add_effect(this._blur);
+        }
     }
 
     destroy() {
@@ -674,13 +779,31 @@ class AssistantExtension {
     }
 
     _quickAsk() {
-        if (this._dialog)
+        if (this._dialog || this._readingSelection)
             return;
-        this._dialog = new QuickAskDialog(this._settings, (text, shot) => this._launcher.ask(text, shot));
-        this._dialog.connect('destroy', () => {
-            this._dialog = null;
+        // Offer the text selected in any app (the primary selection). It is
+        // read only now, when the user opens the popup.
+        this._readingSelection = true;
+        St.Clipboard.get_default().get_text(St.ClipboardType.PRIMARY, (_c, text) => {
+            this._readingSelection = false;
+            if (!this._settings || this._dialog)
+                return;
+            this._dialog = new QuickAskDialog(this._settings, text?.trim() ?? '',
+                (question, shot) => this._ask(question, shot));
+            this._dialog.connect('destroy', () => {
+                this._dialog = null;
+            });
+            this._dialog.open();
         });
-        this._dialog.open();
+    }
+
+    // Answer in the compact chat when it is in use, otherwise in the window
+    // (and always in the window with a screenshot, which the app takes).
+    _ask(text, withScreenshot) {
+        if (!withScreenshot && this._indicator?.compact)
+            this._indicator.askInCompact(text);
+        else
+            this._launcher.ask(text, withScreenshot);
     }
 
     disable() {

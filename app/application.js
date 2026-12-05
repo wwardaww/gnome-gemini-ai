@@ -19,6 +19,7 @@ import {PreferencesWindow} from './preferences.js';
 import {_} from './i18n.js';
 import {ChatService} from './dbusService.js';
 import {ensureDesktopEntry} from './desktopEntry.js';
+import {ThemeMatcher} from './themeLoader.js';
 
 export const Application = GObject.registerClass(
 class Application extends Adw.Application {
@@ -59,6 +60,11 @@ class Application extends Adw.Application {
         const css = new Gtk.CssProvider();
         css.load_from_path(GLib.build_filenamev([ROOT_DIR, 'app', 'style.css']));
         Gtk.StyleContext.add_provider_for_display(display, css, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION);
+        this._themeMatcher = new ThemeMatcher(this.settings);
+        this._opacityCss = new Gtk.CssProvider();
+        Gtk.StyleContext.add_provider_for_display(display, this._opacityCss, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
+        this._applyOpacity();
+        this.settings.connect('changed::background-opacity', () => this._applyOpacity());
 
         this._addAction('show', () => this.showWindow());
         this._addAction('hide', () => this._window?.close());
@@ -107,6 +113,22 @@ class Application extends Adw.Application {
         };
         this._interfaceSettings.connect('changed::color-scheme', sync);
         sync();
+    }
+
+    // See-through chat window. Text and controls stay opaque; only the
+    // backgrounds get the alpha. (Blurring what is behind a window is not
+    // possible for apps on Wayland, so blur is only offered for the compact
+    // chat, which the shell draws.)
+    _applyOpacity() {
+        const alpha = this.settings.get_int('background-opacity') / 100;
+        const css = alpha >= 1 ? '' : `
+            window.ai-chat.background { background-color: alpha(@window_bg_color, ${alpha}); }
+            window.ai-chat headerbar { background-color: alpha(@headerbar_bg_color, ${alpha}); }
+            window.ai-chat .card { background-color: alpha(@card_bg_color, ${Math.min(1, alpha + 0.1)}); }`;
+        if (this._opacityCss.load_from_string)
+            this._opacityCss.load_from_string(css);
+        else
+            this._opacityCss.load_from_data(css, -1);
     }
 
     _addAction(name, callback) {
@@ -173,6 +195,12 @@ class Application extends Adw.Application {
             this.release();
             this._held = false;
         }
+        // Dialogs first: a dialog finalized after its parent at exit makes
+        // GTK warn in gtk_window_set_transient_for.
+        for (const win of this.get_windows().filter(w => w !== this._window)) {
+            win.set_transient_for(null);
+            win.destroy();
+        }
         this._window?.destroy();
         this._window = null;
         this.quit();
@@ -212,6 +240,8 @@ class Application extends Adw.Application {
             modal: !!parent,
         });
         prefs.connect('close-request', () => {
+            // Drop the parent link now, not when JS collects the window.
+            prefs.set_transient_for(null);
             this._window?.refreshSetupState();
             return false;
         });

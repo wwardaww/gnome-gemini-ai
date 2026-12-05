@@ -50,9 +50,10 @@ A note on Claude Code: Anthropic's terms allow signing in to the unmodified Clau
 ## Features
 
 - **Compact chat** under the top bar icon (Super+C), in your shell theme. Click a code block to copy it. Turn it off in Preferences to make the icon open the window directly.
-- **Window** that follows your GTK theme (light/dark, accent colour, Yaru): streaming Markdown with headings, lists, tables, quotes, links and code blocks with a copy button; selectable text; history (save is optional); new chat (Ctrl+N); preferences (Ctrl+,).
+- **Window** that follows your GTK theme: light/dark, accent colour, Yaru, and the colours of custom themes such as Sweet, Orchis, Nordic or Dracula (read from the theme's gtk-4.0/gtk-3.0 CSS; switch off in Preferences > Appearance). It also has streaming Markdown with headings, lists, tables, quotes, links and code blocks with a copy button; selectable text; history (save is optional); new chat (Ctrl+N); preferences (Ctrl+,).
 - **Attachments** in the window: paperclip menu, drag and drop, Ctrl+V for images and copied files, and screenshots of an area or the whole screen through the desktop portal (works on Wayland).
-- **Quick question** (Super+Shift+C, or "Quick question…" in the menu), optionally with a screenshot of the screen.
+- **Quick question** (Super+Shift+C, or "Quick question…" in the menu), optionally with a screenshot of the screen. If text is selected in any app, the popup offers one-click actions on it (Revise, Summarize, Translate, Explain); edit them or add your own in Preferences > Actions for selected text. The selection is read only when the popup opens.
+- **See-through background**: an opacity slider for the compact chat and the window, plus optional blur behind the compact chat (Preferences > Appearance).
 - **Shortcuts** you set by pressing them in Preferences.
 - **Editable system prompt.** The default makes it a general desktop assistant that replies in your language; coding help is there when you ask for it.
 - Starts instantly: the app stays in the background (can be turned off).

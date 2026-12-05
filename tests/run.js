@@ -8,6 +8,8 @@ import * as ClaudeCode from '../app/backends/claudeCode.js';
 import * as Attachments from '../app/attachments.js';
 import * as Local from '../app/backends/local.js';
 import {toPangoBlocks} from '../app/pangoRender.js';
+import {parseDefineColors, adwaitaCss, isStockTheme, yaruAccentCss} from '../app/themeColors.js';
+import {parseTextActions} from '../app/textActions.js';
 
 let failed = 0;
 let passed = 0;
@@ -103,6 +105,32 @@ eq(Attachments.forHistory({name: 'p.png', mime: 'image/png', data: 'AAA'}).data,
 const readme = Attachments.fromPath(`${import.meta.url.replace('file://', '').replace(/tests\/run\.js$/, '')}README.md`);
 eq([readme.mime, Boolean(readme.data)], ['text/markdown', true], 'text file attached inline');
 eq(Attachments.rehydrate({...readme, data: undefined}).data, readme.data, 'rehydrate reads file again');
+
+// GTK3 theme colours -> libadwaita named colours
+{
+    const colors = parseDefineColors(`/* c */ @define-color bg_color #101020;
+        @define-color theme_bg_color @bg_color;
+        @define-color theme_fg_color rgb(200, 200, 220);
+        @define-color theme_selected_bg_color #ff00aa;`);
+    eq(colors.theme_bg_color, '@bg_color', 'define-color keeps references');
+    eq(colors.theme_fg_color, 'rgb(200, 200, 220)', 'define-color with spaces');
+    const css = adwaitaCss(colors);
+    eq(css.includes('@define-color window_bg_color #101020;'), true, 'references are resolved');
+    eq(css.includes('@define-color accent_bg_color #ff00aa;'), true, 'accent from selected bg');
+    eq(css.includes('@define-color window_fg_color rgb(200, 200, 220);'), true, 'fg mapped');
+    eq(adwaitaCss(parseDefineColors('@define-color fg_color #fff;')), '', 'no background -> no css');
+    eq(yaruAccentCss('Yaru-magenta-dark').split('\n')[0], '@define-color accent_bg_color #b34cb3;', 'yaru accent');
+    eq(yaruAccentCss('Yaru').split('\n')[0], '@define-color accent_bg_color #e95420;', 'yaru default accent');
+    eq([yaruAccentCss('Yaru-nope'), yaruAccentCss('Nordic')], ['', ''], 'not a yaru accent');
+    eq(adwaitaCss(parseDefineColors('@define-color window_bg_color #222; @define-color accent_bg_color #f0f;')).split('\n').slice(0, 2),
+        ['@define-color window_bg_color #222;', '@define-color accent_bg_color #f0f;'], 'gtk-4.0 names are used as they are');
+    eq([isStockTheme('Yaru-dark'), isStockTheme('Adwaita'), isStockTheme('Nordic')], [true, true, false], 'stock themes');
+}
+
+// Selected text actions
+eq(parseTextActions('Revise: Fix the grammar\n\n  Summarize :  Short please \nTranslate'),
+    [['Revise', 'Fix the grammar'], ['Summarize', 'Short please'], ['Translate', 'Translate']], 'text actions');
+eq(parseTextActions('Ask: what is 10:30?'), [['Ask', 'what is 10:30?']], 'text action keeps later colons');
 
 print(`${passed} passed, ${failed} failed`);
 System.exit(failed ? 1 : 0);

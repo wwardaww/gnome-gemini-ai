@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 13:30+0000\n"
+"POT-Creation-Date: 2026-12-05 13:41+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: app/application.js:138
+#: app/application.js:160
 msgid "No terminal found. Run “claude auth login” in a terminal."
 msgstr ""
 
-#: app/application.js:236 app/application.js:244
+#: app/application.js:258 app/application.js:266
 msgid ""
 "An AI assistant for the GNOME desktop. Not affiliated with Google or "
 "Anthropic."
@@ -35,8 +35,8 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
-#: app/messageView.js:75 extension/esm/extension.js:498
-#: extension/legacy/extension.js:497
+#: app/messageView.js:75 extension/esm/extension.js:553
+#: extension/legacy/extension.js:552
 msgid "Copy code"
 msgstr ""
 
@@ -44,286 +44,340 @@ msgstr ""
 msgid "Copy answer"
 msgstr ""
 
-#: app/preferences.js:33 app/window.js:110 extension/esm/extension.js:361
-#: extension/esm/extension.js:608 extension/legacy/extension.js:360
-#: extension/legacy/extension.js:607
+#: app/preferences.js:35 app/window.js:112 extension/esm/extension.js:399
+#: extension/esm/extension.js:665 extension/legacy/extension.js:398
+#: extension/legacy/extension.js:664
 msgid "Preferences"
 msgstr ""
 
-#: app/preferences.js:42
+#: app/preferences.js:44
 msgid "General"
 msgstr ""
 
-#: app/preferences.js:47
+#: app/preferences.js:49
 msgid "Gemini"
 msgstr ""
 
-#: app/preferences.js:48
+#: app/preferences.js:50
 msgid ""
 "Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey."
 msgstr ""
 
-#: app/preferences.js:51
+#: app/preferences.js:53
 msgid "Lets Gemini use Google Search for up-to-date answers"
 msgstr ""
 
-#: app/preferences.js:56
+#: app/preferences.js:58
 msgid "Claude API"
 msgstr ""
 
-#: app/preferences.js:57
+#: app/preferences.js:59
 msgid ""
 "Uses your own Anthropic API key from platform.claude.com. Usage is billed to "
 "that key."
 msgstr ""
 
-#: app/preferences.js:60
+#: app/preferences.js:62
 msgid "Lets Claude search the web (billed per search)"
 msgstr ""
 
-#: app/preferences.js:85
+#: app/preferences.js:89
 msgid "Provider"
 msgstr ""
 
-#: app/preferences.js:86
+#: app/preferences.js:90
 msgid "Gemini (API key)"
 msgstr ""
 
-#: app/preferences.js:86
+#: app/preferences.js:90
 msgid "Claude API (API key)"
 msgstr ""
 
-#: app/preferences.js:86
+#: app/preferences.js:90
 msgid "Claude Code (your own login)"
 msgstr ""
 
-#: app/preferences.js:86
+#: app/preferences.js:90
 msgid "Local model (LM Studio, Ollama…)"
 msgstr ""
 
-#: app/preferences.js:88
+#: app/preferences.js:92
 msgid "Talk to"
 msgstr ""
 
-#: app/preferences.js:106 app/preferences.js:274
+#: app/preferences.js:110 app/preferences.js:278
 msgid "API key"
 msgstr ""
 
-#: app/preferences.js:111
+#: app/preferences.js:115
 msgid "Paste your API key"
 msgstr ""
 
-#: app/preferences.js:113 app/preferences.js:276 app/preferences.js:321
+#: app/preferences.js:117 app/preferences.js:280 app/preferences.js:325
+#: app/preferences.js:398
 msgid "Save"
 msgstr ""
 
-#: app/preferences.js:122 app/preferences.js:195 app/preferences.js:238
+#: app/preferences.js:126 app/preferences.js:199 app/preferences.js:242
 msgid "Model"
 msgstr ""
 
-#: app/preferences.js:151 app/preferences.js:286
+#: app/preferences.js:155 app/preferences.js:290
 msgid "API key saved"
 msgstr ""
 
-#: app/preferences.js:160
+#: app/preferences.js:164
 msgid "Search the web"
 msgstr ""
 
-#: app/preferences.js:167
+#: app/preferences.js:171
 msgid "Claude Code"
 msgstr ""
 
-#: app/preferences.js:168
+#: app/preferences.js:172
 msgid ""
 "Runs your own Claude Code installation with your own Claude login (Pro, Max, "
 "Team, Enterprise or Console). This app never sees or stores your login. Not "
 "affiliated with Anthropic."
 msgstr ""
 
-#: app/preferences.js:171 app/preferences.js:231
+#: app/preferences.js:175 app/preferences.js:235
 msgid "Status"
 msgstr ""
 
-#: app/preferences.js:171 app/preferences.js:231 app/preferences.js:257
+#: app/preferences.js:175 app/preferences.js:235 app/preferences.js:261
 msgid "Checking…"
 msgstr ""
 
-#: app/preferences.js:172 app/window.js:474
+#: app/preferences.js:176 app/window.js:477
 msgid "Sign in"
 msgstr ""
 
-#: app/preferences.js:173 app/window.js:466
+#: app/preferences.js:177 app/window.js:469
 msgid "How to install"
 msgstr ""
 
-#: app/preferences.js:174 app/preferences.js:232
+#: app/preferences.js:178 app/preferences.js:236
 msgid "Check again"
 msgstr ""
 
-#: app/preferences.js:185
+#: app/preferences.js:189
 msgid "Claude Code was not found"
 msgstr ""
 
-#: app/preferences.js:187
+#: app/preferences.js:191
 #, javascript-format
 msgid "Installed (%s), not signed in"
 msgstr ""
 
-#: app/preferences.js:189
+#: app/preferences.js:193
 #, javascript-format
 msgid "Signed in (%s), version %s"
 msgstr ""
 
-#: app/preferences.js:196
+#: app/preferences.js:200
 msgid ""
 "opus, sonnet, haiku or a full model id. Empty uses Claude Code’s default."
 msgstr ""
 
-#: app/preferences.js:203
+#: app/preferences.js:207
 msgid "Allow editing files"
 msgstr ""
 
-#: app/preferences.js:204
+#: app/preferences.js:208
 msgid ""
 "Off: Claude Code can only read files and search the web. On: it can also "
 "edit and create files. It never runs commands."
 msgstr ""
 
-#: app/preferences.js:207
+#: app/preferences.js:211
 msgid "Path to claude"
 msgstr ""
 
-#: app/preferences.js:208
+#: app/preferences.js:212
 msgid "Leave empty to find it automatically"
 msgstr ""
 
-#: app/preferences.js:221
+#: app/preferences.js:225
 msgid "Local model"
 msgstr ""
 
-#: app/preferences.js:222
+#: app/preferences.js:226
 msgid ""
 "Talks to a model running on this computer through an OpenAI compatible "
 "server. In LM Studio, load a model and start the server in the Developer "
 "tab. Ollama works too with http://localhost:11434/v1."
 msgstr ""
 
-#: app/preferences.js:225
+#: app/preferences.js:229
 msgid "Server address"
 msgstr ""
 
-#: app/preferences.js:236
+#: app/preferences.js:240
 msgid "Automatic (first model the server lists)"
 msgstr ""
 
-#: app/preferences.js:262
+#: app/preferences.js:266
 #, javascript-format
 msgid "Connected, %d models available"
 msgstr ""
 
-#: app/preferences.js:263
+#: app/preferences.js:267
 msgid ""
 "Connected, but no models are available. Download or load one in LM Studio."
 msgstr ""
 
-#: app/preferences.js:266
+#: app/preferences.js:270
 msgid "Not running. Start the server in LM Studio or Ollama."
 msgstr ""
 
-#: app/preferences.js:274
+#: app/preferences.js:278
 msgid "Optional, only if your server needs one"
 msgstr ""
 
-#: app/preferences.js:299
+#: app/preferences.js:303
 msgid "System prompt"
 msgstr ""
 
-#: app/preferences.js:300
+#: app/preferences.js:304
 msgid ""
 "Instructions sent with every conversation. Leave empty to use the default."
 msgstr ""
 
-#: app/preferences.js:320 app/preferences.js:367
+#: app/preferences.js:324 app/preferences.js:397 app/preferences.js:443
 msgid "Reset to default"
 msgstr ""
 
-#: app/preferences.js:329
+#: app/preferences.js:333
 msgid "System prompt saved"
 msgstr ""
 
-#: app/preferences.js:334
+#: app/preferences.js:338
 msgid "System prompt reset"
 msgstr ""
 
-#: app/preferences.js:340
-msgid "Behaviour"
-msgstr ""
-
-#: app/preferences.js:341
-msgid "Show icon in the top bar"
-msgstr ""
-
-#: app/preferences.js:342
-msgid "Compact chat under the top bar icon"
-msgstr ""
-
-#: app/preferences.js:343
-msgid "Off: the icon and Super+C open the full window instead"
-msgstr ""
-
 #: app/preferences.js:344
-msgid "Keep running in the background"
+msgid "Appearance"
 msgstr ""
 
-#: app/preferences.js:345
-msgid "Closing the window only hides it, so it opens instantly next time"
-msgstr ""
-
-#: app/preferences.js:347
-msgid "Open or hide the assistant"
+#: app/preferences.js:346
+msgid "Use the colours of my GTK theme"
 msgstr ""
 
 #: app/preferences.js:348
-msgid "Quick question popup"
+#, javascript-format
+msgid "Your theme (%s) is already supported by the window"
 msgstr ""
 
-#: app/preferences.js:355
-msgid "Disabled"
+#: app/preferences.js:349
+#, javascript-format
+msgid ""
+"Reads the colours of “%s” for the window. The compact chat always uses the "
+"shell theme."
 msgstr ""
 
-#: app/preferences.js:391
-msgid "Press the new shortcut"
+#: app/preferences.js:352
+msgid "Background opacity"
 msgstr ""
 
-#: app/preferences.js:392
-msgid "Press Esc to cancel or Backspace to disable the shortcut."
+#: app/preferences.js:353
+msgid ""
+"In percent. Lower values make the compact chat and the window see-through"
+msgstr ""
+
+#: app/preferences.js:367
+msgid "Blur behind the compact chat"
+msgstr ""
+
+#: app/preferences.js:368
+msgid ""
+"Only for the compact chat when it is see-through. Apps cannot blur behind "
+"their own window on Wayland."
+msgstr ""
+
+#: app/preferences.js:376
+msgid "Actions for selected text"
+msgstr ""
+
+#: app/preferences.js:377
+msgid ""
+"Select text in any app and press Super+Shift+C: these buttons send the "
+"selection with the instruction. One per line, as “Label: instruction”."
+msgstr ""
+
+#: app/preferences.js:406
+msgid "Actions saved"
+msgstr ""
+
+#: app/preferences.js:416
+msgid "Behaviour"
+msgstr ""
+
+#: app/preferences.js:417
+msgid "Show icon in the top bar"
 msgstr ""
 
 #: app/preferences.js:418
-msgid "Use at least one modifier such as Super, Ctrl or Alt."
+msgid "Compact chat under the top bar icon"
 msgstr ""
 
-#: app/preferences.js:430
-msgid "Conversations"
+#: app/preferences.js:419
+msgid "Off: the icon and Super+C open the full window instead"
+msgstr ""
+
+#: app/preferences.js:420
+msgid "Keep running in the background"
+msgstr ""
+
+#: app/preferences.js:421
+msgid "Closing the window only hides it, so it opens instantly next time"
+msgstr ""
+
+#: app/preferences.js:423
+msgid "Open or hide the assistant"
+msgstr ""
+
+#: app/preferences.js:424
+msgid "Quick question popup"
 msgstr ""
 
 #: app/preferences.js:431
+msgid "Disabled"
+msgstr ""
+
+#: app/preferences.js:467
+msgid "Press the new shortcut"
+msgstr ""
+
+#: app/preferences.js:468
+msgid "Press Esc to cancel or Backspace to disable the shortcut."
+msgstr ""
+
+#: app/preferences.js:494
+msgid "Use at least one modifier such as Super, Ctrl or Alt."
+msgstr ""
+
+#: app/preferences.js:506
+msgid "Conversations"
+msgstr ""
+
+#: app/preferences.js:507
 msgid "Save conversations"
 msgstr ""
 
-#: app/preferences.js:432
+#: app/preferences.js:508
 msgid "Stored only on this computer"
 msgstr ""
 
-#: app/preferences.js:434
+#: app/preferences.js:510
 msgid "Delete all saved conversations"
 msgstr ""
 
-#: app/preferences.js:436 app/window.js:579
+#: app/preferences.js:512 app/window.js:582
 msgid "Delete"
 msgstr ""
 
-#: app/preferences.js:442
+#: app/preferences.js:518
 msgid "All conversations deleted"
 msgstr ""
 
@@ -331,227 +385,227 @@ msgstr ""
 msgid "Local"
 msgstr ""
 
-#: app/window.js:84 extension/esm/extension.js:360
-#: extension/esm/extension.js:606 extension/legacy/extension.js:359
-#: extension/legacy/extension.js:605
+#: app/window.js:86 extension/esm/extension.js:398
+#: extension/esm/extension.js:663 extension/legacy/extension.js:397
+#: extension/legacy/extension.js:662
 msgid "New conversation"
 msgstr ""
 
-#: app/window.js:104
+#: app/window.js:106
 msgid "Previous conversations"
 msgstr ""
 
-#: app/window.js:111
+#: app/window.js:113
 msgid "About"
 msgstr ""
 
-#: app/window.js:112
+#: app/window.js:114
 msgid "Quit"
 msgstr ""
 
-#: app/window.js:116
+#: app/window.js:118
 msgid "Main menu"
 msgstr ""
 
-#: app/window.js:132
+#: app/window.js:134
 msgid "How can I help?"
 msgstr ""
 
-#: app/window.js:133
+#: app/window.js:135
 msgid "Ask anything. Press Enter to send and Shift+Enter for a new line."
 msgstr ""
 
-#: app/window.js:183 app/window.js:611
+#: app/window.js:185 app/window.js:614
 msgid "Send"
 msgstr ""
 
-#: app/window.js:202
+#: app/window.js:204
 msgid "Attach Files…"
 msgstr ""
 
-#: app/window.js:203
+#: app/window.js:205
 msgid "Take Screenshot…"
 msgstr ""
 
-#: app/window.js:204
+#: app/window.js:206
 msgid "Paste Image"
 msgstr ""
 
-#: app/window.js:207
+#: app/window.js:209
 msgid "Attach"
 msgstr ""
 
-#: app/window.js:248
+#: app/window.js:250
 msgid "There is no image or file on the clipboard"
 msgstr ""
 
-#: app/window.js:269
+#: app/window.js:271
 msgid "Folders cannot be attached"
 msgstr ""
 
-#: app/window.js:275
+#: app/window.js:277
 #, javascript-format
 msgid "Could not attach %s"
 msgstr ""
 
-#: app/window.js:282 app/window.js:299
+#: app/window.js:284 app/window.js:301
 msgid "Attach Files"
 msgstr ""
 
-#: app/window.js:327 app/window.js:355
+#: app/window.js:329 app/window.js:357
 msgid "Could not take a screenshot"
 msgstr ""
 
-#: app/window.js:414
+#: app/window.js:416
 msgid "Could not paste the image"
 msgstr ""
 
-#: app/window.js:433 app/window.js:734
+#: app/window.js:435 app/window.js:737
 msgid "default model"
 msgstr ""
 
-#: app/window.js:464
+#: app/window.js:467
 msgid "Install Claude Code"
 msgstr ""
 
-#: app/window.js:465
+#: app/window.js:468
 msgid ""
 "This option uses your own Claude Code installation and your own Claude "
 "login. Install Claude Code first, or pick another provider in Preferences."
 msgstr ""
 
-#: app/window.js:472
+#: app/window.js:475
 msgid "Sign in to Claude Code"
 msgstr ""
 
-#: app/window.js:473
+#: app/window.js:476
 msgid ""
 "Claude Code will open in a terminal and ask you to sign in with your Claude "
 "account in the browser. This app never sees your login."
 msgstr ""
 
-#: app/window.js:482
+#: app/window.js:485
 msgid "Add your API key"
 msgstr ""
 
-#: app/window.js:484
+#: app/window.js:487
 msgid "Paste an Anthropic API key in Preferences to start chatting."
 msgstr ""
 
-#: app/window.js:485
+#: app/window.js:488
 msgid "Paste a Gemini API key in Preferences to start chatting."
 msgstr ""
 
-#: app/window.js:486
+#: app/window.js:489
 msgid "Open Preferences"
 msgstr ""
 
-#: app/window.js:537
+#: app/window.js:540
 msgid "Could not open that conversation"
 msgstr ""
 
-#: app/window.js:559
+#: app/window.js:562
 msgid "No saved conversations yet"
 msgstr ""
 
-#: app/window.js:571
+#: app/window.js:574
 msgid "Untitled"
 msgstr ""
 
-#: app/window.js:611 extension/esm/extension.js:357
-#: extension/legacy/extension.js:356
+#: app/window.js:614 extension/esm/extension.js:395
+#: extension/legacy/extension.js:394
 msgid "Stop"
 msgstr ""
 
-#: app/window.js:632
+#: app/window.js:635
 msgid "Finish the setup first"
 msgstr ""
 
-#: app/window.js:633
+#: app/window.js:636
 msgid "Finish the setup first: choose a provider and add a key in Preferences."
 msgstr ""
 
-#: app/window.js:696
+#: app/window.js:699
 msgid "Stopped."
 msgstr ""
 
-#: app/window.js:749
+#: app/window.js:752
 msgid "No API key set. Add one in Preferences."
 msgstr ""
 
-#: app/window.js:751
+#: app/window.js:754
 msgid "Claude Code was not found. Install it, or set its path in Preferences."
 msgstr ""
 
-#: app/window.js:753
+#: app/window.js:756
 msgid "Claude Code is not signed in. Use “Sign in” in Preferences."
 msgstr ""
 
-#: app/window.js:755
+#: app/window.js:758
 #, javascript-format
 msgid ""
 "Could not reach the local server at %s. Start the server in LM Studio "
 "(Developer tab) or Ollama, or check the address in Preferences."
 msgstr ""
 
-#: app/window.js:758
+#: app/window.js:761
 msgid "The model declined to answer this request."
 msgstr ""
 
-#: app/window.js:761
+#: app/window.js:764
 msgid "the request was rejected. Check your API key and model in Preferences."
 msgstr ""
 
-#: app/window.js:763
+#: app/window.js:766
 msgid "This model is not available. Pick another one in Preferences."
 msgstr ""
 
-#: app/window.js:765
+#: app/window.js:768
 msgid "Rate limit reached or service busy. Wait a moment and try again."
 msgstr ""
 
-#: app/window.js:766
+#: app/window.js:769
 msgid "Something went wrong:"
 msgstr ""
 
-#: app/window.js:775
+#: app/window.js:778
 #, javascript-format
 msgid "Reading %s…"
 msgstr ""
 
-#: app/window.js:775
+#: app/window.js:778
 msgid "Reading a file…"
 msgstr ""
 
-#: app/window.js:778
+#: app/window.js:781
 #, javascript-format
 msgid "Editing %s…"
 msgstr ""
 
-#: app/window.js:778
+#: app/window.js:781
 msgid "Editing a file…"
 msgstr ""
 
-#: app/window.js:781
+#: app/window.js:784
 msgid "Searching files…"
 msgstr ""
 
-#: app/window.js:784
+#: app/window.js:787
 msgid "Searching the web…"
 msgstr ""
 
-#: app/window.js:786
+#: app/window.js:789
 msgid "Opening a web page…"
 msgstr ""
 
-#: app/window.js:788
+#: app/window.js:791
 msgid "Working…"
 msgstr ""
 
 #: extension/esm/extension.js:169 extension/esm/extension.js:184
-#: extension/esm/extension.js:557 extension/esm/prefs.js:21
+#: extension/esm/extension.js:612 extension/esm/prefs.js:21
 #: extension/legacy/extension.js:168 extension/legacy/extension.js:183
-#: extension/legacy/extension.js:556 extension/legacy/prefs.js:24
+#: extension/legacy/extension.js:611 extension/legacy/prefs.js:24
 msgid "AI Assistant"
 msgstr ""
 
@@ -559,54 +613,63 @@ msgstr ""
 msgid "Could not find “gjs”. Please install the gjs package."
 msgstr ""
 
-#: extension/esm/extension.js:198 extension/legacy/extension.js:197
+#: extension/esm/extension.js:206 extension/legacy/extension.js:205
 msgid "Quick Question"
 msgstr ""
 
-#: extension/esm/extension.js:203 extension/esm/extension.js:348
-#: extension/legacy/extension.js:202 extension/legacy/extension.js:347
+#: extension/esm/extension.js:211 extension/legacy/extension.js:210
+msgid "What should I do with the selected text?"
+msgstr ""
+
+#: extension/esm/extension.js:211 extension/esm/extension.js:386
+#: extension/legacy/extension.js:210 extension/legacy/extension.js:385
 msgid "Ask anything…"
 msgstr ""
 
-#: extension/esm/extension.js:210 extension/legacy/extension.js:209
+#: extension/esm/extension.js:224 extension/legacy/extension.js:223
+#, javascript-format
+msgid "Use the selected text: “%s”"
+msgstr ""
+
+#: extension/esm/extension.js:243 extension/legacy/extension.js:242
 msgid "Include a screenshot of my screen"
 msgstr ""
 
-#: extension/esm/extension.js:216 extension/legacy/extension.js:215
+#: extension/esm/extension.js:249 extension/legacy/extension.js:248
 msgid "Cancel"
 msgstr ""
 
-#: extension/esm/extension.js:217 extension/legacy/extension.js:216
+#: extension/esm/extension.js:250 extension/legacy/extension.js:249
 msgid "Ask"
 msgstr ""
 
-#: extension/esm/extension.js:362 extension/legacy/extension.js:361
+#: extension/esm/extension.js:400 extension/legacy/extension.js:399
 msgid "Open in window"
 msgstr ""
 
-#: extension/esm/extension.js:421 extension/legacy/extension.js:420
+#: extension/esm/extension.js:472 extension/legacy/extension.js:471
 msgid "Starting…"
 msgstr ""
 
-#: extension/esm/extension.js:473 extension/legacy/extension.js:472
+#: extension/esm/extension.js:528 extension/legacy/extension.js:527
 msgid ""
 "Ask anything. Press Enter to send. Use “Open in window” for files, images "
 "and screenshots."
 msgstr ""
 
-#: extension/esm/extension.js:481 extension/legacy/extension.js:480
+#: extension/esm/extension.js:536 extension/legacy/extension.js:535
 msgid "You"
 msgstr ""
 
-#: extension/esm/extension.js:502 extension/legacy/extension.js:501
+#: extension/esm/extension.js:557 extension/legacy/extension.js:556
 msgid "Copied to the clipboard"
 msgstr ""
 
-#: extension/esm/extension.js:604 extension/legacy/extension.js:603
+#: extension/esm/extension.js:661 extension/legacy/extension.js:660
 msgid "Open"
 msgstr ""
 
-#: extension/esm/extension.js:605 extension/legacy/extension.js:604
+#: extension/esm/extension.js:662 extension/legacy/extension.js:661
 msgid "Quick question…"
 msgstr ""
 

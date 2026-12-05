@@ -39,6 +39,8 @@ class ChatWindow extends Adw.ApplicationWindow {
             width_request: 360,
             height_request: 360,
         });
+        // add_css_class keeps the default 'background' class of the window.
+        this.add_css_class('ai-chat');
         this._settings = settings;
         this._backends = backends;
         this._conversation = History.newConversation();
@@ -444,6 +446,7 @@ class ChatWindow extends Adw.ApplicationWindow {
     }
 
     async refreshSetupState() {
+        await this._backends.ready;
         const id = this._backends.currentId;
         let ready = false;
         try {

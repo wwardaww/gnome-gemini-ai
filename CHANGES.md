@@ -12,7 +12,9 @@
 * New providers: Claude API (your own Anthropic API key) and Claude Code (runs your own installed Claude Code with your own login, read-only by default).
 * New provider: local models through LM Studio, Ollama or any OpenAI compatible server ([#3](https://github.com/wwardaww/gnome-gemini-ai/issues/3)).
 * Compact chat under the top bar icon (default, fixed width with wrapping text, [#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)), styled by the shell theme. "Open in window" continues the same conversation in the full window; turn compact mode off in Preferences to open the window directly.
-* Quick question popup in the top bar (Super+Shift+C), optionally with a screenshot of the screen.
+* Quick question popup in the top bar (Super+Shift+C), optionally with a screenshot of the screen. With text selected, it offers editable actions such as Revise, Summarize, Translate and Explain ([#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)).
+* The window uses the colours of custom GTK themes (Sweet, Orchis, Nordic, ...), and the Yaru accent colour on Ubuntu ([#4](https://github.com/wwardaww/gnome-gemini-ai/issues/4)).
+* Background opacity for the compact chat and the window, and optional blur behind the compact chat ([#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)).
 * Attachments: files (picker or drag and drop), pasted images and copied files, and screenshots through the desktop portal. Images and PDFs are sent to the model, text files are included as text.
 * Global shortcuts (default Super+C and Super+Shift+C) you can set by pressing them in Preferences, conversation history, editable system prompt.
 * Source on GitHub now matches what is published ([#13](https://github.com/wwardaww/gnome-gemini-ai/issues/13)). Added LICENSE (GPL-2.0-or-later), build script and CI.

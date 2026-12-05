@@ -89,6 +89,28 @@
       <summary>Keyboard shortcut that opens or hides the assistant</summary>
     </key>
 
+    <key name="match-gtk-theme" type="b">
+      <default>true</default>
+      <summary>Use the colours of the GTK 3 theme in the window</summary>
+      <description>Only has an effect with a custom theme (not Adwaita or Yaru).</description>
+    </key>
+
+    <key name="background-opacity" type="i">
+      <range min="50" max="100"/>
+      <default>100</default>
+      <summary>Background opacity of the compact chat and the window, in percent</summary>
+    </key>
+
+    <key name="background-blur" type="b">
+      <default>false</default>
+      <summary>Blur what is behind the compact chat when it is see-through</summary>
+    </key>
+
+    <key name="text-actions" type="a(ss)">
+      <default>[('Revise', 'Revise this text. Fix grammar and make it clearer, keep the language and meaning:'), ('Summarize', 'Summarize this text in a few sentences:'), ('Translate', 'Translate this text to English, or to Turkish if it is already English:'), ('Explain', 'Explain this in simple words:')]</default>
+      <summary>Actions offered for selected text in the quick question popup</summary>
+    </key>
+
     <key name="compact-mode" type="b">
       <default>true</default>
       <summary>Open a compact chat under the top bar icon instead of the window</summary>
