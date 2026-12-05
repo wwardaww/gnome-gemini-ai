@@ -250,14 +250,26 @@ function wrapLabel(markup, props = {}) {
     return label;
 }
 
+// Small flat icon buttons for the compact header: no theme background,
+// only a light neutral tint on hover/focus so they fit any shell theme.
+const ICON_BUTTON_STYLE = 'padding: 5px; border-radius: 99px;';
+const ICON_BUTTON_HOVER = `${ICON_BUTTON_STYLE} background-color: rgba(127, 127, 127, 0.2);`;
+
 function iconButton(iconName, tooltip, callback) {
     const button = new St.Button({
-        style_class: 'icon-button',
+        style: ICON_BUTTON_STYLE,
         can_focus: true,
+        track_hover: true,
         accessible_name: tooltip,
-        child: new St.Icon({icon_name: iconName, icon_size: 16}),
+        child: new St.Icon({icon_name: iconName, icon_size: 14}),
         y_align: Clutter.ActorAlign.CENTER,
     });
+    const sync = () => {
+        button.style = button.hover || button.has_key_focus() ? ICON_BUTTON_HOVER : ICON_BUTTON_STYLE;
+    };
+    button.connect('notify::hover', sync);
+    button.connect('key-focus-in', sync);
+    button.connect('key-focus-out', sync);
     button.connect('clicked', callback);
     return button;
 }
@@ -331,7 +343,7 @@ class CompactView extends St.BoxLayout {
         this._launcher = launcher;
         this._pending = [];
 
-        const header = new St.BoxLayout({style: 'spacing: 6px;', x_expand: true});
+        const header = new St.BoxLayout({style: 'spacing: 2px;', x_expand: true});
         this.entry = new St.Entry({
             hint_text: _('Ask anything…'),
             can_focus: true,
