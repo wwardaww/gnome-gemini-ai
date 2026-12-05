@@ -225,8 +225,7 @@ class QuickAskDialog extends ModalDialog.ModalDialog {
             this._useSelection.checked = true;
             content.add_child(this._useSelection);
 
-            const actions = new St.BoxLayout({style: 'spacing: 6px;', x_expand: true});
-            this.actionButtons = [];
+            this._actionBox = new St.BoxLayout({style: 'spacing: 6px;', x_expand: true});
             for (const [label, prompt] of settings.get_value('text-actions').deepUnpack()) {
                 const button = new St.Button({
                     label,
@@ -234,17 +233,16 @@ class QuickAskDialog extends ModalDialog.ModalDialog {
                     style: 'padding: 4px 12px; border-radius: 99px; background-color: rgba(127, 127, 127, 0.2);',
                 });
                 button.connect('clicked', () => this._finish(withSelection(prompt, selection), false));
-                actions.add_child(button);
-                this.actionButtons.push(button);
+                this._actionBox.add_child(button);
             }
-            content.add_child(actions);
+            content.add_child(this._actionBox);
         }
 
         this._screenshot = new CheckBox(_('Include a screenshot of my screen'));
         this._screenshot.checked = settings.get_boolean('quick-ask-screenshot');
         content.add_child(this._screenshot);
 
-        this._entry.clutter_text.connect('activate', () => this._submit());
+        this._activateId = this._entry.clutter_text.connect('activate', () => this._submit());
         this.setButtons([
             {label: _('Cancel'), action: () => this.close(), key: Clutter.KEY_Escape},
             {label: _('Ask'), action: () => this._submit(), default: true},
@@ -264,6 +262,16 @@ class QuickAskDialog extends ModalDialog.ModalDialog {
     _finish(text, withScreenshot) {
         this.close();
         this._onAsk(text, withScreenshot);
+    }
+
+    destroy() {
+        this._entry.clutter_text.disconnect(this._activateId);
+        this._entry.destroy();
+        this._entry = null;
+        this._actionBox?.destroy();
+        this._actionBox = null;
+        this._onAsk = null;
+        super.destroy();
     }
 });
 
@@ -592,7 +600,10 @@ class CompactView extends St.BoxLayout {
     }
 
     _scrollToEnd() {
-        GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+        if (this._scrollIdleId)
+            return;
+        this._scrollIdleId = GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            this._scrollIdleId = 0;
             const adj = this._scroll.vadjustment ?? this._scroll.vscroll?.adjustment;
             if (adj)
                 adj.value = adj.upper - adj.page_size;
@@ -601,6 +612,10 @@ class CompactView extends St.BoxLayout {
     }
 
     destroy() {
+        if (this._scrollIdleId) {
+            GLib.Source.remove(this._scrollIdleId);
+            this._scrollIdleId = 0;
+        }
         this._client.destroy();
         super.destroy();
     }
@@ -626,7 +641,7 @@ class Indicator extends PanelMenu.Button {
 
         this._buildMenu();
         this._compactId = this._settings.connect('changed::compact-mode', () => this._buildMenu());
-        this.menu.connect('open-state-changed', (_m, open) => {
+        this._openStateId = this.menu.connect('open-state-changed', (_m, open) => {
             if (open) {
                 this._applyLook();
                 this._view?.opened();
@@ -745,6 +760,7 @@ class Indicator extends PanelMenu.Button {
 
     destroy() {
         this._settings.disconnect(this._compactId);
+        this.menu.disconnect(this._openStateId);
         super.destroy();
     }
 });
@@ -786,7 +802,7 @@ export default class AssistantExtension extends Extension {
                 return;
             this._dialog = new QuickAskDialog(this._settings, text?.trim() ?? '',
                 (question, shot) => this._ask(question, shot));
-            this._dialog.connect('destroy', () => {
+            this._dialogDestroyId = this._dialog.connect('destroy', () => {
                 this._dialog = null;
             });
             this._dialog.open();
@@ -805,8 +821,11 @@ export default class AssistantExtension extends Extension {
     disable() {
         Main.wm.removeKeybinding('toggle-shortcut');
         Main.wm.removeKeybinding('quick-ask-shortcut');
-        this._dialog?.close();
-        this._dialog = null;
+        if (this._dialog) {
+            this._dialog.disconnect(this._dialogDestroyId);
+            this._dialog.destroy();
+            this._dialog = null;
+        }
         this._settings.disconnect(this._indicatorChangedId);
         this._indicator?.destroy();
         this._indicator = null;

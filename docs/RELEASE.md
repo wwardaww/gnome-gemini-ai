@@ -48,7 +48,9 @@ Paste this into the upload's notes field (it answers the usual review questions 
 
 > The extension itself is a thin launcher: a top bar icon, two keybindings and a small "run dialog" style popup built with the shell's own ModalDialog. It does not import Gtk, Gdk or Adw in the shell process.
 >
-> The chat window is a separate GTK 4 / libadwaita application written in GJS, bundled in `app/` under the same license (GPL-2.0-or-later). The extension starts it with `gjs -m app/main.js` and talks to it over its D-Bus application interface (`org.freedesktop.Application.ActivateAction`). There are no binaries and no scripts in other languages.
+> The chat window is a separate GTK 4 / libadwaita application written in GJS, bundled in `app/` under the same license (GPL-2.0-or-later). The extension starts it with `gjs -m app/main.js` and talks to it over D-Bus (`org.freedesktop.Application.ActivateAction` and the app's own `io.github.wwardaww.AIAssistant.Chat` interface for the compact chat). That is why the files in `app/` are not imported by `extension.js` or `prefs.js`: they run in that separate process, never in gnome-shell. There are no binaries and no scripts in other languages.
+>
+> Clipboard use in the shell process (both in `extension.js`, both started by the user, both declared in the description): clicking a code block in the compact chat copies that code to the clipboard (`St.Clipboard.set_text`), and opening the quick question popup (Super+Shift+C or its menu item) reads the primary selection once (`St.Clipboard.get_text(PRIMARY)`) to offer actions on the selected text. Nothing is read in the background or stored.
 >
 > On disable the extension removes its keybindings, indicator and dialog, stops watching the bus name and asks the app to quit (except when the screen is locked, so a lock does not close the user's chat).
 >
