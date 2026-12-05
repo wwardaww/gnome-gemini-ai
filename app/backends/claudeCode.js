@@ -140,6 +140,13 @@ export function buildContent(message, preamble = '') {
     return content;
 }
 
+export const CLAUDE_CODE_ROLE = [
+    'IMPORTANT: In this conversation you are running inside a desktop chat app, not in a terminal coding session.',
+    'Act as a general-purpose personal assistant first; software engineering is only a secondary capability.',
+    'Do not assume the user wants to work on code, a repository or the system, and do not offer coding help unless they ask.',
+    'The instructions below from the app take priority over your coding-agent defaults for tone and focus.',
+].join(' ');
+
 export function buildArgs({systemPrompt, model, allowEdits, resume, dirs, version}) {
     const tools = allowEdits ? [...READ_TOOLS, ...EDIT_TOOLS] : READ_TOOLS;
     const args = [
@@ -155,8 +162,11 @@ export function buildArgs({systemPrompt, model, allowEdits, resume, dirs, versio
     // Nobody is there to answer a permission prompt; deny instead of waiting.
     if (!version || versionAtLeast(version, '2.1.259'))
         args.push('--permission-prompts', 'none');
+    // Claude Code's own instructions are about software engineering. Its
+    // login needs them kept, so add ours on top and say clearly that here it
+    // is a general desktop assistant first.
     if (systemPrompt)
-        args.push('--append-system-prompt', systemPrompt);
+        args.push('--append-system-prompt', `${CLAUDE_CODE_ROLE}\n\n${systemPrompt}`);
     if (model)
         args.push('--model', model);
     if (resume)

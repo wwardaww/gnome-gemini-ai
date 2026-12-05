@@ -73,6 +73,7 @@ eq(args[args.indexOf('--permission-mode') + 1], 'dontAsk', 'cc dontAsk');
 eq(args.includes('--permission-prompts'), true, 'cc no prompts on new versions');
 eq(ClaudeCode.buildArgs({version: '2.1.100'}).includes('--permission-prompts'), false, 'cc old version');
 eq(args[args.indexOf('--resume') + 1], 'abc', 'cc resume');
+eq(args[args.indexOf('--append-system-prompt') + 1], `${ClaudeCode.CLAUDE_CODE_ROLE}\n\nsys`, 'cc general-assistant role first');
 eq(args[args.indexOf('--add-dir') + 1], '/tmp/x', 'cc add-dir');
 eq(ClaudeCode.buildArgs({allowEdits: true})[ClaudeCode.buildArgs({allowEdits: true}).indexOf('--permission-mode') + 1], 'acceptEdits', 'cc edits');
 const cc = ClaudeCode.buildContent({text: 'hi', attachments: [{name: 'a.png', mime: 'image/png', data: 'AAA'}, {name: 'r.txt', mime: 'text/plain', path: '/tmp/r.txt'}]}, 'earlier');
