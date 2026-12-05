@@ -50,6 +50,7 @@ class Application extends Adw.Application {
         const display = Gdk.Display.get_default();
         const icons = Gtk.IconTheme.get_for_display(display);
         icons.add_search_path(GLib.build_filenamev([ROOT_DIR, 'data', 'icons']));
+        Gtk.Window.set_default_icon_name(APP_ID);
 
         const css = new Gtk.CssProvider();
         css.load_from_path(GLib.build_filenamev([ROOT_DIR, 'app', 'style.css']));
@@ -191,7 +192,7 @@ class Application extends Adw.Application {
             new Adw.AboutWindow({
                 ...common,
                 application_name: APP_NAME,
-                application_icon: 'ai-assistant-symbolic',
+                application_icon: 'io.github.wwardaww.AIAssistant',
                 developer_name: 'Arda',
                 issue_url: `${PROJECT_URL}/issues`,
                 comments: _('An AI assistant for the GNOME desktop. Not affiliated with Google or Anthropic.'),
@@ -200,7 +201,7 @@ class Application extends Adw.Application {
             new Gtk.AboutDialog({
                 ...common,
                 program_name: APP_NAME,
-                logo_icon_name: 'ai-assistant-symbolic',
+                logo_icon_name: 'io.github.wwardaww.AIAssistant',
                 authors: ['Arda'],
                 comments: _('An AI assistant for the GNOME desktop. Not affiliated with Google or Anthropic.'),
             }).present();

@@ -26,6 +26,7 @@ stage() {
     cp "$ROOT/LICENSE" "$out/"
     cp "$ROOT"/app/*.js "$ROOT"/app/*.css "$out/app/"
     cp "$ROOT"/app/backends/*.js "$out/app/backends/"
+    rm -f "$out/app/backends/fake.js"   # development only
     cp -r "$ROOT/data/icons" "$out/data/"
     cp "$ROOT"/schemas/*.gschema.xml "$out/schemas/"
     # GNOME 42-44 still needs the compiled schema in the zip; 45+ does not

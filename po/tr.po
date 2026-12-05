@@ -5,9 +5,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: AI Assistant\n"
+"Project-Id-Version: Desktop AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 12:14+0000\n"
+"POT-Creation-Date: 2026-12-05 12:15+0000\n"
 "PO-Revision-Date: 2026-12-04 22:10+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Turkish\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: app/application.js:112
+#: app/application.js:113
 msgid "No terminal found. Run “claude auth login” in a terminal."
 msgstr "Terminal bulunamadı. Bir terminalde “claude auth login” çalıştırın."
 
-#: app/application.js:197 app/application.js:205
+#: app/application.js:198 app/application.js:206
 msgid ""
 "An AI assistant for the GNOME desktop. Not affiliated with Google or "
 "Anthropic."
@@ -568,16 +568,16 @@ msgstr "Çalışıyor…"
 #: extension/esm/extension.js:218 extension/esm/prefs.js:21
 #: extension/legacy/extension.js:152 extension/legacy/extension.js:167
 #: extension/legacy/extension.js:218 extension/legacy/prefs.js:24
-msgid "AI Assistant"
-msgstr "Yapay Zeka Asistanı"
+msgid "Desktop AI Assistant"
+msgstr "Desktop AI Assistant"
 
 #: extension/esm/extension.js:152 extension/legacy/extension.js:152
 msgid "Could not find “gjs”. Please install the gjs package."
 msgstr "“gjs” bulunamadı. Lütfen gjs paketini kurun."
 
 #: extension/esm/extension.js:181 extension/legacy/extension.js:181
-msgid "Ask AI Assistant"
-msgstr "AI Assistant'a Sor"
+msgid "Quick Question"
+msgstr "Hızlı Soru"
 
 #: extension/esm/extension.js:186 extension/legacy/extension.js:186
 msgid "Ask anything…"
@@ -614,6 +614,9 @@ msgstr ""
 #: extension/esm/prefs.js:25 extension/legacy/prefs.js:28
 msgid "Open assistant settings"
 msgstr "Asistan ayarlarını aç"
+
+#~ msgid "AI Assistant"
+#~ msgstr "Yapay Zeka Asistanı"
 
 #~ msgid "Keyboard shortcut"
 #~ msgstr "Klavye kısayolu"

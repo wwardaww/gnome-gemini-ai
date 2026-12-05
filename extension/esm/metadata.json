@@ -1,10 +1,17 @@
 {
-  "name": "AI Assistant",
-  "description": "A native AI assistant for GNOME. Chat with Google Gemini using your own API key, right from the top bar or with a keyboard shortcut (Super+C by default).\n\nThe chat window is a GTK 4 / libadwaita app that follows your theme.\n\nNOTE: This extension is not affiliated with, funded by, or associated with Google or Anthropic.",
+  "name": "Desktop AI Assistant",
+  "description": "A native AI assistant for the GNOME desktop. Open it from the top bar or with Super+C, or ask a quick question with Super+Shift+C.\n\nProviders (pick one in Preferences):\n- Google Gemini with your own API key\n- Anthropic Claude API with your own API key\n- Claude Code: runs your own installed Claude Code with your own login. This extension never sees or stores that login.\n- Local models through LM Studio, Ollama or any OpenAI compatible server\n\nYou can attach files, paste images and take screenshots. The clipboard is read only when you paste into the chat, and screenshots are taken through the desktop portal only when you ask for one. Conversations are stored on your computer and can be turned off. API keys are kept in the GNOME keyring.\n\nThe chat window is a GTK 4 / libadwaita app written in GJS and bundled with the extension. It follows your theme.\n\nNot affiliated with, funded by, or associated with Google, Anthropic, LM Studio or Ollama.",
   "uuid": "geminiaiubuntu@arda.com",
   "settings-schema": "org.gnome.shell.extensions.geminiaiubuntu",
   "gettext-domain": "geminiaiubuntu",
   "url": "https://github.com/wwardaww/gnome-gemini-ai",
-  "shell-version": ["45", "46", "47", "48", "49", "50"],
+  "shell-version": [
+    "45",
+    "46",
+    "47",
+    "48",
+    "49",
+    "50"
+  ],
   "version-name": "3.0.0"
 }

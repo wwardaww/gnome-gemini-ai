@@ -9,7 +9,6 @@ import {GeminiBackend} from './gemini.js';
 import {AnthropicBackend} from './anthropic.js';
 import {ClaudeCodeBackend} from './claudeCode.js';
 import {LocalBackend} from './local.js';
-import {FakeBackend} from './fake.js';
 
 export const BACKEND_IDS = ['gemini', 'anthropic', 'claude-code', 'local'];
 
@@ -28,7 +27,13 @@ export const WEB_SEARCH_KEY = {
 export class BackendRegistry {
     constructor(settings) {
         this._settings = settings;
-        this._fake = GLib.getenv('AI_ASSISTANT_FAKE_BACKEND') ? new FakeBackend() : null;
+        this._fake = null;
+        // Development only; fake.js is not part of the released zips.
+        if (GLib.getenv('AI_ASSISTANT_FAKE_BACKEND')) {
+            import('./fake.js').then(m => {
+                this._fake = new m.FakeBackend();
+            }).catch(logError);
+        }
         this._backends = {
             'gemini': new GeminiBackend(),
             'anthropic': new AnthropicBackend(),

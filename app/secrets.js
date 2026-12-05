@@ -76,7 +76,7 @@ export async function setKey(service, value) {
             };
             if (value) {
                 Secret.password_store(schema, {service}, Secret.COLLECTION_DEFAULT,
-                    `AI Assistant: ${service} API key`, value, null, done);
+                    `Desktop AI Assistant: ${service} API key`, value, null, done);
             } else {
                 Secret.password_clear(schema, {service}, null, done);
             }

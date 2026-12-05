@@ -141,7 +141,7 @@ class AppLauncher {
                 try {
                     conn.call_finish(res);
                 } catch (e) {
-                    console.error(`AI Assistant: action ${name} failed: ${e.message}`);
+                    console.error(`Desktop AI Assistant: action ${name} failed: ${e.message}`);
                 }
             });
     }
@@ -149,7 +149,7 @@ class AppLauncher {
     _spawn(args) {
         const gjs = GLib.find_program_in_path('gjs');
         if (!gjs) {
-            Main.notifyError(_('AI Assistant'), _('Could not find “gjs”. Please install the gjs package.'));
+            Main.notifyError(_('Desktop AI Assistant'), _('Could not find “gjs”. Please install the gjs package.'));
             return;
         }
         try {
@@ -160,11 +160,11 @@ class AppLauncher {
                 try {
                     p.wait_finish(res);
                 } catch (e) {
-                    console.error(`AI Assistant: app exited with error: ${e.message}`);
+                    console.error(`Desktop AI Assistant: app exited with error: ${e.message}`);
                 }
             });
         } catch (e) {
-            Main.notifyError(_('AI Assistant'), e.message);
+            Main.notifyError(_('Desktop AI Assistant'), e.message);
         }
     }
 }
@@ -178,7 +178,7 @@ class QuickAskDialog extends ModalDialog.ModalDialog {
         this._settings = settings;
         this._onAsk = onAsk;
 
-        const content = new Dialog.MessageDialogContent({title: _('Ask AI Assistant')});
+        const content = new Dialog.MessageDialogContent({title: _('Quick Question')});
         this.contentLayout.add_child(content);
 
         this._entry = new St.Entry({
@@ -215,7 +215,7 @@ class QuickAskDialog extends ModalDialog.ModalDialog {
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     _init(extension, launcher, quickAsk) {
-        super._init(0.5, _('AI Assistant'));
+        super._init(0.5, _('Desktop AI Assistant'));
         this._launcher = launcher;
 
         this.add_child(new St.Icon({

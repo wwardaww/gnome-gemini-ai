@@ -1,4 +1,4 @@
-# AI Assistant for GNOME
+# Desktop AI Assistant for GNOME
 
 > Working name. The project used to be "Gemini AI ChatBot"; a new name and logo are coming.
 
@@ -60,6 +60,10 @@ You can also drive the app from a terminal or your own shortcut:
 gjs -m ~/.local/share/gnome-shell/extensions/geminiaiubuntu@arda.com/app/main.js --toggle
 # other options: --new-chat, --preferences, --background
 ```
+
+## Releasing
+
+See [docs/RELEASE.md](docs/RELEASE.md) for the extensions.gnome.org checklist and reviewer notes.
 
 ## Development
 

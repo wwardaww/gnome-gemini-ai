@@ -1,14 +1,14 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the AI Assistant package.
+# This file is distributed under the same license as the Desktop AI Assistant package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: AI Assistant\n"
+"Project-Id-Version: Desktop AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 12:14+0000\n"
+"POT-Creation-Date: 2026-12-05 12:15+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: app/application.js:112
+#: app/application.js:113
 msgid "No terminal found. Run “claude auth login” in a terminal."
 msgstr ""
 
-#: app/application.js:197 app/application.js:205
+#: app/application.js:198 app/application.js:206
 msgid ""
 "An AI assistant for the GNOME desktop. Not affiliated with Google or "
 "Anthropic."
@@ -536,7 +536,7 @@ msgstr ""
 #: extension/esm/extension.js:218 extension/esm/prefs.js:21
 #: extension/legacy/extension.js:152 extension/legacy/extension.js:167
 #: extension/legacy/extension.js:218 extension/legacy/prefs.js:24
-msgid "AI Assistant"
+msgid "Desktop AI Assistant"
 msgstr ""
 
 #: extension/esm/extension.js:152 extension/legacy/extension.js:152
@@ -544,7 +544,7 @@ msgid "Could not find “gjs”. Please install the gjs package."
 msgstr ""
 
 #: extension/esm/extension.js:181 extension/legacy/extension.js:181
-msgid "Ask AI Assistant"
+msgid "Quick Question"
 msgstr ""
 
 #: extension/esm/extension.js:186 extension/legacy/extension.js:186
