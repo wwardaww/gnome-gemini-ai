@@ -10,6 +10,8 @@
 
 Only the display name changes: **AI Assistant** (`name` in both `metadata.json` files). The name and icon use no Google, Gemini, Anthropic or Claude marks; the description mentions the providers in plain text, which the review guidelines allow.
 
+**Logo on the extension page:** upload `docs/logo/ai-assistant-logo-256.png` as the extension icon on extensions.gnome.org (SVG master: `docs/logo/ai-assistant-logo.svg`, 512 px: `docs/logo/ai-assistant-logo-512.png`). It replaces the old Gemini logo.
+
 ## Build
 
 ```sh
