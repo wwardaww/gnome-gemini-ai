@@ -32,7 +32,7 @@ gnome-extensions install --force ai-assistant-modern.zip   # or -legacy on 22.04
 gnome-extensions enable geminiaiubuntu@arda.com
 ```
 
-**Manual install (unzip):** if you unzip instead of using `gnome-extensions install`, the folder name must be the extension id. Compiling the settings schema is optional (the extension compiles a private copy if it is missing), but it keeps things standard:
+**Manual install (unzip):** if you unzip instead of using `gnome-extensions install`, the folder name must be the extension id, and you have to compile the settings schema yourself (`gnome-extensions install` and extensions.gnome.org do that for you):
 
 ```bash
 DIR=~/.local/share/gnome-shell/extensions/geminiaiubuntu@arda.com
