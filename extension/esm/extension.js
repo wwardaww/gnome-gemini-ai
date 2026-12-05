@@ -9,6 +9,7 @@ import St from 'gi://St';
 import Clutter from 'gi://Clutter';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
+import Pango from 'gi://Pango';
 
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
@@ -23,6 +24,8 @@ const APP_ID = 'io.github.wwardaww.AIAssistant';
 const OBJECT_PATH = `/${APP_ID.replace(/\./g, '/')}`;
 const SHOW_TIMEOUT_MS = 8000;
 const FOCUS_DELAY_MS = 150;
+const CHAT_PATH = `${OBJECT_PATH}/Chat`;
+const CHAT_IFACE = `${APP_ID}.Chat`;
 
 function isAssistantWindow(win) {
     return win.get_gtk_application_id?.() === APP_ID || win.get_wm_class() === APP_ID;
@@ -32,13 +35,27 @@ class AppLauncher {
     constructor(extensionPath) {
         this._path = extensionPath;
         this._running = false;
+        this.onAppeared = null;
+        this.onVanished = null;
         this._watchId = Gio.bus_watch_name(Gio.BusType.SESSION, APP_ID, Gio.BusNameWatcherFlags.NONE,
             () => {
                 this._running = true;
+                this.onAppeared?.();
             },
             () => {
                 this._running = false;
+                this.onVanished?.();
             });
+    }
+
+    get running() {
+        return this._running;
+    }
+
+    /** Start the app without a window, for the compact view. */
+    ensureRunning() {
+        if (!this._running)
+            this._spawn(['--background']);
     }
 
     destroy() {
@@ -212,11 +229,327 @@ class QuickAskDialog extends ModalDialog.ModalDialog {
     }
 });
 
+// St.BoxLayout got `orientation` in GNOME 48 and `vertical` is deprecated
+// there; older versions only have `vertical`.
+function vbox(props = {}) {
+    if ('orientation' in St.BoxLayout.prototype)
+        return new St.BoxLayout({orientation: Clutter.Orientation.VERTICAL, ...props});
+    return new St.BoxLayout({vertical: true, ...props});
+}
+
+function wrapLabel(markup, props = {}) {
+    const label = new St.Label({x_expand: true, ...props});
+    label.clutter_text.line_wrap = true;
+    label.clutter_text.line_wrap_mode = Pango.WrapMode.WORD_CHAR;
+    label.clutter_text.ellipsize = Pango.EllipsizeMode.NONE;
+    try {
+        label.clutter_text.set_markup(markup);
+    } catch {
+        label.text = markup;
+    }
+    return label;
+}
+
+function iconButton(iconName, tooltip, callback) {
+    const button = new St.Button({
+        style_class: 'icon-button',
+        can_focus: true,
+        accessible_name: tooltip,
+        child: new St.Icon({icon_name: iconName, icon_size: 16}),
+        y_align: Clutter.ActorAlign.CENTER,
+    });
+    button.connect('clicked', callback);
+    return button;
+}
+
+// Talks to the app's io.github.wwardaww.AIAssistant.Chat interface.
+class ChatClient {
+    constructor(onSignal) {
+        this._onSignal = onSignal;
+        this._proxy = null;
+        this._cancellable = new Gio.Cancellable();
+    }
+
+    connect() {
+        if (this._proxy)
+            return;
+        Gio.DBusProxy.new(Gio.DBus.session, Gio.DBusProxyFlags.DO_NOT_LOAD_PROPERTIES, null,
+            APP_ID, CHAT_PATH, CHAT_IFACE, this._cancellable, (_o, res) => {
+                try {
+                    this._proxy = Gio.DBusProxy.new_finish(res);
+                    this._proxy.connect('g-signal', (_p, _sender, name, params) =>
+                        this._onSignal(name, params.deepUnpack()));
+                    this._onSignal('Ready', []);
+                } catch (e) {
+                    if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                        console.error(`Desktop AI Assistant: ${e.message}`);
+                }
+            });
+    }
+
+    disconnect() {
+        this._proxy = null;
+    }
+
+    get ready() {
+        return this._proxy !== null;
+    }
+
+    call(method, args = null, callback = null) {
+        if (!this._proxy)
+            return;
+        this._proxy.call(method, args, Gio.DBusCallFlags.NONE, -1, this._cancellable, (p, res) => {
+            try {
+                const out = p.call_finish(res);
+                callback?.(out.deepUnpack());
+            } catch (e) {
+                if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
+                    console.error(`Desktop AI Assistant: ${method} failed: ${e.message}`);
+            }
+        });
+    }
+
+    destroy() {
+        this._cancellable.cancel();
+        this._proxy = null;
+    }
+}
+
+// The chat that opens under the top bar icon. It only shows what the app
+// sends and forwards questions, so it uses the shell theme's own colours.
+const CompactView = GObject.registerClass(
+class CompactView extends St.BoxLayout {
+    _init(launcher, onOpenWindow, onPreferences) {
+        super._init({
+            style_class: 'ai-assistant-compact',
+            style: 'width: 30em; spacing: 8px;',
+        });
+        if ('orientation' in St.BoxLayout.prototype)
+            this.orientation = Clutter.Orientation.VERTICAL;
+        else
+            this.vertical = true;
+        this._launcher = launcher;
+        this._pending = [];
+
+        const header = new St.BoxLayout({style: 'spacing: 6px;', x_expand: true});
+        this.entry = new St.Entry({
+            hint_text: _('Ask anything…'),
+            can_focus: true,
+            x_expand: true,
+            y_align: Clutter.ActorAlign.CENTER,
+        });
+        ShellEntry.addContextMenu(this.entry);
+        this.entry.clutter_text.connect('activate', () => this._send());
+        header.add_child(this.entry);
+
+        this._stopButton = iconButton('media-playback-stop-symbolic', _('Stop'), () => this._client.call('Stop'));
+        this._stopButton.visible = false;
+        header.add_child(this._stopButton);
+        header.add_child(iconButton('list-add-symbolic', _('New conversation'), () => this._client.call('NewChat')));
+        header.add_child(iconButton('emblem-system-symbolic', _('Preferences'), onPreferences));
+        header.add_child(iconButton('window-new-symbolic', _('Open in window'), onOpenWindow));
+        this.add_child(header);
+
+        this._caption = new St.Label({style: 'font-size: smaller;', opacity: 160});
+        this.add_child(this._caption);
+
+        this._messages = vbox({style: 'spacing: 12px; padding: 4px 6px 4px 0;', x_expand: true});
+        this._scroll = new St.ScrollView({
+            style: 'max-height: 32em;',
+            hscrollbar_policy: St.PolicyType.NEVER,
+            vscrollbar_policy: St.PolicyType.AUTOMATIC,
+            overlay_scrollbars: true,
+            x_expand: true,
+        });
+        if (this._scroll.set_child)
+            this._scroll.set_child(this._messages);
+        else
+            this._scroll.add_actor(this._messages);
+        this.add_child(this._scroll);
+
+        this._status = wrapLabel('', {opacity: 180, visible: false});
+        this.add_child(this._status);
+
+        this._client = new ChatClient((name, args) => this._onSignal(name, args));
+        this._liveReply = null;
+        this._showEmpty();
+    }
+
+    /** Called when the menu opens. */
+    opened() {
+        this._launcher.ensureRunning();
+        if (this._launcher.running)
+            this._client.connect();
+        if (this._client.ready)
+            this._refresh();
+        global.stage.set_key_focus(this.entry);
+    }
+
+    appAppeared() {
+        this._client.connect();
+    }
+
+    appVanished() {
+        this._client.disconnect();
+        this._setBusy(false);
+    }
+
+    _send() {
+        const text = this.entry.get_text().trim();
+        if (!text)
+            return;
+        this.entry.set_text('');
+        this._setStatus('');
+        if (this._client.ready) {
+            this._client.call('Send', new GLib.Variant('(s)', [text]));
+        } else {
+            // The app is still starting: send once it is on the bus.
+            this._pending.push(text);
+            this._launcher.ensureRunning();
+            this._setStatus(_('Starting…'));
+        }
+    }
+
+    _onSignal(name, args) {
+        switch (name) {
+        case 'Ready':
+            for (const text of this._pending.splice(0))
+                this._client.call('Send', new GLib.Variant('(s)', [text]));
+            this._refresh();
+            break;
+        case 'Changed':
+            this._refresh();
+            break;
+        case 'Reply':
+            this._showReply(args[0]);
+            break;
+        case 'Activity':
+            this._setStatus(GLib.markup_escape_text(args[0], -1), 'activity');
+            break;
+        case 'Busy':
+            this._setBusy(args[0]);
+            break;
+        case 'Error':
+            this._setStatus(`⚠ ${GLib.markup_escape_text(args[0], -1)}`, 'error');
+            break;
+        }
+    }
+
+    _refresh() {
+        this._client.call('GetStatus', null, ([busy, caption]) => {
+            this._caption.text = caption;
+            this._setBusy(busy);
+        });
+        this._client.call('GetMessages', null, ([messages]) => {
+            this._messages.destroy_all_children();
+            this._liveReply = null;
+            if (!messages.length) {
+                this._showEmpty();
+                return;
+            }
+            for (const [role, blocks] of messages)
+                this._messages.add_child(this._messageActor(role, blocks));
+            if (this._busy)
+                this._showReply([]);
+            this._scrollToEnd();
+        });
+    }
+
+    _showEmpty() {
+        this._messages.destroy_all_children();
+        this._messages.add_child(wrapLabel(GLib.markup_escape_text(
+            _('Ask anything. Press Enter to send. Use “Open in window” for files, images and screenshots.'), -1),
+        {opacity: 160}));
+    }
+
+    _messageActor(role, blocks) {
+        const box = vbox({style: 'spacing: 6px;', x_expand: true});
+        if (role === 'user') {
+            const markup = blocks.map(b => b[1]).join('\n');
+            box.add_child(wrapLabel(`<b>${GLib.markup_escape_text(_('You'), -1)}:</b> ${markup}`, {opacity: 200}));
+            return box;
+        }
+        for (const [kind, markup] of blocks)
+            box.add_child(kind === 'code' ? this._codeActor(markup) : wrapLabel(markup));
+        return box;
+    }
+
+    // Code blocks: a neutral tint that works on light and dark themes;
+    // click to copy.
+    _codeActor(markup) {
+        const label = wrapLabel(markup);
+        const button = new St.Button({
+            child: label,
+            x_expand: true,
+            can_focus: true,
+            style: 'background-color: rgba(127, 127, 127, 0.15); border-radius: 8px; padding: 8px 10px; text-align: left;',
+            accessible_name: _('Copy code'),
+        });
+        button.connect('clicked', () => {
+            St.Clipboard.get_default().set_text(St.ClipboardType.CLIPBOARD, label.clutter_text.get_text());
+            this._setStatus(_('Copied to the clipboard'));
+        });
+        return button;
+    }
+
+    _showReply(blocks) {
+        if (!this._liveReply) {
+            this._liveReply = vbox({style: 'spacing: 6px;', x_expand: true});
+            this._messages.add_child(this._liveReply);
+        }
+        this._liveReply.destroy_all_children();
+        if (!blocks.length)
+            this._liveReply.add_child(wrapLabel('…', {opacity: 160}));
+        for (const [kind, markup] of blocks)
+            this._liveReply.add_child(kind === 'code' ? this._codeActor(markup) : wrapLabel(markup));
+        this._scrollToEnd();
+    }
+
+    _setBusy(busy) {
+        this._busy = busy;
+        this._stopButton.visible = busy;
+        if (busy && !this._liveReply)
+            this._showReply([]);
+        if (!busy && this._statusKind !== 'error')
+            this._setStatus('');
+    }
+
+    _setStatus(markup, kind = 'info') {
+        this._statusKind = kind;
+        this._status.visible = !!markup;
+        try {
+            this._status.clutter_text.set_markup(markup);
+        } catch {
+            this._status.text = markup;
+        }
+    }
+
+    _scrollToEnd() {
+        GLib.idle_add(GLib.PRIORITY_DEFAULT_IDLE, () => {
+            const adj = this._scroll.vadjustment ?? this._scroll.vscroll?.adjustment;
+            if (adj)
+                adj.value = adj.upper - adj.page_size;
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    destroy() {
+        this._client.destroy();
+        super.destroy();
+    }
+});
+
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     _init(extension, launcher, quickAsk) {
         super._init(0.5, _('Desktop AI Assistant'));
+        // A bit tighter than the default panel button padding, so the icon
+        // sits like the other status icons instead of looking spaced out.
+        this.style = '-natural-hpadding: 8px; -minimum-hpadding: 4px;';
+        this._extension = extension;
         this._launcher = launcher;
+        this._quickAsk = quickAsk;
+        this._settings = extension._settings;
 
         this.add_child(new St.Icon({
             gicon: Gio.icon_new_for_string(
@@ -224,22 +557,78 @@ class Indicator extends PanelMenu.Button {
             style_class: 'system-status-icon',
         }));
 
-        this.menu.addAction(_('Open'), () => launcher.run('show'));
-        this.menu.addAction(_('Quick question…'), () => quickAsk());
-        this.menu.addAction(_('New conversation'), () => launcher.run('new-chat'));
-        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this.menu.addAction(_('Preferences'), () => launcher.run('preferences'));
+        this._buildMenu();
+        this._compactId = this._settings.connect('changed::compact-mode', () => this._buildMenu());
+        this.menu.connect('open-state-changed', (_m, open) => {
+            if (open)
+                this._view?.opened();
+        });
     }
 
-    // Left click toggles the assistant; right click opens the small menu.
-    vfunc_event(event) {
-        const type = event.type();
-        if ((type === Clutter.EventType.BUTTON_PRESS && event.get_button() === Clutter.BUTTON_PRIMARY) ||
-            type === Clutter.EventType.TOUCH_BEGIN) {
+    get compact() {
+        return this._settings.get_boolean('compact-mode');
+    }
+
+    _buildMenu() {
+        this.menu.removeAll();
+        this._view = null;
+        if (this.compact) {
+            const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+            this._view = new CompactView(this._launcher,
+                () => {
+                    this.menu.close();
+                    this._launcher.run('show');
+                },
+                () => {
+                    this.menu.close();
+                    this._launcher.run('preferences');
+                });
+            item.add_child(this._view);
+            this.menu.addMenuItem(item);
+            if (this._launcher.running)
+                this._view.appAppeared();
+            return;
+        }
+        this.menu.addAction(_('Open'), () => this._launcher.run('show'));
+        this.menu.addAction(_('Quick question…'), () => this._quickAsk());
+        this.menu.addAction(_('New conversation'), () => this._launcher.run('new-chat'));
+        this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
+        this.menu.addAction(_('Preferences'), () => this._launcher.run('preferences'));
+    }
+
+    appAppeared() {
+        this._view?.appAppeared();
+    }
+
+    appVanished() {
+        this._view?.appVanished();
+    }
+
+    /** Super+C: the compact chat, or the window when compact mode is off. */
+    toggle() {
+        if (this.compact)
+            this.menu.toggle();
+        else
             this._launcher.toggle();
-            return Clutter.EVENT_STOP;
+    }
+
+    // In window mode a left click toggles the window and a right click
+    // opens the small menu. In compact mode every click opens the chat.
+    vfunc_event(event) {
+        if (!this.compact) {
+            const type = event.type();
+            if ((type === Clutter.EventType.BUTTON_PRESS && event.get_button() === Clutter.BUTTON_PRIMARY) ||
+                type === Clutter.EventType.TOUCH_BEGIN) {
+                this._launcher.toggle();
+                return Clutter.EVENT_STOP;
+            }
         }
         return super.vfunc_event(event);
+    }
+
+    destroy() {
+        this._settings.disconnect(this._compactId);
+        super.destroy();
     }
 });
 
@@ -247,6 +636,8 @@ export default class AssistantExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._launcher = new AppLauncher(this.path);
+        this._launcher.onAppeared = () => this._indicator?.appAppeared();
+        this._launcher.onVanished = () => this._indicator?.appVanished();
 
         this._syncIndicator();
         this._indicatorChangedId = this._settings.connect('changed::show-indicator', () => this._syncIndicator());
@@ -254,7 +645,12 @@ export default class AssistantExtension extends Extension {
         Main.wm.addKeybinding('toggle-shortcut', this._settings,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
-            () => this._launcher.toggle());
+            () => {
+                if (this._indicator)
+                    this._indicator.toggle();
+                else
+                    this._launcher.toggle();
+            });
         Main.wm.addKeybinding('quick-ask-shortcut', this._settings,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,

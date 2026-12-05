@@ -7,6 +7,7 @@ import * as Anthropic from '../app/backends/anthropic.js';
 import * as ClaudeCode from '../app/backends/claudeCode.js';
 import * as Attachments from '../app/attachments.js';
 import * as Local from '../app/backends/local.js';
+import {toPangoBlocks} from '../app/pangoRender.js';
 
 let failed = 0;
 let passed = 0;
@@ -85,6 +86,14 @@ eq(lm[1].content, 'hi', 'local text-only content is a string');
 eq(lm[3].content[0], {type: 'image_url', image_url: {url: 'data:image/png;base64,AAA'}}, 'local image part');
 eq(Local.normalizeUrl('http://h:1234/v1/chat/completions/'), 'http://h:1234/v1', 'local url normalised');
 eq(Local.buildRequest({messages: [], model: ''}).model, undefined, 'local no empty model');
+
+// Compact view markup
+const pb = toPangoBlocks('# Hi\n\nSee [docs](https://x.y) and `a<b`\n\n```js\nlet a = 1 < 2;\n```\n- one\n- two');
+eq(pb.map(b => b[0]), ['text', 'code', 'text'], 'compact blocks split around code');
+eq(pb[0][1].includes('<a '), false, 'compact markup has no links');
+eq(pb[0][1].includes('<u>docs</u>'), true, 'compact links underlined');
+eq(pb[1][1], '<tt>let a = 1 &lt; 2;</tt>', 'compact code escaped');
+eq(pb[2][1], '• one\n• two', 'compact list');
 
 // Attachments
 const hist = Attachments.forHistory({name: 'p.png', mime: 'image/png', path: '/tmp/p.png', data: 'AAA'});

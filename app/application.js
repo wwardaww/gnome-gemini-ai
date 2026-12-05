@@ -17,6 +17,7 @@ import {BackendRegistry} from './backends/index.js';
 import {openLoginTerminal} from './backends/claudeCode.js';
 import {PreferencesWindow} from './preferences.js';
 import {_} from './i18n.js';
+import {ChatService} from './dbusService.js';
 
 export const Application = GObject.registerClass(
 class Application extends Adw.Application {
@@ -46,6 +47,7 @@ class Application extends Adw.Application {
         this.settings = getSettings();
         migrateLegacyKey(this.settings).catch(logError);
         this.backends = new BackendRegistry(this.settings);
+        this._followColorScheme();
 
         const display = Gdk.Display.get_default();
         const icons = Gtk.IconTheme.get_for_display(display);
@@ -83,6 +85,26 @@ class Application extends Adw.Application {
 
         this._updateHold();
         this.settings.connect('changed::keep-running', () => this._updateHold());
+        this.settings.connect('changed::compact-mode', () => this._updateHold());
+    }
+
+    // libadwaita reads dark/light from the settings portal. Without the
+    // portal (some setups, older sessions) it would stay light, so follow
+    // GNOME's own setting directly in that case.
+    _followColorScheme() {
+        const style = Adw.StyleManager.get_default();
+        if (style.system_supports_color_schemes)
+            return;
+        const source = Gio.SettingsSchemaSource.get_default();
+        if (!source?.lookup('org.gnome.desktop.interface', true)?.has_key('color-scheme'))
+            return;
+        this._interfaceSettings = new Gio.Settings({schema_id: 'org.gnome.desktop.interface'});
+        const sync = () => {
+            const dark = this._interfaceSettings.get_string('color-scheme') === 'prefer-dark';
+            style.color_scheme = dark ? Adw.ColorScheme.PREFER_DARK : Adw.ColorScheme.DEFAULT;
+        };
+        this._interfaceSettings.connect('changed::color-scheme', sync);
+        sync();
     }
 
     _addAction(name, callback) {
@@ -92,7 +114,8 @@ class Application extends Adw.Application {
     }
 
     _updateHold() {
-        const keep = this.settings.get_boolean('keep-running');
+        // The top bar compact view talks to this process, so it has to stay.
+        const keep = this.settings.get_boolean('keep-running') || this.settings.get_boolean('compact-mode');
         if (keep && !this._held) {
             this.hold();
             this._held = true;
@@ -123,6 +146,19 @@ class Application extends Adw.Application {
             }).catch(logError);
             return tries < 24 ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE;
         });
+    }
+
+    vfunc_dbus_register(connection, objectPath) {
+        super.vfunc_dbus_register(connection, objectPath);
+        this._chatService = new ChatService(() => this._ensureWindow());
+        this._chatService.export(connection, objectPath);
+        return true;
+    }
+
+    vfunc_dbus_unregister(connection, objectPath) {
+        this._chatService?.unexport();
+        this._chatService = null;
+        super.vfunc_dbus_unregister(connection, objectPath);
     }
 
     vfunc_shutdown() {

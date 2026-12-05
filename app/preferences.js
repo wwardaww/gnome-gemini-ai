@@ -339,6 +339,8 @@ class PreferencesWindow extends Adw.PreferencesWindow {
     _buildBehaviourGroup() {
         const group = new Adw.PreferencesGroup({title: _('Behaviour')});
         group.add(switchRow(this._settings, 'show-indicator', _('Show icon in the top bar')));
+        group.add(switchRow(this._settings, 'compact-mode', _('Compact chat under the top bar icon'),
+            _('Off: the icon and Super+C open the full window instead')));
         group.add(switchRow(this._settings, 'keep-running', _('Keep running in the background'),
             _('Closing the window only hides it, so it opens instantly next time')));
 

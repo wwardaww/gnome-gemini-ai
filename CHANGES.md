@@ -11,6 +11,7 @@
 * The top bar icon appears immediately ([#14](https://github.com/wwardaww/gnome-gemini-ai/issues/14)), works with libsoup 2 and 3 ([#12](https://github.com/wwardaww/gnome-gemini-ai/issues/12)), and the window reopens instantly ([#23](https://github.com/wwardaww/gnome-gemini-ai/issues/23)).
 * New providers: Claude API (your own Anthropic API key) and Claude Code (runs your own installed Claude Code with your own login, read-only by default).
 * New provider: local models through LM Studio, Ollama or any OpenAI compatible server.
+* Compact chat under the top bar icon (default), styled by the shell theme. "Open in window" continues the same conversation in the full window; turn compact mode off in Preferences to open the window directly.
 * Quick question popup in the top bar (Super+Shift+C), optionally with a screenshot of the screen.
 * Attachments: files (picker or drag and drop), pasted images and copied files, and screenshots through the desktop portal. Images and PDFs are sent to the model, text files are included as text.
 * Global shortcuts (default Super+C and Super+Shift+C) you can set by pressing them in Preferences, conversation history, editable system prompt.

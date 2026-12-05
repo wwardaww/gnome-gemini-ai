@@ -89,6 +89,12 @@
       <summary>Keyboard shortcut that opens or hides the assistant</summary>
     </key>
 
+    <key name="compact-mode" type="b">
+      <default>true</default>
+      <summary>Open a compact chat under the top bar icon instead of the window</summary>
+      <description>The full window is still one click away ("Open in window").</description>
+    </key>
+
     <key name="quick-ask-shortcut" type="as">
       <default><![CDATA[['<Super><Shift>c']]]></default>
       <summary>Keyboard shortcut that opens the quick question popup</summary>

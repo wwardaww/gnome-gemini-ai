@@ -43,6 +43,8 @@ class ChatWindow extends Adw.ApplicationWindow {
         this._backends = backends;
         this._conversation = History.newConversation();
         this._cancellable = null;
+        // Set by the D-Bus service to mirror the chat in the compact view.
+        this.observer = null;
 
         this._buildUi();
         this._updateSubtitle();
@@ -523,6 +525,7 @@ class ChatWindow extends Adw.ApplicationWindow {
         this._clearMessages();
         this.refreshSetupState();
         this.focusInput();
+        this.observer?.changed();
     }
 
     openConversation(id) {
@@ -542,6 +545,7 @@ class ChatWindow extends Adw.ApplicationWindow {
         }
         this.refreshSetupState();
         this._scrollToEnd();
+        this.observer?.changed();
     }
 
     refreshHistory() {
@@ -608,23 +612,31 @@ class ChatWindow extends Adw.ApplicationWindow {
         this._sendButton.css_classes = busy ? ['circular', 'destructive-action'] : ['circular', 'suggested-action'];
     }
 
-    async _send() {
+    /**
+     * Send the text in the input box, or `fromOutside` (a question from the
+     * top bar compact view) without touching the input box.
+     *
+     * @param {string} [fromOutside]
+     */
+    async _send(fromOutside = null) {
         if (this._cancellable)
             return;
         const buffer = this._input.buffer;
-        const text = buffer.text.trim();
-        const attachments = this._takeAttachments();
+        const text = fromOutside ?? buffer.text.trim();
+        const attachments = fromOutside === null ? this._takeAttachments() : [];
         if (!text && !attachments.length)
             return;
         if (!this._ready) {
             await this.refreshSetupState();
             if (!this._ready) {
                 this.toast(_('Finish the setup first'));
+                this.observer?.error(_('Finish the setup first: choose a provider and add a key in Preferences.'));
                 this._restoreAttachments(attachments);
                 return;
             }
         }
-        buffer.text = '';
+        if (fromOutside === null)
+            buffer.text = '';
 
         const backend = this._backends.current;
         const model = this._backends.currentModel();
@@ -638,10 +650,12 @@ class ChatWindow extends Adw.ApplicationWindow {
         this._appendMessage('user', text, '', attachments);
         const reply = this._appendMessage('assistant', '', caption);
         this._scrollToEnd();
+        this.observer?.changed();
 
         const cancellable = new Gio.Cancellable();
         this._cancellable = cancellable;
         this._setBusy(true);
+        this.observer?.busy(true);
 
         let full = '';
         let dirty = false;
@@ -650,6 +664,7 @@ class ChatWindow extends Adw.ApplicationWindow {
                 dirty = false;
                 reply.setText(full);
                 this._scrollToEnd();
+                this.observer?.reply(full);
             }
             return GLib.SOURCE_CONTINUE;
         });
@@ -668,7 +683,10 @@ class ChatWindow extends Adw.ApplicationWindow {
                     full += delta;
                     dirty = true;
                 },
-                onActivity: (tool, input) => reply.setActivity(describeActivity(tool, input)),
+                onActivity: (tool, input) => {
+                    reply.setActivity(describeActivity(tool, input));
+                    this.observer?.activity(describeActivity(tool, input));
+                },
             });
             reply.setText(full);
         } catch (e) {
@@ -678,6 +696,7 @@ class ChatWindow extends Adw.ApplicationWindow {
                     reply.showError(_('Stopped.'));
             } else {
                 reply.showError(this._friendlyError(e));
+                this.observer?.error(this._friendlyError(e));
                 logError(e);
             }
         } finally {
@@ -697,6 +716,30 @@ class ChatWindow extends Adw.ApplicationWindow {
             // Keep the failed question out of the context of the next turn.
             conversation.messages.pop();
         }
+        this.observer?.busy(false);
+        this.observer?.changed();
+    }
+
+    // For the top bar compact view (see dbusService.js) ---------------
+
+    get conversation() {
+        return this._conversation;
+    }
+
+    get busy() {
+        return !!this._cancellable;
+    }
+
+    get caption() {
+        return `${providerLabel(this._backends.currentId)} · ${this._backends.currentModel() || _('default model')}`;
+    }
+
+    sendFromOutside(text) {
+        this._send(text).catch(logError);
+    }
+
+    stop() {
+        this._cancellable?.cancel();
     }
 
     _friendlyError(e) {
