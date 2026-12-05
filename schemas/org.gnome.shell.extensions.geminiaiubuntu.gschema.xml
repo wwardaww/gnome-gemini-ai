@@ -89,6 +89,16 @@
       <summary>Keyboard shortcut that opens or hides the assistant</summary>
     </key>
 
+    <key name="quick-ask-shortcut" type="as">
+      <default><![CDATA[['<Super><Shift>c']]]></default>
+      <summary>Keyboard shortcut that opens the quick question popup</summary>
+    </key>
+
+    <key name="quick-ask-screenshot" type="b">
+      <default>false</default>
+      <summary>Remember the "Include a screenshot" choice of the quick question popup</summary>
+    </key>
+
     <key name="window-width" type="i">
       <default>560</default>
       <summary>Last window width</summary>

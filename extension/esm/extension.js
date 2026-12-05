@@ -14,6 +14,10 @@ import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/ex
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
+import * as ModalDialog from 'resource:///org/gnome/shell/ui/modalDialog.js';
+import * as Dialog from 'resource:///org/gnome/shell/ui/dialog.js';
+import * as ShellEntry from 'resource:///org/gnome/shell/ui/shellEntry.js';
+import {CheckBox} from 'resource:///org/gnome/shell/ui/checkBox.js';
 
 const APP_ID = 'io.github.wwardaww.AIAssistant';
 const OBJECT_PATH = `/${APP_ID.replace(/\./g, '/')}`;
@@ -62,6 +66,19 @@ class AppLauncher {
             return;
         }
         this.run('show');
+    }
+
+    /** Ask a question in a new conversation, starting the app if needed. */
+    ask(text, withScreenshot) {
+        this._waitForWindow();
+        if (this._running) {
+            this._callAction('ask', new GLib.Variant('(sb)', [text, withScreenshot]));
+        } else {
+            const args = ['--ask', text];
+            if (withScreenshot)
+                args.push('--with-screenshot');
+            this._spawn(args);
+        }
     }
 
     /** Run an app action (show, new-chat, preferences), starting the app if needed. */
@@ -116,9 +133,9 @@ class AppLauncher {
         }
     }
 
-    _callAction(name) {
+    _callAction(name, parameter = null) {
         Gio.DBus.session.call(APP_ID, OBJECT_PATH, 'org.freedesktop.Application', 'ActivateAction',
-            new GLib.Variant('(sava{sv})', [name, [], {}]),
+            new GLib.Variant('(sava{sv})', [name, parameter ? [parameter] : [], {}]),
             null, Gio.DBusCallFlags.NONE, -1, null,
             (conn, res) => {
                 try {
@@ -152,9 +169,52 @@ class AppLauncher {
     }
 }
 
+// A small "run dialog" style popup to ask a question without opening the
+// window first. Uses the shell's own dialog widgets and styles.
+const QuickAskDialog = GObject.registerClass(
+class QuickAskDialog extends ModalDialog.ModalDialog {
+    _init(settings, onAsk) {
+        super._init({styleClass: 'run-dialog', destroyOnClose: true});
+        this._settings = settings;
+        this._onAsk = onAsk;
+
+        const content = new Dialog.MessageDialogContent({title: _('Ask AI Assistant')});
+        this.contentLayout.add_child(content);
+
+        this._entry = new St.Entry({
+            style_class: 'run-dialog-entry',
+            hint_text: _('Ask anything…'),
+            can_focus: true,
+        });
+        ShellEntry.addContextMenu(this._entry);
+        content.add_child(this._entry);
+        this.setInitialKeyFocus(this._entry.clutter_text);
+
+        this._screenshot = new CheckBox(_('Include a screenshot of my screen'));
+        this._screenshot.checked = settings.get_boolean('quick-ask-screenshot');
+        content.add_child(this._screenshot);
+
+        this._entry.clutter_text.connect('activate', () => this._submit());
+        this.setButtons([
+            {label: _('Cancel'), action: () => this.close(), key: Clutter.KEY_Escape},
+            {label: _('Ask'), action: () => this._submit(), default: true},
+        ]);
+    }
+
+    _submit() {
+        const text = this._entry.get_text().trim();
+        if (!text)
+            return;
+        const withScreenshot = this._screenshot.checked;
+        this._settings.set_boolean('quick-ask-screenshot', withScreenshot);
+        this.close();
+        this._onAsk(text, withScreenshot);
+    }
+});
+
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
-    _init(extension, launcher) {
+    _init(extension, launcher, quickAsk) {
         super._init(0.5, _('AI Assistant'));
         this._launcher = launcher;
 
@@ -165,6 +225,7 @@ class Indicator extends PanelMenu.Button {
         }));
 
         this.menu.addAction(_('Open'), () => launcher.run('show'));
+        this.menu.addAction(_('Quick question…'), () => quickAsk());
         this.menu.addAction(_('New conversation'), () => launcher.run('new-chat'));
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this.menu.addAction(_('Preferences'), () => launcher.run('preferences'));
@@ -194,10 +255,27 @@ export default class AssistantExtension extends Extension {
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
             () => this._launcher.toggle());
+        Main.wm.addKeybinding('quick-ask-shortcut', this._settings,
+            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
+            () => this._quickAsk());
+    }
+
+    _quickAsk() {
+        if (this._dialog)
+            return;
+        this._dialog = new QuickAskDialog(this._settings, (text, shot) => this._launcher.ask(text, shot));
+        this._dialog.connect('destroy', () => {
+            this._dialog = null;
+        });
+        this._dialog.open();
     }
 
     disable() {
         Main.wm.removeKeybinding('toggle-shortcut');
+        Main.wm.removeKeybinding('quick-ask-shortcut');
+        this._dialog?.close();
+        this._dialog = null;
         this._settings.disconnect(this._indicatorChangedId);
         this._indicator?.destroy();
         this._indicator = null;
@@ -209,7 +287,7 @@ export default class AssistantExtension extends Extension {
     _syncIndicator() {
         const show = this._settings.get_boolean('show-indicator');
         if (show && !this._indicator) {
-            this._indicator = new Indicator(this, this._launcher);
+            this._indicator = new Indicator(this, this._launcher, () => this._quickAsk());
             Main.panel.addToStatusArea(this.uuid, this._indicator);
         } else if (!show && this._indicator) {
             this._indicator.destroy();

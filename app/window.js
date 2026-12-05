@@ -331,6 +331,50 @@ class ChatWindow extends Adw.ApplicationWindow {
     }
 
     /**
+     * Ask a question in a new conversation, from the top bar quick ask
+     * popup. With `withScreenshot` the whole screen is captured first,
+     * through the portal, while this window is hidden.
+     *
+     * @param {string} text
+     * @param {boolean} withScreenshot
+     */
+    async quickAsk(text, withScreenshot) {
+        this.newConversation();
+        await this._waitUntilIdle();
+        if (withScreenshot) {
+            this.hide();
+            // Give the shell's popup time to fade out.
+            await new Promise(r => GLib.timeout_add(GLib.PRIORITY_DEFAULT, 350, () => r() ?? GLib.SOURCE_REMOVE));
+            try {
+                this._attachmentBar.add(fromPath(await takeScreenshot({interactive: false})));
+            } catch (e) {
+                if (e.code !== 'CANCELLED')
+                    logError(e, 'Screenshot failed');
+                this.toast(_('Could not take a screenshot'));
+            }
+        }
+        this.present();
+        this.focusInput();
+        this._input.buffer.text = text;
+        await this._send();
+    }
+
+    _waitUntilIdle() {
+        return new Promise(resolve => {
+            let tries = 0;
+            const check = () => {
+                if (!this._cancellable || tries++ > 100) {
+                    resolve();
+                    return GLib.SOURCE_REMOVE;
+                }
+                return GLib.SOURCE_CONTINUE;
+            };
+            if (check() === GLib.SOURCE_CONTINUE)
+                GLib.timeout_add(GLib.PRIORITY_DEFAULT, 20, check);
+        });
+    }
+
+    /**
      * Attach files or an image from the clipboard.
      *
      * @param {object} options

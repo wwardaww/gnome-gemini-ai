@@ -33,6 +33,10 @@ class Application extends Adw.Application {
             'Open preferences', null);
         this.add_main_option('new-chat', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
             'Start a new conversation', null);
+        this.add_main_option('ask', 0, GLib.OptionFlags.NONE, GLib.OptionArg.STRING,
+            'Ask a question in a new conversation', 'TEXT');
+        this.add_main_option('with-screenshot', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
+            'Attach a screenshot of the screen to --ask', null);
         this.add_main_option('background', 0, GLib.OptionFlags.NONE, GLib.OptionArg.NONE,
             'Start without showing the window', null);
     }
@@ -58,6 +62,13 @@ class Application extends Adw.Application {
             this.showWindow();
             this._window.newConversation();
         });
+        // Quick ask from the top bar popup: (question, attach a screenshot)
+        const ask = new Gio.SimpleAction({name: 'ask', parameter_type: new GLib.VariantType('(sb)')});
+        ask.connect('activate', (_a, param) => {
+            const [text, screenshot] = param.deepUnpack();
+            this.ask(text, screenshot).catch(logError);
+        });
+        this.add_action(ask);
         this._addAction('preferences', () => this.showPreferences());
         this._addAction('about', () => this._showAbout());
         this._addAction('quit', () => this._quit());
@@ -196,13 +207,21 @@ class Application extends Adw.Application {
         }
     }
 
+    async ask(text, withScreenshot = false) {
+        this._ensureWindow();
+        await this._window.quickAsk(text, withScreenshot);
+    }
+
     vfunc_activate() {
         this.showWindow();
     }
 
     vfunc_command_line(commandLine) {
         const options = commandLine.get_options_dict();
-        if (options.contains('preferences'))
+        const question = options.lookup_value('ask', null)?.deepUnpack();
+        if (question)
+            this.ask(question, options.contains('with-screenshot')).catch(logError);
+        else if (options.contains('preferences'))
             this.showPreferences();
         else if (options.contains('new-chat'))
             this.activate_action('new-chat', null);

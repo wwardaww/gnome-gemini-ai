@@ -35,6 +35,7 @@ API keys are stored in the GNOME keyring, not in plain settings. Conversations a
 - Paste images or copied files with Ctrl+V
 - Take a screenshot (area or full screen, through the desktop portal) and send it with your question
 - Conversation history, new chat (Ctrl+N), preferences (Ctrl+,)
+- Quick question popup (default Super+Shift+C, or "Quick question…" in the top bar menu): type a question, optionally include a screenshot of the screen, and the answer opens in a new conversation
 - Global shortcut (default Super+C, configurable), left click on the top bar icon toggles the window, right click shows a small menu
 - Stays in the background after closing so it reopens instantly (can be turned off)
 - Editable system prompt with a neutral default
