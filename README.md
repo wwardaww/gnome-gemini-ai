@@ -1,70 +1,93 @@
 # Desktop AI Assistant for GNOME
 
-> Working name. The project used to be "Gemini AI ChatBot"; a new name and logo are coming.
+A native AI assistant for the GNOME desktop, on Ubuntu 22.04, 24.04 and 26.04 and any distribution with GNOME 42 to 50.
 
-A native AI assistant for the GNOME desktop. Click the icon in the top bar or press **Super+C** and a chat window opens. It is a GTK 4 / libadwaita app, so it follows your theme (light/dark, accent colour, Yaru on Ubuntu) without any custom styling.
+Click the icon in the top bar or press **Super+C**: a compact chat opens right under the icon, drawn with your shell theme. **Open in window** continues the same conversation in a full GTK 4 / libadwaita window with history, attachments and screenshots. **Super+Shift+C** asks a quick question, optionally with a screenshot of your screen.
 
-Version 3 is a full rewrite. The old Rust "Advanced UI", the Vertex mode and the IP-based location lookup are gone.
+Formerly "Gemini AI ChatBot for Ubuntu". Version 3 is a complete rewrite: the Rust "Advanced UI", the Vertex mode and the IP-based location lookup are gone, and Gemini is now one of four providers.
 
-## Supported systems
+| Compact chat (top bar) | Window |
+|---|---|
+| ![Compact chat](docs/screenshots/compact.png) | ![Window](docs/screenshots/window.png) |
 
-| Ubuntu | GNOME Shell | Extension build |
+| Quick question (Super+Shift+C) | Preferences |
+|---|---|
+| ![Quick question](docs/screenshots/quick-question.png) | ![Preferences](docs/screenshots/preferences.png) |
+
+## Install
+
+**From extensions.gnome.org:** search for "Desktop AI Assistant" (the listing keeps its old address, so existing users get the update automatically).
+
+**From a release zip:**
+
+| Ubuntu | GNOME Shell | Zip |
 |---|---|---|
-| 22.04 LTS | 42 | `legacy` (GNOME 42–44) |
-| 24.04 LTS | 46 | `modern` (GNOME 45–50) |
-| 26.04 LTS | 50 | `modern` (GNOME 45–50) |
+| 22.04 LTS | 42 | `ai-assistant-legacy.zip` (GNOME 42–44) |
+| 24.04 LTS | 46 | `ai-assistant-modern.zip` (GNOME 45–50) |
+| 26.04 LTS | 50 | `ai-assistant-modern.zip` (GNOME 45–50) |
 
-Other distributions with GNOME 42–50 work the same way. The chat app needs `gjs`, GTK 4 and libadwaita, which every GNOME 42+ desktop already has.
+```bash
+gnome-extensions install --force ai-assistant-modern.zip   # or -legacy on 22.04
+# log out and back in (Wayland), or Alt+F2 → r (X11)
+gnome-extensions enable geminiaiubuntu@arda.com
+```
 
-## Backends
+**From source:** `scripts/install-local.sh` builds and installs the right zip for your GNOME version.
 
-- **Gemini** with your own API key. Get one for free at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) and paste it into Preferences. The model list is loaded from Google, and the default `gemini-flash-latest` always points to Google's newest Flash model. Optional "Search the web" uses Google Search grounding.
-- **Claude API** with your own Anthropic API key (platform.claude.com). Default model `claude-opus-5-5`, model list loaded from Anthropic, optional web search (billed per search).
-- **Claude Code (your own login).** If you have Claude Code installed, the assistant can run it for you with your own Claude login (Pro, Max, Team, Enterprise or Console). Sign-in happens in Claude Code itself (`claude auth login`, opened in a terminal by the Sign in button); this app never reads, copies or stores your Claude credentials and runs the official `claude` binary unmodified. By default Claude Code may only read files and search the web; "Allow editing files" lets it edit and create files. It never runs shell commands from here.
-- **Local model** through any OpenAI compatible server on your computer: [LM Studio](https://lmstudio.ai) (load a model, start the server in the Developer tab, default `http://localhost:1234/v1`), Ollama (`http://localhost:11434/v1`), llama.cpp server, vLLM and others. Nothing leaves your computer. Images are sent to vision models; an optional API key is supported for servers that need one.
+Nothing else is needed: the chat app uses `gjs`, GTK 4 and libadwaita, which every GNOME 42+ desktop already has.
 
-Anthropic's terms allow signing in to the unmodified Claude Code with your own subscription, but say third-party developers may not route requests through Claude subscription credentials on behalf of their users. This project only starts the Claude Code you installed, signed in as you, on your own computer. If you are unsure whether your use is fine, use the Claude API option with an API key instead.
+## Providers
 
-API keys are stored in the GNOME keyring, not in plain settings. Conversations are saved as JSON in `~/.local/share/ai-assistant/chats/` (you can turn this off).
+Pick one in Preferences. You can switch at any time; an open conversation carries over.
+
+- **Gemini** with your own API key. Get one for free at [aistudio.google.com/apikey](https://aistudio.google.com/apikey). The model list comes from Google; the default `gemini-flash-latest` always points to the newest Flash model. Optional "Search the web" uses Google Search grounding.
+- **Claude API** with your own Anthropic API key from [platform.claude.com](https://platform.claude.com). Default model `claude-opus-5-5`, model list loaded from Anthropic, optional web search (billed per search).
+- **Claude Code (your own login).** If you have [Claude Code](https://code.claude.com/docs/en/setup) installed, the assistant runs it with your own Claude login (Pro, Max, Team, Enterprise or Console). Sign-in happens in Claude Code itself: the Sign in button opens `claude auth login` in a terminal. This app never reads, copies or stores your Claude credentials and runs the official `claude` binary unmodified. By default Claude Code may only read files and search the web; "Allow editing files" also lets it edit and create files. It never runs shell commands from here.
+- **Local model** through any OpenAI compatible server on your computer: [LM Studio](https://lmstudio.ai) (load a model and start the server in the Developer tab; default `http://localhost:1234/v1`), Ollama (`http://localhost:11434/v1`), llama.cpp server, vLLM and others. Nothing leaves your computer. Images go to vision models; an optional API key is supported for servers that need one.
+
+A note on Claude Code: Anthropic's terms allow signing in to the unmodified Claude Code with your own subscription, but say third-party developers may not route requests through Claude subscription credentials on behalf of their users. This project only starts the Claude Code you installed, signed in as you, on your own computer. If you are unsure whether your use is fine, use the Claude API option with an API key instead.
 
 ## Features
 
-- Streaming answers with Markdown: headings, lists, tables, quotes, links and code blocks with a copy button
-- Selectable text, copy whole answer
-- Attach files with the paperclip menu or by dragging them onto the window
-- Paste images or copied files with Ctrl+V
-- Take a screenshot (area or full screen, through the desktop portal) and send it with your question
-- Conversation history, new chat (Ctrl+N), preferences (Ctrl+,)
-- Compact chat that opens under the top bar icon (and with Super+C), using your shell theme; "Open in window" moves the same conversation to the full window
-- Quick question popup (default Super+Shift+C, or "Quick question…" in the top bar menu): type a question, optionally include a screenshot of the screen, and the answer opens in a new conversation
-- Global shortcut (default Super+C, configurable), left click on the top bar icon toggles the window, right click shows a small menu
-- Stays in the background after closing so it reopens instantly (can be turned off)
-- Editable system prompt with a neutral default
-- Translations: Turkish
+- **Compact chat** under the top bar icon (Super+C), in your shell theme. Click a code block to copy it. Turn it off in Preferences to make the icon open the window directly.
+- **Window** that follows your GTK theme (light/dark, accent colour, Yaru): streaming Markdown with headings, lists, tables, quotes, links and code blocks with a copy button; selectable text; history (save is optional); new chat (Ctrl+N); preferences (Ctrl+,).
+- **Attachments** in the window: paperclip menu, drag and drop, Ctrl+V for images and copied files, and screenshots of an area or the whole screen through the desktop portal (works on Wayland).
+- **Quick question** (Super+Shift+C, or "Quick question…" in the menu), optionally with a screenshot of the screen.
+- **Shortcuts** you set by pressing them in Preferences.
+- **Editable system prompt.** The default makes it a general desktop assistant that replies in your language; coding help is there when you ask for it.
+- Starts instantly: the app stays in the background (can be turned off).
+- Translations: Turkish. New translations are welcome (`po/`).
+
+## Privacy
+
+- Requests go only to the provider you picked (or your local server).
+- API keys are stored in the GNOME keyring (libsecret), not in plain settings. A key saved by version 2 is moved there automatically.
+- Conversations are saved as JSON in `~/.local/share/ai-assistant/chats/`, pasted images and screenshots in `~/.local/share/ai-assistant/attachments/`. Turn off "Save conversations" to keep nothing.
+- The clipboard is read only when you paste into the chat. Screenshots are taken only when you ask for one.
+- No location lookup, no telemetry.
 
 ## How it is built
 
 ```
-extension/legacy/   GNOME 42-44 launcher (top bar icon, shortcut)
-extension/esm/      GNOME 45-50 launcher (same code, ES modules)
+extension/esm/      GNOME 45-50 extension: top bar icon, compact chat, shortcuts, quick question
+extension/legacy/   GNOME 42-44 version of the same file, generated by scripts/sync-legacy.py
 app/                the chat app: GTK 4 + libadwaita, plain GJS, shared by both
-app/backends/       one file per AI provider
-schemas/  po/  data/icons/
-scripts/build.sh    builds dist/ai-assistant-legacy.zip and dist/ai-assistant-modern.zip
+app/backends/       one file per provider
+app/dbusService.js  the small D-Bus interface the compact chat talks to
+schemas/  po/  data/icons/  docs/
+scripts/            build.sh, install-local.sh, sync-legacy.py, update-po.sh
 ```
 
-The extension only draws the icon, registers the shortcut and starts or toggles the app over D-Bus (`io.github.wwardaww.AIAssistant`). extensions.gnome.org does not allow GTK inside GNOME Shell or bundled binaries, so the chat lives in a separate GJS process.
+extensions.gnome.org does not allow GTK inside GNOME Shell or bundled binaries, so the extension stays small: it draws the icon, the compact chat (with the shell's own widgets) and the quick question dialog, and talks to the app over D-Bus (`io.github.wwardaww.AIAssistant`). The app does the actual work, so the compact chat and the window share one conversation.
 
 You can also drive the app from a terminal or your own shortcut:
 
 ```bash
-gjs -m ~/.local/share/gnome-shell/extensions/geminiaiubuntu@arda.com/app/main.js --toggle
+APP=~/.local/share/gnome-shell/extensions/geminiaiubuntu@arda.com/app/main.js
+gjs -m $APP --toggle          # show or hide the window
+gjs -m $APP --ask "question"  # ask in a new conversation (add --with-screenshot)
 # other options: --new-chat, --preferences, --background
 ```
-
-## Releasing
-
-See [docs/RELEASE.md](docs/RELEASE.md) for the extensions.gnome.org checklist and reviewer notes.
 
 ## Development
 
@@ -73,15 +96,18 @@ glib-compile-schemas schemas/
 AI_ASSISTANT_FAKE_BACKEND=1 gjs -m app/main.js   # run the app with a fake offline backend
 gjs -m tests/run.js                               # unit tests (no display needed)
 npm install && npx eslint .                       # lint
-scripts/build.sh                                  # build both EGO zips into dist/
+python3 scripts/sync-legacy.py                    # regenerate extension/legacy after editing extension/esm
+scripts/build.sh                                  # build both zips into dist/
 scripts/install-local.sh                          # build + install the right zip for this machine
 scripts/update-po.sh                              # refresh po/geminiaiubuntu.pot and the .po files
 ```
 
 Testing the extension: on GNOME 45–48 use `dbus-run-session -- gnome-shell --nested --wayland`; on 49+ nested mode is gone, use `dbus-run-session -- gnome-shell --devkit --wayland` or a VM.
 
+Releasing to extensions.gnome.org: see [docs/RELEASE.md](docs/RELEASE.md).
+
 ## License
 
 GPL-2.0-or-later. See [LICENSE](LICENSE).
 
-This project is not affiliated with, funded by, or associated with Google or Anthropic.
+This project is not affiliated with, funded by, or associated with Google, Anthropic, LM Studio or Ollama.
