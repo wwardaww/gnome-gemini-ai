@@ -17,13 +17,13 @@ TARGETS=("${@:-legacy modern}")
 read -r -a TARGETS <<< "${TARGETS[*]}"
 
 stage() {
-    local target="$1" src out versions="" name="ai-assistant-$1"
+    local target="$1" src out versions="" suffix="" name="ai-assistant-$1"
     case "$target" in
         legacy) src="$ROOT/extension/legacy" ;;
         modern) src="$ROOT/extension/esm" ;;
-        ubuntu22) src="$ROOT/extension/legacy"; versions='["42", "43", "44"]'; name=ai-assistant-ubuntu-22.04-gnome-42-44 ;;
-        ubuntu24) src="$ROOT/extension/esm"; versions='["45", "46", "47", "48", "49"]'; name=ai-assistant-ubuntu-24.04-gnome-45-49 ;;
-        ubuntu26) src="$ROOT/extension/esm"; versions='["50"]'; name=ai-assistant-ubuntu-26.04-gnome-50 ;;
+        ubuntu22) src="$ROOT/extension/legacy"; versions='["42", "43", "44"]'; suffix='u22'; name=ai-assistant-ubuntu-22.04-gnome-42-44 ;;
+        ubuntu24) src="$ROOT/extension/esm"; versions='["45", "46", "47", "48", "49"]'; suffix='u24'; name=ai-assistant-ubuntu-24.04-gnome-45-49 ;;
+        ubuntu26) src="$ROOT/extension/esm"; versions='["50"]'; suffix='u26'; name=ai-assistant-ubuntu-26.04-gnome-50 ;;
         *) echo "unknown target: $target" >&2; exit 1 ;;
     esac
     out="$DIST/stage-$target"
@@ -32,11 +32,16 @@ stage() {
 
     cp "$src/extension.js" "$src/prefs.js" "$src/metadata.json" "$out/"
     if [[ -n "$versions" ]]; then
-        python3 - "$out/metadata.json" "$versions" <<'PY'
-import json, sys
-path, versions = sys.argv[1], json.loads(sys.argv[2])
+        # Each upload gets its own version-name, e.g. "3.0.0 u24". EGO only
+        # allows letters, digits, dots and spaces there (no "-"), up to 16.
+        python3 - "$out/metadata.json" "$versions" "$suffix" <<'PY'
+import json, re, sys
+path, versions, suffix = sys.argv[1], json.loads(sys.argv[2]), sys.argv[3]
 meta = json.load(open(path))
 meta['shell-version'] = versions
+name = f"{meta['version-name']} {suffix}"
+assert re.fullmatch(r'(?!^[. ]+$)[a-zA-Z0-9 .]{1,16}', name), name
+meta['version-name'] = name
 open(path, 'w').write(json.dumps(meta, indent=2, ensure_ascii=False) + '\n')
 PY
     fi

@@ -31,7 +31,7 @@ The 24.04 and 26.04 zips contain the same code; only `shell-version` differs. `s
 | `dist/ai-assistant-legacy.zip` | 42, 43, 44 (legacy `imports.*`) | 22.04 |
 | `dist/ai-assistant-modern.zip` | 45 to 50 (ESM) | 24.04, 26.04 |
 
-`version-name` is `3.0.0` in both. EGO assigns its own integer version on upload.
+`version-name` is `3.0.0` in both `metadata.json` files. `scripts/build.sh ubuntu` gives each upload its own version-name: `3.0.0 u22`, `3.0.0 u24` and `3.0.0 u26` (EGO allows only letters, digits, dots and spaces there, at most 16 characters, so no `-`). EGO assigns its own integer version to each upload.
 
 ## Before uploading
 
