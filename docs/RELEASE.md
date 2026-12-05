@@ -8,7 +8,7 @@
 | Settings schema | `org.gnome.shell.extensions.geminiaiubuntu` | Keeps every user's settings. The old plain-text API key is moved to the keyring on first start. |
 | Gettext domain | `geminiaiubuntu` | Matches the schema; translators keep their work. |
 
-Only the display name changes: **Desktop AI Assistant** (`name` in both `metadata.json` files). The name and icon use no Google, Gemini, Anthropic or Claude marks; the description mentions the providers in plain text, which the review guidelines allow.
+Only the display name changes: **AI Assistant** (`name` in both `metadata.json` files). The name and icon use no Google, Gemini, Anthropic or Claude marks; the description mentions the providers in plain text, which the review guidelines allow.
 
 ## Build
 
@@ -16,7 +16,13 @@ Only the display name changes: **Desktop AI Assistant** (`name` in both `metadat
 scripts/build.sh
 ```
 
-This writes two zips. Upload **both** as separate versions; EGO serves each user the one whose `shell-version` matches.
+`scripts/build.sh ubuntu` writes one zip per Ubuntu release. Upload them one after another, in this order, as separate versions; EGO serves each user the one whose `shell-version` matches:
+
+1. `dist/ai-assistant-ubuntu-22.04-gnome-42-44.zip`
+2. `dist/ai-assistant-ubuntu-24.04-gnome-45-49.zip`
+3. `dist/ai-assistant-ubuntu-26.04-gnome-50.zip`
+
+The 24.04 and 26.04 zips contain the same code; only `shell-version` differs. `scripts/build.sh` without arguments writes the two combined zips below instead (fine for local installs).
 
 | Zip | GNOME | Ubuntu |
 |---|---|---|

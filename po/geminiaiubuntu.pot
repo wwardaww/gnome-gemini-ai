@@ -1,14 +1,14 @@
 # SOME DESCRIPTIVE TITLE.
 # Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
-# This file is distributed under the same license as the Desktop AI Assistant package.
+# This file is distributed under the same license as the AI Assistant package.
 # FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
 #
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Desktop AI Assistant\n"
+"Project-Id-Version: AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 13:16+0000\n"
+"POT-Creation-Date: 2026-12-05 13:30+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,11 +17,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: app/application.js:136
+#: app/application.js:138
 msgid "No terminal found. Run “claude auth login” in a terminal."
 msgstr ""
 
-#: app/application.js:234 app/application.js:242
+#: app/application.js:236 app/application.js:244
 msgid ""
 "An AI assistant for the GNOME desktop. Not affiliated with Google or "
 "Anthropic."
@@ -35,8 +35,8 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
-#: app/messageView.js:75 extension/esm/extension.js:486
-#: extension/legacy/extension.js:485
+#: app/messageView.js:75 extension/esm/extension.js:498
+#: extension/legacy/extension.js:497
 msgid "Copy code"
 msgstr ""
 
@@ -44,9 +44,9 @@ msgstr ""
 msgid "Copy answer"
 msgstr ""
 
-#: app/preferences.js:33 app/window.js:110 extension/esm/extension.js:349
-#: extension/esm/extension.js:596 extension/legacy/extension.js:348
-#: extension/legacy/extension.js:595
+#: app/preferences.js:33 app/window.js:110 extension/esm/extension.js:361
+#: extension/esm/extension.js:608 extension/legacy/extension.js:360
+#: extension/legacy/extension.js:607
 msgid "Preferences"
 msgstr ""
 
@@ -331,9 +331,9 @@ msgstr ""
 msgid "Local"
 msgstr ""
 
-#: app/window.js:84 extension/esm/extension.js:348
-#: extension/esm/extension.js:594 extension/legacy/extension.js:347
-#: extension/legacy/extension.js:593
+#: app/window.js:84 extension/esm/extension.js:360
+#: extension/esm/extension.js:606 extension/legacy/extension.js:359
+#: extension/legacy/extension.js:605
 msgid "New conversation"
 msgstr ""
 
@@ -458,8 +458,8 @@ msgstr ""
 msgid "Untitled"
 msgstr ""
 
-#: app/window.js:611 extension/esm/extension.js:345
-#: extension/legacy/extension.js:344
+#: app/window.js:611 extension/esm/extension.js:357
+#: extension/legacy/extension.js:356
 msgid "Stop"
 msgstr ""
 
@@ -549,10 +549,10 @@ msgid "Working…"
 msgstr ""
 
 #: extension/esm/extension.js:169 extension/esm/extension.js:184
-#: extension/esm/extension.js:545 extension/esm/prefs.js:21
+#: extension/esm/extension.js:557 extension/esm/prefs.js:21
 #: extension/legacy/extension.js:168 extension/legacy/extension.js:183
-#: extension/legacy/extension.js:544 extension/legacy/prefs.js:24
-msgid "Desktop AI Assistant"
+#: extension/legacy/extension.js:556 extension/legacy/prefs.js:24
+msgid "AI Assistant"
 msgstr ""
 
 #: extension/esm/extension.js:169 extension/legacy/extension.js:168
@@ -563,8 +563,8 @@ msgstr ""
 msgid "Quick Question"
 msgstr ""
 
-#: extension/esm/extension.js:203 extension/esm/extension.js:336
-#: extension/legacy/extension.js:202 extension/legacy/extension.js:335
+#: extension/esm/extension.js:203 extension/esm/extension.js:348
+#: extension/legacy/extension.js:202 extension/legacy/extension.js:347
 msgid "Ask anything…"
 msgstr ""
 
@@ -580,33 +580,33 @@ msgstr ""
 msgid "Ask"
 msgstr ""
 
-#: extension/esm/extension.js:350 extension/legacy/extension.js:349
+#: extension/esm/extension.js:362 extension/legacy/extension.js:361
 msgid "Open in window"
 msgstr ""
 
-#: extension/esm/extension.js:409 extension/legacy/extension.js:408
+#: extension/esm/extension.js:421 extension/legacy/extension.js:420
 msgid "Starting…"
 msgstr ""
 
-#: extension/esm/extension.js:461 extension/legacy/extension.js:460
+#: extension/esm/extension.js:473 extension/legacy/extension.js:472
 msgid ""
 "Ask anything. Press Enter to send. Use “Open in window” for files, images "
 "and screenshots."
 msgstr ""
 
-#: extension/esm/extension.js:469 extension/legacy/extension.js:468
+#: extension/esm/extension.js:481 extension/legacy/extension.js:480
 msgid "You"
 msgstr ""
 
-#: extension/esm/extension.js:490 extension/legacy/extension.js:489
+#: extension/esm/extension.js:502 extension/legacy/extension.js:501
 msgid "Copied to the clipboard"
 msgstr ""
 
-#: extension/esm/extension.js:592 extension/legacy/extension.js:591
+#: extension/esm/extension.js:604 extension/legacy/extension.js:603
 msgid "Open"
 msgstr ""
 
-#: extension/esm/extension.js:593 extension/legacy/extension.js:592
+#: extension/esm/extension.js:605 extension/legacy/extension.js:604
 msgid "Quick question…"
 msgstr ""
 

@@ -3,6 +3,11 @@
 #   scripts/build.sh            -> dist/ai-assistant-legacy.zip (GNOME 42-44)
 #                                  dist/ai-assistant-modern.zip (GNOME 45-50)
 #   scripts/build.sh modern     -> only one of them
+#   scripts/build.sh ubuntu     -> one zip per Ubuntu release, for uploading
+#                                  to extensions.gnome.org one after another:
+#        dist/ai-assistant-ubuntu-22.04-gnome-42-44.zip
+#        dist/ai-assistant-ubuntu-24.04-gnome-45-49.zip
+#        dist/ai-assistant-ubuntu-26.04-gnome-50.zip
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -12,10 +17,13 @@ TARGETS=("${@:-legacy modern}")
 read -r -a TARGETS <<< "${TARGETS[*]}"
 
 stage() {
-    local target="$1" src out
+    local target="$1" src out versions="" name="ai-assistant-$1"
     case "$target" in
         legacy) src="$ROOT/extension/legacy" ;;
         modern) src="$ROOT/extension/esm" ;;
+        ubuntu22) src="$ROOT/extension/legacy"; versions='["42", "43", "44"]'; name=ai-assistant-ubuntu-22.04-gnome-42-44 ;;
+        ubuntu24) src="$ROOT/extension/esm"; versions='["45", "46", "47", "48", "49"]'; name=ai-assistant-ubuntu-24.04-gnome-45-49 ;;
+        ubuntu26) src="$ROOT/extension/esm"; versions='["50"]'; name=ai-assistant-ubuntu-26.04-gnome-50 ;;
         *) echo "unknown target: $target" >&2; exit 1 ;;
     esac
     out="$DIST/stage-$target"
@@ -23,6 +31,15 @@ stage() {
     mkdir -p "$out/app/backends" "$out/schemas" "$out/data" "$out/locale"
 
     cp "$src/extension.js" "$src/prefs.js" "$src/metadata.json" "$out/"
+    if [[ -n "$versions" ]]; then
+        python3 - "$out/metadata.json" "$versions" <<'PY'
+import json, sys
+path, versions = sys.argv[1], json.loads(sys.argv[2])
+meta = json.load(open(path))
+meta['shell-version'] = versions
+open(path, 'w').write(json.dumps(meta, indent=2, ensure_ascii=False) + '\n')
+PY
+    fi
     cp "$ROOT/LICENSE" "$out/"
     cp "$ROOT"/app/*.js "$ROOT"/app/*.css "$out/app/"
     cp "$ROOT"/app/backends/*.js "$out/app/backends/"
@@ -31,7 +48,7 @@ stage() {
     cp "$ROOT"/schemas/*.gschema.xml "$out/schemas/"
     # GNOME 42-44 still needs the compiled schema in the zip; 45+ does not
     # (the app compiles its own copy if it is missing).
-    if [[ "$target" == legacy ]]; then
+    if [[ "$src" == "$ROOT/extension/legacy" ]]; then
         glib-compile-schemas "$out/schemas"
     fi
 
@@ -44,11 +61,15 @@ stage() {
     done
 
     mkdir -p "$DIST"
-    rm -f "$DIST/ai-assistant-$target.zip"
-    (cd "$out" && zip -qr "$DIST/ai-assistant-$target.zip" .)
-    echo "built dist/ai-assistant-$target.zip"
+    rm -f "$DIST/$name.zip"
+    (cd "$out" && zip -qr "$DIST/$name.zip" .)
+    echo "built dist/$name.zip"
 }
 
 for t in "${TARGETS[@]}"; do
-    stage "$t"
+    if [[ "$t" == ubuntu ]]; then
+        stage ubuntu22; stage ubuntu24; stage ubuntu26
+    else
+        stage "$t"
+    fi
 done

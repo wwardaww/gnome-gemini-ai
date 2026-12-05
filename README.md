@@ -1,4 +1,4 @@
-# Desktop AI Assistant for GNOME
+# AI Assistant for GNOME
 
 A native AI assistant for the GNOME desktop, on Ubuntu 22.04, 24.04 and 26.04 and any distribution with GNOME 42 to 50.
 
@@ -16,7 +16,7 @@ Formerly "Gemini AI ChatBot for Ubuntu". Version 3 is a complete rewrite: the Ru
 
 ## Install
 
-**From extensions.gnome.org:** search for "Desktop AI Assistant" (the listing keeps its old address, so existing users get the update automatically).
+**From extensions.gnome.org:** [extensions.gnome.org/extension/6834](https://extensions.gnome.org/extension/6834/gemini-ai/) (existing users of the old "Gemini AI" extension get the update automatically).
 
 **From a release zip:**
 

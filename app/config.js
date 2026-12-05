@@ -5,7 +5,7 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 // Working names until the rename is decided. Change them here only.
-export const APP_NAME = 'Desktop AI Assistant';
+export const APP_NAME = 'AI Assistant';
 export const APP_ID = 'io.github.wwardaww.AIAssistant';
 export const GETTEXT_DOMAIN = 'geminiaiubuntu';
 export const SETTINGS_SCHEMA = 'org.gnome.shell.extensions.geminiaiubuntu';

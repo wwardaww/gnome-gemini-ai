@@ -157,7 +157,7 @@ class AppLauncher {
                 try {
                     conn.call_finish(res);
                 } catch (e) {
-                    console.error(`Desktop AI Assistant: action ${name} failed: ${e.message}`);
+                    console.error(`AI Assistant: action ${name} failed: ${e.message}`);
                 }
             });
     }
@@ -165,7 +165,7 @@ class AppLauncher {
     _spawn(args) {
         const gjs = GLib.find_program_in_path('gjs');
         if (!gjs) {
-            Main.notifyError(_('Desktop AI Assistant'), _('Could not find “gjs”. Please install the gjs package.'));
+            Main.notifyError(_('AI Assistant'), _('Could not find “gjs”. Please install the gjs package.'));
             return;
         }
         try {
@@ -176,11 +176,11 @@ class AppLauncher {
                 try {
                     p.wait_finish(res);
                 } catch (e) {
-                    console.error(`Desktop AI Assistant: app exited with error: ${e.message}`);
+                    console.error(`AI Assistant: app exited with error: ${e.message}`);
                 }
             });
         } catch (e) {
-            Main.notifyError(_('Desktop AI Assistant'), e.message);
+            Main.notifyError(_('AI Assistant'), e.message);
         }
     }
 }
@@ -293,7 +293,7 @@ class ChatClient {
                     this._onSignal('Ready', []);
                 } catch (e) {
                     if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                        console.error(`Desktop AI Assistant: ${e.message}`);
+                        console.error(`AI Assistant: ${e.message}`);
                 }
             });
     }
@@ -315,7 +315,7 @@ class ChatClient {
                 callback?.(out.deepUnpack());
             } catch (e) {
                 if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                    console.error(`Desktop AI Assistant: ${method} failed: ${e.message}`);
+                    console.error(`AI Assistant: ${method} failed: ${e.message}`);
             }
         });
     }
@@ -553,7 +553,7 @@ class CompactView extends St.BoxLayout {
 const Indicator = GObject.registerClass(
 class Indicator extends PanelMenu.Button {
     _init(extension, launcher, quickAsk) {
-        super._init(0.5, _('Desktop AI Assistant'));
+        super._init(0.5, _('AI Assistant'));
         // A bit tighter than the default panel button padding, so the icon
         // sits like the other status icons instead of looking spaced out.
         this.style = '-natural-hpadding: 8px; -minimum-hpadding: 4px;';

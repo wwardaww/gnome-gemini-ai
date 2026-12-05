@@ -18,6 +18,7 @@ import {openLoginTerminal} from './backends/claudeCode.js';
 import {PreferencesWindow} from './preferences.js';
 import {_} from './i18n.js';
 import {ChatService} from './dbusService.js';
+import {ensureDesktopEntry} from './desktopEntry.js';
 
 export const Application = GObject.registerClass(
 class Application extends Adw.Application {
@@ -48,6 +49,7 @@ class Application extends Adw.Application {
         migrateLegacyKey(this.settings).catch(logError);
         this.backends = new BackendRegistry(this.settings);
         this._followColorScheme();
+        ensureDesktopEntry();
 
         const display = Gdk.Display.get_default();
         const icons = Gtk.IconTheme.get_for_display(display);

@@ -1,5 +1,5 @@
 {
-  "name": "Desktop AI Assistant",
+  "name": "AI Assistant",
   "description": "A native AI assistant for the GNOME desktop. Click the top bar icon or press Super+C and a compact chat opens right under the icon, in your shell theme. \"Open in window\" continues the same conversation in a full GTK 4 / libadwaita window. Super+Shift+C asks a quick question, optionally with a screenshot.\n\nProviders (pick one in Preferences):\n- Google Gemini with your own API key\n- Anthropic Claude API with your own API key\n- Claude Code: runs your own installed Claude Code with your own login. This extension never sees or stores that login.\n- Local models through LM Studio, Ollama or any OpenAI compatible server\n\nIn the window you can attach files, paste images and take screenshots. The clipboard is read only when you paste into the chat, and screenshots are taken through the desktop portal only when you ask for one. Conversations are stored on your computer and can be turned off. API keys are kept in the GNOME keyring.\n\nThe chat app is written in GJS and bundled with the extension (no binaries).\n\nNot affiliated with, funded by, or associated with Google, Anthropic, LM Studio or Ollama.",
   "uuid": "geminiaiubuntu@arda.com",
   "settings-schema": "org.gnome.shell.extensions.geminiaiubuntu",

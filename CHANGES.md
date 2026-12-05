@@ -2,7 +2,7 @@
 
 ## 3.0.0 (rewrite, unreleased)
 
-* New name: Desktop AI Assistant, with a new generic icon (the extension id stays the same, so existing users get the update and keep their settings).
+* New name: AI Assistant, with a new generic icon (the extension id stays the same, so existing users get the update and keep their settings).
 * Complete rewrite as a native GTK 4 / libadwaita app with a thin GNOME Shell extension. Follows your theme, crisp SVG icon, selectable text, long answers wrap instead of being cut off, chats can be deleted one by one ([#4](https://github.com/wwardaww/gnome-gemini-ai/issues/4)).
 * One code base for Ubuntu 22.04 (GNOME 42), 24.04 (GNOME 46) and 26.04 (GNOME 50): two small launchers (GNOME 42-44 and 45-50) share the same app.
 * Removed the Rust "Advanced UI", Vertex mode, the IP location lookup and the old date/location system prompt ([#19](https://github.com/wwardaww/gnome-gemini-ai/issues/19)).

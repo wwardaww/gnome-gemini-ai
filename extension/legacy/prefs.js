@@ -21,7 +21,7 @@ function fillPreferencesWindow(window) {
 
     const page = new Adw.PreferencesPage();
     const group = new Adw.PreferencesGroup({
-        title: _('Desktop AI Assistant'),
+        title: _('AI Assistant'),
         description: _('API keys, model, system prompt and everything else are set in the assistant itself.'),
     });
     const button = new Gtk.Button({
