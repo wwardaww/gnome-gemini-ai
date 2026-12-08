@@ -20,7 +20,7 @@
 * Attachments: files (picker or drag and drop), pasted images and copied files, and screenshots through the desktop portal. Images and PDFs are sent to the model, text files are included as text.
 * Global shortcuts (default Super+C and Super+Shift+C) you can set by pressing them in Preferences, conversation history, editable system prompt.
 * Source on GitHub now matches what is published ([#13](https://github.com/wwardaww/gnome-gemini-ai/issues/13)). Added LICENSE (GPL-2.0-or-later), build script and CI.
-* Dutch and Korean translations of the old UI no longer apply to the new strings; thanks to [@Vistaus](https://github.com/Vistaus) and [@hywol](https://github.com/hywol) for them, new translations are welcome.
+* Translations: Turkish, Dutch and Korean. The Dutch and Korean translations were redone for the new interface (machine translated, corrections welcome); thanks to [@Vistaus](https://github.com/Vistaus) and [@hywol](https://github.com/hywol) for the earlier ones.
 
 ## UI 2.6 Update 
 * some html tags get corrupt via process md -> html -> string -> crypted binary -> string -> html X, FIXED.
