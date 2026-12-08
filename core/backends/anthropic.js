@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Anthropic Messages API with the user's own API key (Claude Console).
 
-import {requestJson, streamSse} from '../http.js';
 import {getKey} from '../secrets.js';
 import {attachmentAsText, isImage, isPdf} from '../attachmentText.js';
 
@@ -56,6 +55,11 @@ export function buildRequest({messages, systemPrompt, model, webSearch}) {
 }
 
 export class AnthropicBackend {
+    /** @param {HttpClient} http */
+    constructor(http) {
+        this._http = http;
+    }
+
     get id() {
         return 'anthropic';
     }
@@ -78,7 +82,7 @@ export class AnthropicBackend {
     async listModels(cancellable = null) {
         const headers = await this._headers();
         delete headers['anthropic-beta'];
-        const json = await requestJson('GET', `${API}/models?limit=100`, {headers, cancellable});
+        const json = await this._http.requestJson('GET', `${API}/models?limit=100`, {headers, cancellable});
         const ids = (json?.data ?? []).map(m => m.id).filter(id => id.startsWith('claude'));
         return ids.length ? ids : FALLBACK_MODELS;
     }
@@ -88,7 +92,7 @@ export class AnthropicBackend {
         let full = '';
         let stopReason = null;
         let streamError = null;
-        await streamSse(`${API}/messages`, {
+        await this._http.streamSse(`${API}/messages`, {
             headers,
             body: buildRequest({messages, systemPrompt, model, webSearch}),
             cancellable,

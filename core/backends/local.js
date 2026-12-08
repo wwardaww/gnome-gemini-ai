@@ -4,9 +4,9 @@
 // vLLM, LocalAI and others. Nothing leaves the computer unless the URL
 // points somewhere else.
 
+import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
-import {HttpError, requestJson, streamSse} from '../http.js';
 import {getKey} from '../secrets.js';
 import {attachmentAsText, isImage} from '../attachmentText.js';
 
@@ -54,15 +54,17 @@ export function normalizeUrl(url) {
 }
 
 function isConnectionError(e) {
-    return !(e instanceof HttpError) &&
-        !(e instanceof SyntaxError) &&
-        !e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED) &&
-        e.domain !== undefined;
+    return e instanceof GLib.Error && !e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED);
 }
 
 export class LocalBackend {
-    constructor(settings) {
+    /**
+     * @param {Gio.Settings} settings
+     * @param {HttpClient} http
+     */
+    constructor(settings, http) {
         this._settings = settings;
+        this._http = http;
     }
 
     get id() {
@@ -84,7 +86,7 @@ export class LocalBackend {
 
     async listModels(cancellable = null) {
         try {
-            const json = await requestJson('GET', `${this.url}/models`, {headers: await this._headers(), cancellable});
+            const json = await this._http.requestJson('GET', `${this.url}/models`, {headers: await this._headers(), cancellable});
             return (json?.data ?? []).map(m => m.id).filter(Boolean);
         } catch (e) {
             if (isConnectionError(e))
@@ -104,7 +106,7 @@ export class LocalBackend {
         let full = '';
         let finish = null;
         try {
-            await streamSse(`${this.url}/chat/completions`, {
+            await this._http.streamSse(`${this.url}/chat/completions`, {
                 headers,
                 body: buildRequest({messages, systemPrompt, model}),
                 cancellable,

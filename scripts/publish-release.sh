@@ -39,7 +39,7 @@ run() {
 
 VERSION="$(sed -n "s/^export const VERSION = '\(.*\)';/\1/p" "$ROOT/app/config.js")"
 [[ -n "$VERSION" ]] || { echo "no VERSION in app/config.js" >&2; exit 1; }
-for meta in "$ROOT/extension/esm/metadata.json" "$ROOT/extension/legacy/metadata.json"; do
+for meta in "$ROOT/extension/metadata.json"; do
     name="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version-name"])' "$meta")"
     if [[ "$name" != "$VERSION" ]]; then
         echo "version mismatch: app/config.js has $VERSION, ${meta#"$ROOT/"} has $name" >&2
@@ -52,8 +52,7 @@ ASSETS=(
     "$DIST/install.sh"
     "$DIST/ai-assistant-app.tar.gz"
     "$DIST/ai-assistant_${VERSION}_all.deb"
-    "$DIST/ai-assistant-ubuntu-22.04-gnome-42-44.zip"
-    "$DIST/ai-assistant-ubuntu-24.04-gnome-45-49.zip"
+    "$DIST/ai-assistant-ubuntu-24.04-gnome-46-49.zip"
     "$DIST/ai-assistant-ubuntu-26.04-gnome-50.zip"
 )
 for f in "${ASSETS[@]}"; do
@@ -88,7 +87,7 @@ You need the extension, and optionally the app for the full window.
 curl -fsSL https://github.com/$REPO/releases/latest/download/install.sh | bash
 \`\`\`
 
-**App on Ubuntu 22.04, 24.04 and 26.04 (.deb):** download \`ai-assistant_${VERSION}_all.deb\` below, then run:
+**App on Ubuntu 24.04 and 26.04 (.deb):** download \`ai-assistant_${VERSION}_all.deb\` below, then run:
 \`\`\`bash
 sudo apt install ./ai-assistant_${VERSION}_all.deb
 \`\`\`
@@ -99,6 +98,11 @@ if gh api "repos/$REPO/releases/tags/$TAG" >/dev/null 2>&1; then
     echo "release $TAG exists: moving the tag to $SHA and replacing the assets"
     run gh api -X PATCH "repos/$REPO/git/refs/tags/$TAG" -f sha="$SHA" -F force=true --silent
     run gh release upload "$TAG" "${ASSETS[@]}" --repo "$REPO" --clobber
+    # Drop assets that are no longer built (e.g. the old GNOME 42-44 zip).
+    keep=" $(for f in "${ASSETS[@]}"; do printf '%s ' "$(basename "$f")"; done)"
+    while read -r asset; do
+        [[ -n "$asset" && "$keep" != *" $asset "* ]] && run gh release delete-asset "$TAG" "$asset" --repo "$REPO" --yes
+    done < <(gh release view "$TAG" --repo "$REPO" --json assets --jq '.assets[].name')
     run gh release edit "$TAG" --repo "$REPO" --draft=false --prerelease=false --latest
 else
     echo "new release $TAG"

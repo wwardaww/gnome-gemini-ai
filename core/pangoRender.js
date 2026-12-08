@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Markdown -> a short list of Pango markup blocks for the top bar compact
 // view, which runs inside GNOME Shell and can only show plain labels.
-// Each block is [kind, markup] where kind is 'text' or 'code'.
+// Each block is [kind, markup] where kind is 'text', 'code' or 'rule'
+// (a horizontal line, drawn by the view).
 // Pure JavaScript, no GI imports.
 
 import {escapeMarkup, parse} from './markdown.js';
@@ -20,8 +21,6 @@ function blockToMarkup(block) {
             .join('\n');
     case 'quote':
         return `<i>${block.markup}</i>`;
-    case 'rule':
-        return '―――';
     case 'table': {
         const rows = [`<b>${block.header.join('   ')}</b>`, ...block.rows.map(r => r.join('   '))];
         return rows.join('\n');
@@ -52,6 +51,9 @@ export function toPangoBlocks(text) {
         if (block.type === 'code') {
             flush();
             out.push(['code', `<tt>${escapeMarkup(block.text)}</tt>`]);
+        } else if (block.type === 'rule') {
+            flush();
+            out.push(['rule', '']);
         } else {
             pending.push(blockToMarkup(block));
         }

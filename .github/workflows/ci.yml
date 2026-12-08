@@ -28,9 +28,6 @@ jobs:
           npm install --no-audit --no-fund
           npx eslint .
 
-      - name: Legacy launcher in sync with ESM
-        run: python3 scripts/sync-legacy.py --check
-
       - name: Unit tests
         run: gjs -m tests/run.js
 
@@ -40,7 +37,7 @@ jobs:
           for po in po/*.po; do msgfmt --check -o /dev/null "$po"; done
 
       - name: Build extension zips and the app package
-        run: scripts/build.sh legacy modern ubuntu release
+        run: scripts/build.sh modern ubuntu release
 
       - uses: actions/upload-artifact@v4
         with:

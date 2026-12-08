@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Settings groups shared by the extension's preferences and the AI Assistant
-// app's Preferences window, so both edit the same keys the same way. Uses
-// only widgets that exist in libadwaita 1.1 (Ubuntu 22.04).
+// app's Preferences window, so both edit the same keys the same way.
 //
 // Every builder takes a context:
 //   {settings, _ (gettext), toast(text), window (for dialogs),
@@ -13,11 +12,11 @@ import Gio from 'gi://Gio';
 import Gtk from 'gi://Gtk';
 import Adw from 'gi://Adw';
 
-import {DEFAULT_SYSTEM_PROMPT} from './constants.js';
-import {getKey, setKey} from './secrets.js';
-import {FALLBACK_MODELS as GEMINI_MODELS} from './backends/gemini.js';
-import {FALLBACK_MODELS as ANTHROPIC_MODELS} from './backends/anthropic.js';
-import {DEFAULT_URL as DEFAULT_LOCAL_URL} from './backends/local.js';
+import {DEFAULT_SYSTEM_PROMPT} from '../core/constants.js';
+import {getKey, setKey} from '../core/secrets.js';
+import {FALLBACK_MODELS as GEMINI_MODELS} from '../core/backends/gemini.js';
+import {FALLBACK_MODELS as ANTHROPIC_MODELS} from '../core/backends/anthropic.js';
+import {DEFAULT_URL as DEFAULT_LOCAL_URL} from '../core/backends/local.js';
 import {parseTextActions} from './textActions.js';
 
 export const PROVIDER_IDS = ['gemini', 'anthropic', 'claude-code', 'local'];
@@ -50,7 +49,12 @@ function watch(ctx, widget, signal, fn) {
 export function providerGroups(ctx, claudeCodeGroup) {
     const {settings, _} = ctx;
     const picker = new Adw.PreferencesGroup({title: _('Provider')});
-    const names = [_('Gemini (API key)'), _('Claude API (API key)'), _('Claude Code (your own login)'), _('Local model (LM Studio, Ollama…)')];
+    const names = [
+        _('Gemini (API key)'),
+        _('Claude API (API key)'),
+        _('Claude Code (your own login)'),
+        _('Local model (LM Studio, Ollama…)'),
+    ];
     const row = new Adw.ComboRow({
         title: _('Talk to'),
         model: Gtk.StringList.new(names),
@@ -157,7 +161,8 @@ function localGroup(ctx) {
     const {settings, _} = ctx;
     const group = new Adw.PreferencesGroup({
         title: _('Local model'),
-        description: _('Talks to a model running on this computer through an OpenAI compatible server. In LM Studio, load a model and start the server in the Developer tab. Ollama works too with http://localhost:11434/v1.'),
+        description: _('Talks to a model running on this computer through an OpenAI compatible server. ' +
+            'In LM Studio, load a model and start the server in the Developer tab. Ollama works too with http://localhost:11434/v1.'),
     });
 
     const urlRow = new Adw.ActionRow({title: _('Server address')});

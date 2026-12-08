@@ -31,9 +31,4 @@ export default [
             quotes: ['error', 'single', {avoidEscape: true}],
         },
     },
-    {
-        files: ['extension/legacy/**/*.js'],
-        languageOptions: {sourceType: 'script'},
-        rules: {'no-unused-vars': ['error', {varsIgnorePattern: '^(_|init|fillPreferencesWindow)', argsIgnorePattern: '^_'}]},
-    },
 ];

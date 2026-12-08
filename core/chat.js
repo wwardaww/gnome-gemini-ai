@@ -11,7 +11,7 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 import {getSystemPrompt} from './constants.js';
-import {abortAll} from './http.js';
+import {HttpClient} from './http.js';
 import {toPangoBlocks} from './pangoRender.js';
 import {GeminiBackend} from './backends/gemini.js';
 import {AnthropicBackend} from './backends/anthropic.js';
@@ -30,12 +30,17 @@ export const WEB_SEARCH_KEY = {
     'anthropic': 'anthropic-web-search',
 };
 
-/** Providers the extension can use on its own (no app needed). */
-export function shellBackends(settings) {
+/**
+ * Providers the extension can use on its own (no app needed).
+ *
+ * @param {Gio.Settings} settings
+ * @param {HttpClient} http
+ */
+export function shellBackends(settings, http) {
     return {
-        'gemini': new GeminiBackend(),
-        'anthropic': new AnthropicBackend(),
-        'local': new LocalBackend(settings),
+        'gemini': new GeminiBackend(http),
+        'anthropic': new AnthropicBackend(http),
+        'local': new LocalBackend(settings, http),
     };
 }
 
@@ -81,7 +86,8 @@ export class ChatSession {
     constructor(settings, _) {
         this._settings = settings;
         this._ = _;
-        this._backends = shellBackends(settings);
+        this._http = new HttpClient();
+        this._backends = shellBackends(settings, this._http);
         this._messages = [];
         this._cancellable = null;
         this._timerId = 0;
@@ -146,6 +152,7 @@ export class ChatSession {
 
         let full = '';
         let dirty = false;
+        this._clearTimer();
         this._timerId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, RENDER_INTERVAL_MS, () => {
             if (dirty) {
                 dirty = false;
@@ -201,6 +208,7 @@ export class ChatSession {
         this.observer = null;
         this.stop();
         this._clearTimer();
-        abortAll();
+        this._http.destroy();
+        this._http = null;
     }
 }
