@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GJS, GTK and build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gjs gir1.2-gtk-4.0 gir1.2-adw-1 gir1.2-soup-3.0 \
+            libglib2.0-bin gettext zip dpkg-dev
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Lint
+        run: |
+          npm install --no-audit --no-fund
+          npx eslint .
+
+      - name: Legacy launcher in sync with ESM
+        run: python3 scripts/sync-legacy.py --check
+
+      - name: Unit tests
+        run: gjs -m tests/run.js
+
+      - name: Check schema and translations
+        run: |
+          mkdir -p /tmp/schemas && glib-compile-schemas --strict --targetdir=/tmp/schemas schemas
+          for po in po/*.po; do msgfmt --check -o /dev/null "$po"; done
+
+      - name: Build extension zips and the app package
+        run: scripts/build.sh legacy modern ubuntu release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extension-zips-and-app
+          path: |
+            dist/*.zip
+            dist/*.deb
+            dist/*.tar.gz
+            dist/install.sh

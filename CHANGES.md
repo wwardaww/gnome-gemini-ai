@@ -1,4 +1,27 @@
 # CHANGES
+
+## 3.0.0 (rewrite, unreleased)
+
+* New name: AI Assistant, with a new generic icon (the extension id stays the same, so existing users get the update and keep their settings).
+* Complete rewrite as a native GTK 4 / libadwaita app with a thin GNOME Shell extension. Follows your theme, crisp SVG icon, selectable text, long answers wrap instead of being cut off, chats can be deleted one by one ([#4](https://github.com/wwardaww/gnome-gemini-ai/issues/4)).
+* Two parts: the GNOME Shell extension (top bar icon, compact chat, shortcuts) and the AI Assistant app, which is now installed separately from GitHub Releases (a one-line `curl … | bash` installer without root, or `ai-assistant_<version>_all.deb` for Ubuntu 22.04, 24.04 and 26.04). The extension starts the app over D-Bus, shows the install command when the app is missing, and picks it up as soon as it is installed. The app is also in the app grid on its own.
+* One code base for Ubuntu 22.04 (GNOME 42), 24.04 (GNOME 46) and 26.04 (GNOME 50): two small launchers (GNOME 42-44 and 45-50) share the same app.
+* Removed the Rust "Advanced UI", Vertex mode, the IP location lookup and the old date/location system prompt ([#19](https://github.com/wwardaww/gnome-gemini-ai/issues/19)).
+* Gemini: streaming answers, model list loaded from Google, default `gemini-flash-latest` (fixes [#21](https://github.com/wwardaww/gnome-gemini-ai/issues/21), [#22](https://github.com/wwardaww/gnome-gemini-ai/issues/22)), optional web search.
+* API key moved to the GNOME keyring (migrated automatically from older versions).
+* The top bar icon appears immediately ([#14](https://github.com/wwardaww/gnome-gemini-ai/issues/14)), works with libsoup 2 and 3 ([#12](https://github.com/wwardaww/gnome-gemini-ai/issues/12)), and the window reopens instantly ([#23](https://github.com/wwardaww/gnome-gemini-ai/issues/23)).
+* New providers: Claude API (your own Anthropic API key) and Claude Code (runs your own installed Claude Code with your own login, read-only by default).
+* New provider: local models through LM Studio, Ollama or any OpenAI compatible server ([#3](https://github.com/wwardaww/gnome-gemini-ai/issues/3)).
+* Compact chat under the top bar icon (default, fixed width with wrapping text, [#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)), styled by the shell theme. "Open in window" continues the same conversation in the full window; turn compact mode off in Preferences to open the window directly.
+* Quick question popup in the top bar (Super+Shift+C), optionally with a screenshot of the screen. With text selected, it offers editable actions such as Revise, Summarize, Translate and Explain ([#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)).
+* The window uses the colours of custom GTK themes (Sweet, Orchis, Nordic, ...), and the Yaru accent colour on Ubuntu ([#4](https://github.com/wwardaww/gnome-gemini-ai/issues/4)).
+* Window placement: floating at 75% of the screen height (adjustable), or a side panel on the right or left ([#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)).
+* Background opacity for the compact chat and the window, and optional blur behind the compact chat ([#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)).
+* Attachments: files (picker or drag and drop), pasted images and copied files, and screenshots through the desktop portal. Images and PDFs are sent to the model, text files are included as text.
+* Global shortcuts (default Super+C and Super+Shift+C) you can set by pressing them in Preferences, conversation history, editable system prompt.
+* Source on GitHub now matches what is published ([#13](https://github.com/wwardaww/gnome-gemini-ai/issues/13)). Added LICENSE (GPL-2.0-or-later), build script and CI.
+* Dutch and Korean translations of the old UI no longer apply to the new strings; thanks to [@Vistaus](https://github.com/Vistaus) and [@hywol](https://github.com/hywol) for them, new translations are welcome.
+
 ## UI 2.6 Update 
 * some html tags get corrupt via process md -> html -> string -> crypted binary -> string -> html X, FIXED.
  [Update UI](https://github.com/wwardaww/gnome-gemini-ai/releases/latest)

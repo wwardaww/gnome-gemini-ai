@@ -1,57 +1,170 @@
-<schemalist gettext-domain="gnome-shell-extensions">
+<?xml version="1.0" encoding="UTF-8"?>
+<schemalist gettext-domain="geminiaiubuntu">
+  <!-- The schema id and path are kept from the old extension so existing
+       installs keep their settings and can be migrated. -->
   <schema id="org.gnome.shell.extensions.geminiaiubuntu"
       path="/org/gnome/shell/extensions/geminiaiubuntu/">
 
-    <key name="gemini-api-key" type="s">
-        <default>"KEY"</default>
-        <summary>Gemini api key for working</summary>
-        <description>
-            You need to set api key for this extention
-        </description>
-    </key>
-    <key name="gemini-version" type="s">
-        <default>"gemini-1.0-pro"</default>
-        <summary>model version of gemini</summary>
-        <description>
-           It's for usig wich gemeini model are we using
-        </description>
-    </key>
-    <key name="vertex-project-id" type="s">
-        <default>""</default>
-        <summary>Vertex Project ID</summary>
-        <description>
-            Vertex Project ID on Google developer console ex:(gen-lang-client-012345678)
-        </description>
-    </key>
-     <key name="drive-folder" type="s">
-        <default>""</default>
-        <summary>Custom files folder for vertex</summary>
-        <description>
-            You can set drive folder for this extention
-        </description>
-    </key>
-    <key name="log-history" type="b">
-        <default>false</default>
-        <summary>Remember talk history</summary>
-        <description>
-           it will remeember talk history
-        </description>
-    </key>
-    <key name="vertex-enabled" type="b">
-        <default>false</default>
-        <summary>Enable Vertex</summary>
-        <description>
-           it will enables Vertex API instead of pur gemini
-        </description>
-    </key>
-    <key name="advance-enabled" type="b">
-        <default>false</default>
-        <summary>Enable Advance Ui</summary>
-        <description>
-           it will enables Advance Ui
-        </description>
+    <key name="backend" type="s">
+      <choices>
+        <choice value="gemini"/>
+        <choice value="anthropic"/>
+        <choice value="claude-code"/>
+        <choice value="local"/>
+      </choices>
+      <default>"gemini"</default>
+      <summary>Which AI backend to talk to</summary>
     </key>
 
-   
+    <key name="gemini-model" type="s">
+      <default>"gemini-flash-latest"</default>
+      <summary>Gemini model id</summary>
+      <description>Any model id returned by the Gemini ListModels endpoint.</description>
+    </key>
+
+    <key name="gemini-web-search" type="b">
+      <default>false</default>
+      <summary>Let Gemini search the web (Google Search grounding)</summary>
+    </key>
+
+    <key name="anthropic-model" type="s">
+      <default>"claude-opus-5-5"</default>
+      <summary>Anthropic API model id</summary>
+    </key>
+
+    <key name="anthropic-web-search" type="b">
+      <default>false</default>
+      <summary>Let Claude search the web (Anthropic web search tool, billed per search)</summary>
+    </key>
+
+    <key name="local-url" type="s">
+      <default>"http://localhost:1234/v1"</default>
+      <summary>Base URL of an OpenAI compatible server (LM Studio, Ollama, llama.cpp…)</summary>
+    </key>
+
+    <key name="local-model" type="s">
+      <default>""</default>
+      <summary>Model id for the local server (empty = first model the server lists)</summary>
+    </key>
+
+    <key name="claude-code-model" type="s">
+      <default>""</default>
+      <summary>Model passed to Claude Code with --model (empty = Claude Code's default)</summary>
+    </key>
+
+    <key name="claude-code-allow-edits" type="b">
+      <default>false</default>
+      <summary>Let Claude Code edit and create files (it can always read the files you attach)</summary>
+    </key>
+
+    <key name="claude-code-path" type="s">
+      <default>""</default>
+      <summary>Path to the claude binary (empty = search PATH and the usual install locations)</summary>
+    </key>
+
+    <key name="system-prompt" type="s">
+      <default>""</default>
+      <summary>Custom system prompt</summary>
+      <description>Empty means the built-in default prompt.</description>
+    </key>
+
+    <key name="save-history" type="b">
+      <default>true</default>
+      <summary>Save conversations on disk</summary>
+    </key>
+
+    <key name="keep-running" type="b">
+      <default>true</default>
+      <summary>Keep the assistant running in the background when its window is closed</summary>
+      <description>Makes reopening instant.</description>
+    </key>
+
+    <key name="show-indicator" type="b">
+      <default>true</default>
+      <summary>Show the icon in the top bar</summary>
+    </key>
+
+    <key name="toggle-shortcut" type="as">
+      <default><![CDATA[['<Super>c']]]></default>
+      <summary>Keyboard shortcut that opens or hides the assistant</summary>
+    </key>
+
+    <key name="match-gtk-theme" type="b">
+      <default>true</default>
+      <summary>Use the colours of the GTK 3 theme in the window</summary>
+      <description>Only has an effect with a custom theme (not Adwaita or Yaru).</description>
+    </key>
+
+    <key name="background-opacity" type="i">
+      <range min="50" max="100"/>
+      <default>100</default>
+      <summary>Background opacity of the compact chat and the window, in percent</summary>
+    </key>
+
+    <key name="background-blur" type="b">
+      <default>false</default>
+      <summary>Blur what is behind the compact chat when it is see-through</summary>
+    </key>
+
+    <key name="text-actions" type="a(ss)">
+      <default>[('Revise', 'Revise this text. Fix grammar and make it clearer, keep the language and meaning:'), ('Summarize', 'Summarize this text in a few sentences:'), ('Translate', 'Translate this text to English, or to Turkish if it is already English:'), ('Explain', 'Explain this in simple words:')]</default>
+      <summary>Actions offered for selected text in the quick question popup</summary>
+    </key>
+
+    <key name="compact-mode" type="b">
+      <default>true</default>
+      <summary>Open a compact chat under the top bar icon instead of the window</summary>
+      <description>The full window is still one click away ("Open in window").</description>
+    </key>
+
+    <key name="quick-ask-shortcut" type="as">
+      <default><![CDATA[['<Super><Shift>c']]]></default>
+      <summary>Keyboard shortcut that opens the quick question popup</summary>
+    </key>
+
+    <key name="quick-ask-screenshot" type="b">
+      <default>false</default>
+      <summary>Remember the "Include a screenshot" choice of the quick question popup</summary>
+    </key>
+
+    <key name="window-layout" type="s">
+      <choices>
+        <choice value="floating"/>
+        <choice value="side-right"/>
+        <choice value="side-left"/>
+      </choices>
+      <default>'floating'</default>
+      <summary>Where the window goes: a floating window, or a side panel at the right or left edge</summary>
+      <description>Placed by the GNOME Shell extension when the window opens.</description>
+    </key>
+
+    <key name="window-height-percent" type="i">
+      <range min="40" max="100"/>
+      <default>75</default>
+      <summary>Height of the floating window, in percent of the screen</summary>
+    </key>
+
+    <key name="side-panel-width" type="i">
+      <range min="320" max="1000"/>
+      <default>440</default>
+      <summary>Width of the side panel in pixels</summary>
+    </key>
+
+    <key name="window-width" type="i">
+      <default>560</default>
+      <summary>Last window width</summary>
+    </key>
+
+    <key name="window-height" type="i">
+      <default>720</default>
+      <summary>Last window height</summary>
+    </key>
+
+    <!-- Legacy key from versions up to 2.x. Read once to migrate the key into
+         the keyring, then cleared. Do not use for anything else. -->
+    <key name="gemini-api-key" type="s">
+      <default>""</default>
+      <summary>Deprecated: plain-text Gemini API key from older versions</summary>
+    </key>
   </schema>
 </schemalist>

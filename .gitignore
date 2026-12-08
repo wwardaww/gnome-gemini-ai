@@ -1,1 +1,4 @@
-gui
+dist/
+node_modules/
+schemas/gschemas.compiled
+*.mo

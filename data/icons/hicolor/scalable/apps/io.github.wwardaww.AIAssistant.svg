@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SPDX-License-Identifier: GPL-2.0-or-later. AI Assistant app icon (GNOME style: rounded base, soft gradient, no third-party marks). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#62a0ea"/>
+      <stop offset="1" stop-color="#1c71d8"/>
+    </linearGradient>
+    <linearGradient id="bubble" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#deddda"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="12" width="112" height="108" rx="24" fill="#1a5fb4"/>
+  <rect x="8" y="8" width="112" height="106" rx="24" fill="url(#bg)"/>
+  <path fill="url(#bubble)" d="M34 28h60c7.7 0 14 6.3 14 14v30c0 7.7-6.3 14-14 14H62l-17 14c-2 1.6-5 .2-5-2.4V86h-6c-7.7 0-14-6.3-14-14V42c0-7.7 6.3-14 14-14z"/>
+  <circle cx="44" cy="57" r="7" fill="#1c71d8"/>
+  <circle cx="64" cy="57" r="7" fill="#1c71d8"/>
+  <circle cx="84" cy="57" r="7" fill="#1c71d8"/>
+</svg>

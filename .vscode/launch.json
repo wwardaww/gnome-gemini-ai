@@ -1,50 +1,59 @@
 {
-    // Use IntelliSense to learn about possible attributes.
-    // Hover to view descriptions of existing attributes.
-    // For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
     "version": "0.2.0",
     "configurations": [
         {
             "type": "node-terminal",
             "request": "launch",
-            "name": "Watch Gui",
-            "command": "cd ${workspaceFolder}/gui && cargo watch -x run"
+            "name": "Run app (fake backend, no API key needed)",
+            "command": "cd ${workspaceFolder} && glib-compile-schemas schemas/ && AI_ASSISTANT_FAKE_BACKEND=1 gjs -m app/main.js"
         },
         {
             "type": "node-terminal",
             "request": "launch",
-            "name": "Build Schema",
-            "command": "cd ${workspaceFolder} && glib-compile-schemas schemas/"
+            "name": "Run app (Gemini)",
+            "command": "cd ${workspaceFolder} && glib-compile-schemas schemas/ && gjs -m app/main.js"
         },
         {
             "type": "node-terminal",
             "request": "launch",
-            "name": "Build Gui",
-            "command": "cd ${workspaceFolder}/gui && cargo build"
+            "name": "Unit tests",
+            "command": "cd ${workspaceFolder} && gjs -m tests/run.js"
         },
         {
             "type": "node-terminal",
             "request": "launch",
-            "name": "Build Gui (release)",
-            "command": "cd ${workspaceFolder}/gui && cargo build --release"
+            "name": "Build EGO zips",
+            "command": "cd ${workspaceFolder} && scripts/build.sh"
         },
         {
             "type": "node-terminal",
             "request": "launch",
-            "name": "Launch Dbus Session",
-            "command": "dbus-run-session -- gnome-shell --nested"
+            "name": "Install extension locally",
+            "command": "cd ${workspaceFolder} && scripts/install-local.sh"
         },
         {
             "type": "node-terminal",
             "request": "launch",
-            "name": "Journalctl Watch",
+            "name": "Nested GNOME Shell (45-48)",
+            "command": "dbus-run-session -- gnome-shell --nested --wayland"
+        },
+        {
+            "type": "node-terminal",
+            "request": "launch",
+            "name": "GNOME Shell devkit (49+)",
+            "command": "dbus-run-session -- gnome-shell --devkit --wayland"
+        },
+        {
+            "type": "node-terminal",
+            "request": "launch",
+            "name": "Shell log",
             "command": "journalctl /usr/bin/gnome-shell -f -o cat"
         },
         {
             "type": "node-terminal",
             "request": "launch",
-            "name": "Prepare Translations",
-            "command": "cd ${workspaceFolder} && xgettext --from-code=UTF-8 --output=geminiaiubuntu@arda.com.pot *.js"
+            "name": "Update translations",
+            "command": "cd ${workspaceFolder} && scripts/update-po.sh"
         }
     ]
 }
