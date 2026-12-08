@@ -10,6 +10,9 @@
 #        dist/ai-assistant-ubuntu-26.04-gnome-50.zip
 #   scripts/build.sh deb        -> dist/ai-assistant_<version>_all.deb, the chat
 #                                  app for Ubuntu 22.04, 24.04 and 26.04
+#   scripts/build.sh release    -> the GitHub release assets for the app:
+#                                  the .deb, dist/ai-assistant-app.tar.gz and
+#                                  dist/install.sh (the curl | bash installer)
 #
 # The zips hold only the GNOME Shell extension. The chat app is a separate
 # package (scripts/install-app.sh, or the .deb) that the extension starts
@@ -110,8 +113,32 @@ CONTROL
     echo "built ${deb#"$ROOT/"}"
 }
 
+# The app sources with compiled translations, for scripts/install.sh.
+build_tarball() {
+    local stage="$DIST/stage-tar/ai-assistant-app" lang po
+    rm -rf "$DIST/stage-tar"
+    mkdir -p "$stage/scripts"
+    cp -r "$ROOT/app" "$ROOT/data" "$ROOT/schemas" "$stage/"
+    rm -f "$stage/app/backends/fake.js" "$stage/schemas/gschemas.compiled"
+    cp "$ROOT/scripts/install-app.sh" "$stage/scripts/"
+    cp "$ROOT/LICENSE" "$ROOT/README.md" "$stage/"
+    for po in "$ROOT"/po/*.po; do
+        [[ -e "$po" ]] || continue
+        lang="$(basename "$po" .po)"
+        mkdir -p "$stage/locale/$lang/LC_MESSAGES"
+        msgfmt --check -o "$stage/locale/$lang/LC_MESSAGES/$DOMAIN.mo" "$po"
+    done
+    mkdir -p "$DIST"
+    tar -czf "$DIST/ai-assistant-app.tar.gz" -C "$DIST/stage-tar" ai-assistant-app
+    cp "$ROOT/scripts/install.sh" "$DIST/install.sh"
+    echo "built dist/ai-assistant-app.tar.gz and dist/install.sh"
+}
+
 for t in "${TARGETS[@]}"; do
-    if [[ "$t" == deb ]]; then
+    if [[ "$t" == release ]]; then
+        build_deb
+        build_tarball
+    elif [[ "$t" == deb ]]; then
         build_deb
     elif [[ "$t" == ubuntu ]]; then
         stage ubuntu22; stage ubuntu24; stage ubuntu26

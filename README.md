@@ -20,13 +20,23 @@ AI Assistant has two parts: the **GNOME Shell extension** (top bar icon, compact
 
 ### 1. The app
 
+The app is published on [GitHub Releases](https://github.com/wwardaww/gnome-gemini-ai/releases/latest).
+
+**One line, any distribution, no root** (installs into `~/.local`):
+
+```bash
+curl -fsSL https://github.com/wwardaww/gnome-gemini-ai/releases/latest/download/install.sh | bash
+```
+
+Remove it again with `curl -fsSL https://github.com/wwardaww/gnome-gemini-ai/releases/latest/download/install.sh | bash -s -- --uninstall`.
+
 **Ubuntu 22.04, 24.04 and 26.04 (one package for all three):** download `ai-assistant_<version>_all.deb` from the [latest release](https://github.com/wwardaww/gnome-gemini-ai/releases/latest), then:
 
 ```bash
 sudo apt install ./ai-assistant_*_all.deb
 ```
 
-**Any other distribution, or without root:** from a checkout of this repository,
+**From a checkout of this repository:**
 
 ```bash
 scripts/install-app.sh                      # for you, into ~/.local
@@ -38,7 +48,7 @@ It needs `gjs`, GTK 4, libadwaita and libsoup (3 or 2.4), which every GNOME 42+ 
 
 ### 2. The extension
 
-**From extensions.gnome.org:** [extensions.gnome.org/extension/6834](https://extensions.gnome.org/extension/6834/gemini-ai/) (existing users of the old "Gemini AI" extension get the update automatically). Without the app, the top bar menu says so and links here.
+**From extensions.gnome.org:** [extensions.gnome.org/extension/6834](https://extensions.gnome.org/extension/6834/gemini-ai/) (existing users of the old "Gemini AI" extension get the update automatically). Without the app, the extension shows the one-line install command when you open the chat, and finds the app as soon as it is installed (no need to log out).
 
 **From a release zip:**
 

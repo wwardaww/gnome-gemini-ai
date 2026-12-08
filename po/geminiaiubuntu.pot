@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 17:32+0000\n"
+"POT-Creation-Date: 2026-12-08 17:38+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -35,8 +35,8 @@ msgstr ""
 msgid "Code"
 msgstr ""
 
-#: app/messageView.js:75 extension/esm/extension.js:601
-#: extension/legacy/extension.js:600
+#: app/messageView.js:75 extension/esm/extension.js:645
+#: extension/legacy/extension.js:644
 msgid "Copy code"
 msgstr ""
 
@@ -44,9 +44,9 @@ msgstr ""
 msgid "Copy answer"
 msgstr ""
 
-#: app/preferences.js:36 app/window.js:112 extension/esm/extension.js:447
-#: extension/esm/extension.js:726 extension/legacy/extension.js:446
-#: extension/legacy/extension.js:725
+#: app/preferences.js:36 app/window.js:112 extension/esm/extension.js:491
+#: extension/esm/extension.js:770 extension/legacy/extension.js:490
+#: extension/legacy/extension.js:769
 msgid "Preferences"
 msgstr ""
 
@@ -385,9 +385,9 @@ msgstr ""
 msgid "Local"
 msgstr ""
 
-#: app/window.js:86 extension/esm/extension.js:446
-#: extension/esm/extension.js:724 extension/legacy/extension.js:445
-#: extension/legacy/extension.js:723
+#: app/window.js:86 extension/esm/extension.js:490
+#: extension/esm/extension.js:768 extension/legacy/extension.js:489
+#: extension/legacy/extension.js:767
 msgid "New conversation"
 msgstr ""
 
@@ -512,8 +512,8 @@ msgstr ""
 msgid "Untitled"
 msgstr ""
 
-#: app/window.js:614 extension/esm/extension.js:443
-#: extension/legacy/extension.js:442
+#: app/window.js:614 extension/esm/extension.js:487
+#: extension/legacy/extension.js:486
 msgid "Stop"
 msgstr ""
 
@@ -602,89 +602,108 @@ msgstr ""
 msgid "Working…"
 msgstr ""
 
-#: extension/esm/extension.js:246 extension/legacy/extension.js:245
+#: extension/esm/extension.js:247 extension/legacy/extension.js:246
 msgid "Quick Question"
 msgstr ""
 
-#: extension/esm/extension.js:251 extension/legacy/extension.js:250
+#: extension/esm/extension.js:252 extension/legacy/extension.js:251
 msgid "What should I do with the selected text?"
 msgstr ""
 
-#: extension/esm/extension.js:251 extension/esm/extension.js:434
-#: extension/legacy/extension.js:250 extension/legacy/extension.js:433
+#: extension/esm/extension.js:252 extension/esm/extension.js:478
+#: extension/legacy/extension.js:251 extension/legacy/extension.js:477
 msgid "Ask anything…"
 msgstr ""
 
-#: extension/esm/extension.js:264 extension/legacy/extension.js:263
+#: extension/esm/extension.js:265 extension/legacy/extension.js:264
 #, javascript-format
 msgid "Use the selected text: “%s”"
 msgstr ""
 
-#: extension/esm/extension.js:281 extension/legacy/extension.js:280
+#: extension/esm/extension.js:282 extension/legacy/extension.js:281
 msgid "Include a screenshot of my screen"
 msgstr ""
 
-#: extension/esm/extension.js:287 extension/legacy/extension.js:286
+#: extension/esm/extension.js:288 extension/legacy/extension.js:287
 msgid "Cancel"
 msgstr ""
 
-#: extension/esm/extension.js:288 extension/legacy/extension.js:287
+#: extension/esm/extension.js:289 extension/legacy/extension.js:288
 msgid "Ask"
 msgstr ""
 
-#: extension/esm/extension.js:448 extension/legacy/extension.js:447
+#: extension/esm/extension.js:326 extension/legacy/extension.js:325
+msgid "Install the AI Assistant app"
+msgstr ""
+
+#: extension/esm/extension.js:327 extension/legacy/extension.js:326
+msgid ""
+"The chat runs in the AI Assistant app, which is installed separately from "
+"this extension. Run this in a terminal (it installs for you only, no root "
+"needed):"
+msgstr ""
+
+#: extension/esm/extension.js:336 extension/legacy/extension.js:335
+msgid ""
+"On Ubuntu you can install the .deb from the release page instead. Then open "
+"this menu again; no need to log out."
+msgstr ""
+
+#: extension/esm/extension.js:339 extension/legacy/extension.js:338
+msgid "Close"
+msgstr ""
+
+#: extension/esm/extension.js:341 extension/legacy/extension.js:340
+msgid "Open install page"
+msgstr ""
+
+#: extension/esm/extension.js:492 extension/legacy/extension.js:491
 msgid "Open in window"
 msgstr ""
 
-#: extension/esm/extension.js:520 extension/legacy/extension.js:519
+#: extension/esm/extension.js:564 extension/legacy/extension.js:563
 msgid "Starting…"
 msgstr ""
 
-#: extension/esm/extension.js:576 extension/legacy/extension.js:575
+#: extension/esm/extension.js:620 extension/legacy/extension.js:619
 msgid ""
 "Ask anything. Press Enter to send. Use “Open in window” for files, images "
 "and screenshots."
 msgstr ""
 
-#: extension/esm/extension.js:584 extension/legacy/extension.js:583
+#: extension/esm/extension.js:628 extension/legacy/extension.js:627
 msgid "You"
 msgstr ""
 
-#: extension/esm/extension.js:605 extension/legacy/extension.js:604
+#: extension/esm/extension.js:649 extension/legacy/extension.js:648
 msgid "Copied to the clipboard"
 msgstr ""
 
-#: extension/esm/extension.js:667 extension/esm/prefs.js:33
-#: extension/legacy/extension.js:666 extension/legacy/prefs.js:34
+#: extension/esm/extension.js:711 extension/esm/prefs.js:33
+#: extension/legacy/extension.js:710 extension/legacy/prefs.js:34
 msgid "AI Assistant"
 msgstr ""
 
-#: extension/esm/extension.js:722 extension/legacy/extension.js:721
+#: extension/esm/extension.js:766 extension/legacy/extension.js:765
 msgid "Open"
 msgstr ""
 
-#: extension/esm/extension.js:723 extension/legacy/extension.js:722
+#: extension/esm/extension.js:767 extension/legacy/extension.js:766
 msgid "Quick question…"
 msgstr ""
 
-#: extension/esm/extension.js:733 extension/esm/extension.js:892
-#: extension/legacy/extension.js:732 extension/legacy/extension.js:896
+#: extension/esm/extension.js:777 extension/legacy/extension.js:776
 msgid "The AI Assistant app is not installed"
 msgstr ""
 
-#: extension/esm/extension.js:734 extension/legacy/extension.js:733
+#: extension/esm/extension.js:778 extension/legacy/extension.js:777
 msgid ""
 "This extension is the top bar part. The chat itself runs in the AI Assistant "
 "app, which is installed separately."
 msgstr ""
 
-#: extension/esm/extension.js:737 extension/legacy/extension.js:736
+#: extension/esm/extension.js:781 extension/legacy/extension.js:780
 msgid "How to install…"
-msgstr ""
-
-#: extension/esm/extension.js:893 extension/legacy/extension.js:897
-#, javascript-format
-msgid "Install it to use this extension: %s"
 msgstr ""
 
 #: extension/esm/prefs.js:34 extension/legacy/prefs.js:35

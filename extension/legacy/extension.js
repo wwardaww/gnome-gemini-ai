@@ -27,6 +27,7 @@ const CHAT_PATH = `${OBJECT_PATH}/Chat`;
 const CHAT_IFACE = `${APP_ID}.Chat`;
 // The chat app is a separate package (see README, "Install").
 const INSTALL_URL = 'https://github.com/wwardaww/gnome-gemini-ai#install';
+const INSTALL_COMMAND = 'curl -fsSL https://github.com/wwardaww/gnome-gemini-ai/releases/latest/download/install.sh | bash';
 
 function isAssistantWindow(win) {
     return win.get_gtk_application_id?.() === APP_ID || win.get_wm_class() === APP_ID;
@@ -310,6 +311,49 @@ class QuickAskDialog extends ModalDialog.ModalDialog {
         this._actionBox?.destroy();
         this._actionBox = null;
         this._onAsk = null;
+        super.destroy();
+    }
+});
+
+// Shown when something needs the app (opening the window, asking, the
+// compact chat) and it is not installed: how to get it, in one step.
+const InstallDialog = GObject.registerClass(
+class InstallDialog extends ModalDialog.ModalDialog {
+    _init() {
+        super._init({styleClass: 'run-dialog', destroyOnClose: true});
+        const content = new Dialog.MessageDialogContent({
+            title: _('Install the AI Assistant app'),
+            description: _('The chat runs in the AI Assistant app, which is installed separately from this extension. Run this in a terminal (it installs for you only, no root needed):'),
+        });
+        this.contentLayout.add_child(content);
+
+        this._command = new St.Entry({style_class: 'run-dialog-entry', text: INSTALL_COMMAND, can_focus: true});
+        this._command.clutter_text.editable = false;
+        ShellEntry.addContextMenu(this._command);
+        content.add_child(this._command);
+        content.add_child(wrapLabel(GLib.markup_escape_text(
+            _('On Ubuntu you can install the .deb from the release page instead. Then open this menu again; no need to log out.'), -1)));
+
+        this.setButtons([
+            {label: _('Close'), action: () => this.close(), key: Clutter.KEY_Escape},
+            {
+                label: _('Open install page'),
+                default: true,
+                action: () => {
+                    this.close();
+                    try {
+                        Gio.AppInfo.launch_default_for_uri(INSTALL_URL, null);
+                    } catch {
+                        // The command above works without a browser.
+                    }
+                },
+            },
+        ]);
+    }
+
+    destroy() {
+        this._command.destroy();
+        this._command = null;
         super.destroy();
     }
 });
@@ -733,14 +777,12 @@ class Indicator extends PanelMenu.Button {
         box.add_child(wrapLabel(_('This extension is the top bar part. The chat itself runs in the AI Assistant app, which is installed separately.')));
         item.add_child(box);
         this.menu.addMenuItem(item);
-        this.menu.addAction(_('How to install…'), () => {
-            try {
-                Gio.AppInfo.launch_default_for_uri(INSTALL_URL, null);
-            } catch {
-                Main.notify(_('The AI Assistant app is not installed'),
-                    _('Install it to use this extension: %s').replace('%s', INSTALL_URL));
-            }
-        });
+        this.menu.addAction(_('How to install…'), () => this._onInstallHelp());
+    }
+
+    _onInstallHelp() {
+        this.menu.close();
+        this._extension.showInstallDialog();
     }
 
     installedChanged() {
@@ -889,13 +931,21 @@ class AssistantExtension {
         });
     }
 
+    // Something needed the app (open the window, ask, ...) and it is not
+    // installed: explain how to install it instead of doing nothing.
     _appMissing() {
-        if (this._indicator) {
-            this._indicator.menu.open();
+        this._indicator?.menu.close();
+        this.showInstallDialog();
+    }
+
+    showInstallDialog() {
+        if (this._installDialog)
             return;
-        }
-        Main.notify(_('The AI Assistant app is not installed'),
-            _('Install it to use this extension: %s').replace('%s', INSTALL_URL));
+        this._installDialog = new InstallDialog();
+        this._installDialogDestroyId = this._installDialog.connect('destroy', () => {
+            this._installDialog = null;
+        });
+        this._installDialog.open();
     }
 
     // Answer in the compact chat when it is in use, otherwise in the window
@@ -914,6 +964,11 @@ class AssistantExtension {
             this._dialog.disconnect(this._dialogDestroyId);
             this._dialog.destroy();
             this._dialog = null;
+        }
+        if (this._installDialog) {
+            this._installDialog.disconnect(this._installDialogDestroyId);
+            this._installDialog.destroy();
+            this._installDialog = null;
         }
         this._settings.disconnect(this._indicatorChangedId);
         this._indicator?.destroy();

@@ -35,7 +35,10 @@ The 24.04 and 26.04 zips contain the same code; only `shell-version` differs. `s
 
 ## Before uploading
 
-0. Publish the app first: `scripts/build.sh deb` and attach `dist/ai-assistant_<version>_all.deb` to a GitHub release, because the extension's "How to install…" link points users to it.
+0. Publish the app first, because the extension sends users there: `scripts/build.sh release` and attach all three files to a GitHub release (not a pre-release, so `releases/latest` points to it):
+   - `dist/ai-assistant_<version>_all.deb` (Ubuntu 22.04, 24.04, 26.04)
+   - `dist/ai-assistant-app.tar.gz` (used by the installer; keep this exact name)
+   - `dist/install.sh` (the `curl … | bash` one-liner; keep this exact name)
 1. `npx eslint .`, `gjs -m tests/run.js`, `python3 scripts/sync-legacy.py --check` (CI runs these).
 2. Install the app (`sudo apt install ./dist/ai-assistant_*_all.deb`), then each zip on a real session and click through: `gnome-extensions install --force dist/<zip>`, log out and in, `gnome-extensions enable geminiaiubuntu@arda.com`.
    - Super+C opens and focuses the window, Super+C again hides it.
@@ -52,7 +55,7 @@ Paste this into the upload's notes field (it answers the usual review questions 
 
 > The extension is the top bar part of a two-part project: a top bar icon, a compact chat drawn with St widgets, two keybindings and a small "run dialog" style popup built with the shell's own ModalDialog. It contains only `extension.js` and `prefs.js`, does not import Gtk, Gdk or Adw in the shell process, and starts no processes.
 >
-> The chat itself is the separate "AI Assistant" app (GTK 4 / libadwaita, GJS, same repository and license), installed on its own from a .deb or an install script, as the description says. It is not in this zip. The extension talks to it only over D-Bus: `org.freedesktop.Application.ActivateAction` on `io.github.wwardaww.AIAssistant` (the app ships a D-Bus service file, so this starts it) and the app's `io.github.wwardaww.AIAssistant.Chat` interface for the compact chat. When the app is not installed, the menu says so and links to the install instructions.
+> The chat itself is the separate "AI Assistant" app (GTK 4 / libadwaita, GJS, same repository and license), installed on its own from a .deb or an install script, as the description says. It is not in this zip. The extension talks to it only over D-Bus: `org.freedesktop.Application.ActivateAction` on `io.github.wwardaww.AIAssistant` (the app ships a D-Bus service file, so this starts it) and the app's `io.github.wwardaww.AIAssistant.Chat` interface for the compact chat. When the app is not installed, the extension shows a dialog with the install command and a link to the instructions; it never downloads or installs anything itself.
 >
 > Clipboard use in the shell process (both in `extension.js`, both started by the user, both declared in the description): clicking a code block in the compact chat copies that code to the clipboard (`St.Clipboard.set_text`), and opening the quick question popup (Super+Shift+C or its menu item) reads the primary selection once (`St.Clipboard.get_text(PRIMARY)`) to offer actions on the selected text. Nothing is read in the background or stored.
 >

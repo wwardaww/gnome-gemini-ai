@@ -14,6 +14,9 @@
 #   share/dbus-1/services/     D-Bus service, so the extension can start it
 #   share/icons/hicolor/       app icon
 set -euo pipefail
+for tool in gjs glib-compile-schemas; do
+    command -v "$tool" >/dev/null || { echo "AI Assistant needs \"$tool\" (packages gjs and libglib2.0-bin on Ubuntu)." >&2; exit 1; }
+done
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 APP_ID=io.github.wwardaww.AIAssistant
 DOMAIN=geminiaiubuntu
@@ -58,12 +61,17 @@ cp "$ROOT/LICENSE" "$SHARE/"
 # The app reads the same settings as the extension, from its own copy.
 cp "$ROOT"/schemas/*.gschema.xml "$SHARE/schemas/"
 glib-compile-schemas "$SHARE/schemas"
-for po in "$ROOT"/po/*.po; do
-    [[ -e "$po" ]] || continue
-    lang="$(basename "$po" .po)"
-    mkdir -p "$SHARE/locale/$lang/LC_MESSAGES"
-    msgfmt -o "$SHARE/locale/$lang/LC_MESSAGES/$DOMAIN.mo" "$po"
-done
+# Release tarballs ship compiled translations; a checkout compiles them.
+if [[ -d "$ROOT/locale" ]]; then
+    cp -r "$ROOT/locale" "$SHARE/"
+elif command -v msgfmt >/dev/null; then
+    for po in "$ROOT"/po/*.po; do
+        [[ -e "$po" ]] || continue
+        lang="$(basename "$po" .po)"
+        mkdir -p "$SHARE/locale/$lang/LC_MESSAGES"
+        msgfmt -o "$SHARE/locale/$lang/LC_MESSAGES/$DOMAIN.mo" "$po"
+    done
+fi
 
 cat > "$BASE/bin/ai-assistant" <<SH
 #!/bin/sh

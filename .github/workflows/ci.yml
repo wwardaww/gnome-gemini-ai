@@ -39,7 +39,7 @@ jobs:
           for po in po/*.po; do msgfmt --check -o /dev/null "$po"; done
 
       - name: Build extension zips and the app package
-        run: scripts/build.sh legacy modern ubuntu deb
+        run: scripts/build.sh legacy modern ubuntu release
 
       - uses: actions/upload-artifact@v4
         with:
@@ -47,3 +47,5 @@ jobs:
           path: |
             dist/*.zip
             dist/*.deb
+            dist/*.tar.gz
+            dist/install.sh
