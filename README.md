@@ -104,7 +104,7 @@ A note on Claude Code: Anthropic's terms allow signing in to the unmodified Clau
 - **Shortcuts** you set by pressing them in Preferences.
 - **Editable system prompt.** The default makes it a general desktop assistant that replies in your language; coding help is there when you ask for it.
 - Starts instantly: the app stays in the background (can be turned off).
-- Translations: Turkish. New translations are welcome (`po/`).
+- Translations: Turkish, Dutch and Korean. Corrections and new translations are welcome (`po/`).
 
 ## Privacy
 
