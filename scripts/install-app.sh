@@ -49,13 +49,15 @@ if (( UNINSTALL )); then
 fi
 
 rm -rf "$SHARE"
-mkdir -p "$SHARE/app/backends" "$SHARE/schemas" "$SHARE/data" \
+mkdir -p "$SHARE/app/backends" "$SHARE/core" "$SHARE/schemas" "$SHARE/data" \
     "$BASE/bin" "$BASE/share/applications" "$BASE/share/dbus-1/services" \
     "$BASE/share/icons/hicolor/scalable/apps"
 
 cp "$ROOT"/app/*.js "$ROOT"/app/*.css "$SHARE/app/"
 cp "$ROOT"/app/backends/*.js "$SHARE/app/backends/"
 rm -f "$SHARE/app/backends/fake.js"   # development only
+# Shared with the extension: providers, keys, Markdown.
+cp -r "$ROOT"/core/. "$SHARE/core/"
 cp -r "$ROOT/data/icons" "$SHARE/data/"
 cp "$ROOT/LICENSE" "$SHARE/"
 # The app reads the same settings as the extension, from its own copy.

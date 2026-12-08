@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Minimal test runner: gjs -m tests/run.js  (no display needed)
 import System from 'system';
-import {parse, inlineToMarkup} from '../app/markdown.js';
-import {buildRequest, chunkText, toContents} from '../app/backends/gemini.js';
-import * as Anthropic from '../app/backends/anthropic.js';
+import {parse, inlineToMarkup} from '../core/markdown.js';
+import {buildRequest, chunkText, toContents} from '../core/backends/gemini.js';
+import * as Anthropic from '../core/backends/anthropic.js';
 import * as ClaudeCode from '../app/backends/claudeCode.js';
 import * as Attachments from '../app/attachments.js';
-import * as Local from '../app/backends/local.js';
-import {toPangoBlocks} from '../app/pangoRender.js';
+import * as Local from '../core/backends/local.js';
+import {toPangoBlocks} from '../core/pangoRender.js';
 import {parseDefineColors, adwaitaCss, isStockTheme, yaruAccentCss} from '../app/themeColors.js';
-import {parseTextActions} from '../app/textActions.js';
+import {parseTextActions} from '../core/textActions.js';
 
 let failed = 0;
 let passed = 0;

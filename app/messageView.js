@@ -8,7 +8,7 @@ import Gdk from 'gi://Gdk';
 import Gtk from 'gi://Gtk';
 import Pango from 'gi://Pango';
 
-import {parse} from './markdown.js';
+import {parse} from '../core/markdown.js';
 import {isImage} from './attachments.js';
 import {previewFor} from './attachmentBar.js';
 import {_} from './i18n.js';

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// GNOME Shell 45-50 (ESM). Thin launcher: top bar icon + keyboard shortcut.
-// The chat itself is a separate GTK app in ./app (see app/main.js).
+// Top bar icon, compact chat and keyboard shortcuts. The compact chat runs
+// here (core/chat.js); the full window is the optional AI Assistant app.
 
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
@@ -20,13 +20,14 @@ import * as Dialog from 'resource:///org/gnome/shell/ui/dialog.js';
 import * as ShellEntry from 'resource:///org/gnome/shell/ui/shellEntry.js';
 import {CheckBox} from 'resource:///org/gnome/shell/ui/checkBox.js';
 
+import {ChatSession} from './core/chat.js';
+
 const APP_ID = 'io.github.wwardaww.AIAssistant';
 const OBJECT_PATH = `/${APP_ID.replace(/\./g, '/')}`;
 const SHOW_TIMEOUT_MS = 8000;
 const FOCUS_DELAY_MS = 150;
-const CHAT_PATH = `${OBJECT_PATH}/Chat`;
-const CHAT_IFACE = `${APP_ID}.Chat`;
-// The chat app is a separate package (see README, "Install").
+// The window (files, screenshots, history, Claude Code) is the separate
+// AI Assistant app (see README, "Install"). The compact chat works without it.
 const INSTALL_URL = 'https://github.com/wwardaww/gnome-gemini-ai#install';
 const INSTALL_COMMAND = 'curl -fsSL https://github.com/wwardaww/gnome-gemini-ai/releases/latest/download/install.sh | bash';
 
@@ -38,92 +39,13 @@ function isAssistantWindow(win) {
 // and D-Bus activatable, so calling one of its actions starts it.
 class AppLauncher {
     constructor() {
-        this._running = false;
-        // null until the bus has answered; treated as installed meanwhile.
-        this._installed = null;
-        this.onAppeared = null;
-        this.onVanished = null;
-        this.onInstalledChanged = null;
         this.onMissing = null;
-        this.refreshInstalled();
-        this._watchId = Gio.bus_watch_name(Gio.BusType.SESSION, APP_ID, Gio.BusNameWatcherFlags.NONE,
-            () => {
-                this._running = true;
-                this._setInstalled(true);
-                this.onAppeared?.();
-            },
-            () => {
-                this._running = false;
-                this.onVanished?.();
-            });
     }
 
-    get running() {
-        return this._running;
-    }
-
-    get installed() {
-        return this._installed !== false;
-    }
-
-    _setInstalled(installed) {
-        if (this._installed === installed)
-            return;
-        this._installed = installed;
-        this.onInstalledChanged?.();
-    }
-
-    /** Ask the bus whether the app can be started (it may be installed later). */
-    refreshInstalled() {
-        // The bus reads new .service files on reload (or on the next start
-        // request), so reload first to notice an app installed just now.
-        Gio.DBus.session.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
-            'ReloadConfig', null, null, Gio.DBusCallFlags.NONE, -1, null,
-            (conn, res) => {
-                try {
-                    conn.call_finish(res);
-                } catch {
-                    // Not allowed on some buses; the list may then be older.
-                }
-                this._listActivatable();
-            });
-    }
-
-    _listActivatable() {
-        Gio.DBus.session.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
-            'ListActivatableNames', null, new GLib.VariantType('(as)'), Gio.DBusCallFlags.NONE, -1, null,
-            (conn, res) => {
-                try {
-                    const [names] = conn.call_finish(res).deepUnpack();
-                    this._setInstalled(this._running || names.includes(APP_ID));
-                } catch {
-                    // Keep the last known state; calling an action still works.
-                }
-            });
-    }
-
-    /** Start the app without a window, for the compact view. */
-    ensureRunning() {
-        if (this._running || !this.installed)
-            return;
-        Gio.DBus.session.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
-            'StartServiceByName', new GLib.Variant('(su)', [APP_ID, 0]), null, Gio.DBusCallFlags.NONE, -1, null,
-            (conn, res) => {
-                try {
-                    conn.call_finish(res);
-                } catch (e) {
-                    this._failed(e);
-                }
-            });
-    }
-
+    // The app is a program of its own now (also in the app grid), so it is
+    // left running when the extension is disabled.
     destroy() {
         this._cancelWait();
-        Gio.bus_unwatch_name(this._watchId);
-        // Leave the app running when the screen locks (extensions are
-        // disabled then); quit it when the extension is really turned off.
-        if (this._running && !Main.sessionMode.isLocked)
-            this._callAction('quit');
     }
 
     _findWindow() {
@@ -142,6 +64,12 @@ class AppLauncher {
             return;
         }
         this.run('show');
+    }
+
+    /** Continue a conversation from the compact chat in the window. */
+    openConversation(messages) {
+        this._waitForWindow();
+        this._callAction('open-conversation', new GLib.Variant('s', JSON.stringify(messages)));
     }
 
     /** Ask a question in a new conversation, starting the app if needed. */
@@ -200,8 +128,10 @@ class AppLauncher {
     }
 
     // Calling an action of an app that is not running starts it (D-Bus
-    // activation), so there is nothing to spawn here.
-    _callAction(name, parameter = null) {
+    // activation), so there is nothing to spawn here. If the app is not
+    // known, the bus is asked to re-read its service files once (the app
+    // may have been installed a moment ago) before giving up.
+    _callAction(name, parameter = null, retried = false) {
         Gio.DBus.session.call(APP_ID, OBJECT_PATH, 'org.freedesktop.Application', 'ActivateAction',
             new GLib.Variant('(sava{sv})', [name, parameter ? [parameter] : [], {}]),
             null, Gio.DBusCallFlags.NONE, -1, null,
@@ -209,22 +139,35 @@ class AppLauncher {
                 try {
                     conn.call_finish(res);
                 } catch (e) {
-                    if (name !== 'quit')
-                        this._failed(e);
+                    if (!isServiceUnknown(e)) {
+                        console.error(`AI Assistant: ${e.message}`);
+                    } else if (retried) {
+                        this._cancelWait();
+                        this.onMissing?.();
+                    } else {
+                        this._reloadBus(() => this._callAction(name, parameter, true));
+                    }
                 }
             });
     }
 
-    _failed(error) {
-        if (error.matches(Gio.DBusError, Gio.DBusError.SERVICE_UNKNOWN) ||
-            Gio.DBusError.get_remote_error(error) === 'org.freedesktop.DBus.Error.ServiceUnknown') {
-            this._cancelWait();
-            this._setInstalled(false);
-            this.onMissing?.();
-        } else {
-            console.error(`AI Assistant: ${error.message}`);
-        }
+    _reloadBus(then) {
+        Gio.DBus.session.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
+            'ReloadConfig', null, null, Gio.DBusCallFlags.NONE, -1, null,
+            (conn, res) => {
+                try {
+                    conn.call_finish(res);
+                } catch {
+                    // Not every bus allows it; the retry then reports the app as missing.
+                }
+                then();
+            });
     }
+}
+
+function isServiceUnknown(error) {
+    return error.matches(Gio.DBusError, Gio.DBusError.SERVICE_UNKNOWN) ||
+        Gio.DBusError.get_remote_error(error) === 'org.freedesktop.DBus.Error.ServiceUnknown';
 }
 
 // Places the chat window as set in the app's Preferences: a floating window
@@ -404,7 +347,7 @@ class InstallDialog extends ModalDialog.ModalDialog {
         super._init({styleClass: 'run-dialog', destroyOnClose: true});
         const content = new Dialog.MessageDialogContent({
             title: _('Install the AI Assistant app'),
-            description: _('The chat runs in the AI Assistant app, which is installed separately from this extension. Run this in a terminal (it installs for you only, no root needed):'),
+            description: _('The compact chat works without it, but the full window (files, screenshots, history and Claude Code) is the AI Assistant app, which is installed separately. Run this in a terminal (it installs for you only, no root needed):'),
         });
         this.contentLayout.add_child(content);
 
@@ -413,7 +356,7 @@ class InstallDialog extends ModalDialog.ModalDialog {
         ShellEntry.addContextMenu(this._command);
         content.add_child(this._command);
         content.add_child(wrapLabel(GLib.markup_escape_text(
-            _('On Ubuntu you can install the .deb from the release page instead. Then open this menu again; no need to log out.'), -1)));
+            _('On Ubuntu you can install the .deb from the release page instead. No need to log out afterwards.'), -1)));
 
         this.setButtons([
             {label: _('Close'), action: () => this.close(), key: Clutter.KEY_Escape},
@@ -484,64 +427,12 @@ function iconButton(iconName, tooltip, callback) {
     return button;
 }
 
-// Talks to the app's io.github.wwardaww.AIAssistant.Chat interface.
-class ChatClient {
-    constructor(onSignal) {
-        this._onSignal = onSignal;
-        this._proxy = null;
-        this._cancellable = new Gio.Cancellable();
-    }
-
-    connect() {
-        if (this._proxy)
-            return;
-        Gio.DBusProxy.new(Gio.DBus.session, Gio.DBusProxyFlags.DO_NOT_LOAD_PROPERTIES, null,
-            APP_ID, CHAT_PATH, CHAT_IFACE, this._cancellable, (_o, res) => {
-                try {
-                    this._proxy = Gio.DBusProxy.new_finish(res);
-                    this._proxy.connect('g-signal', (_p, _sender, name, params) =>
-                        this._onSignal(name, params.deepUnpack()));
-                    this._onSignal('Ready', []);
-                } catch (e) {
-                    if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                        console.error(`AI Assistant: ${e.message}`);
-                }
-            });
-    }
-
-    disconnect() {
-        this._proxy = null;
-    }
-
-    get ready() {
-        return this._proxy !== null;
-    }
-
-    call(method, args = null, callback = null) {
-        if (!this._proxy)
-            return;
-        this._proxy.call(method, args, Gio.DBusCallFlags.NONE, -1, this._cancellable, (p, res) => {
-            try {
-                const out = p.call_finish(res);
-                callback?.(out.deepUnpack());
-            } catch (e) {
-                if (!e.matches?.(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED))
-                    console.error(`AI Assistant: ${method} failed: ${e.message}`);
-            }
-        });
-    }
-
-    destroy() {
-        this._cancellable.cancel();
-        this._proxy = null;
-    }
-}
-
-// The chat that opens under the top bar icon. It only shows what the app
-// sends and forwards questions, so it uses the shell theme's own colours.
+// The chat that opens under the top bar icon, drawn with the shell theme's
+// own widgets. The conversation itself is a ChatSession (core/chat.js),
+// which lives as long as the extension, so closing the menu keeps it.
 const CompactView = GObject.registerClass(
 class CompactView extends St.BoxLayout {
-    _init(launcher, onOpenWindow, onPreferences) {
+    _init(session, onOpenWindow, onPreferences) {
         super._init({
             style_class: 'ai-assistant-compact',
             style: 'width: 30em; spacing: 8px;',
@@ -550,8 +441,7 @@ class CompactView extends St.BoxLayout {
             this.orientation = Clutter.Orientation.VERTICAL;
         else
             this.vertical = true;
-        this._launcher = launcher;
-        this._pending = [];
+        this._session = session;
 
         const header = new St.BoxLayout({style: 'spacing: 2px;', x_expand: true});
         this.entry = new St.Entry({
@@ -564,10 +454,10 @@ class CompactView extends St.BoxLayout {
         this.entry.clutter_text.connect('activate', () => this._send());
         header.add_child(this.entry);
 
-        this._stopButton = iconButton('media-playback-stop-symbolic', _('Stop'), () => this._client.call('Stop'));
+        this._stopButton = iconButton('media-playback-stop-symbolic', _('Stop'), () => this._session.stop());
         this._stopButton.visible = false;
         header.add_child(this._stopButton);
-        header.add_child(iconButton('list-add-symbolic', _('New conversation'), () => this._client.call('NewChat')));
+        header.add_child(iconButton('list-add-symbolic', _('New conversation'), () => this._session.newChat()));
         header.add_child(iconButton('emblem-system-symbolic', _('Preferences'), onPreferences));
         header.add_child(iconButton('window-new-symbolic', _('Open in window'), onOpenWindow));
         this.add_child(header);
@@ -592,36 +482,20 @@ class CompactView extends St.BoxLayout {
         this._status = wrapLabel('', {opacity: 180, visible: false});
         this.add_child(this._status);
 
-        this._client = new ChatClient((name, args) => this._onSignal(name, args));
         this._liveReply = null;
-        this._showEmpty();
+        this._session.observer = {onEvent: (name, args) => this._onEvent(name, args)};
+        this._refresh();
     }
 
     /** Called when the menu opens. */
     opened() {
-        this._launcher.ensureRunning();
-        if (this._launcher.running)
-            this._client.connect();
-        if (this._client.ready)
-            this._refresh();
+        this._refresh();
         global.stage.set_key_focus(this.entry);
-    }
-
-    appAppeared() {
-        this._client.connect();
-    }
-
-    appVanished() {
-        this._client.disconnect();
-        this._setBusy(false);
     }
 
     /** Start a new conversation with this question (quick question popup). */
     ask(text) {
-        if (this._client.ready)
-            this._client.call('NewChat');
-        else
-            this._newChatPending = true;
+        this._session.newChat();
         this._sendText(text);
     }
 
@@ -635,27 +509,11 @@ class CompactView extends St.BoxLayout {
 
     _sendText(text) {
         this._setStatus('');
-        if (this._client.ready) {
-            this._client.call('Send', new GLib.Variant('(s)', [text]));
-        } else {
-            // The app is still starting: send once it is on the bus.
-            this._pending.push(text);
-            this._launcher.ensureRunning();
-            this._setStatus(_('Starting…'));
-        }
+        this._session.send(text).catch(e => this._setStatus(`⚠ ${GLib.markup_escape_text(e.message, -1)}`, 'error'));
     }
 
-    _onSignal(name, args) {
+    _onEvent(name, args) {
         switch (name) {
-        case 'Ready':
-            if (this._newChatPending) {
-                this._newChatPending = false;
-                this._client.call('NewChat');
-            }
-            for (const text of this._pending.splice(0))
-                this._client.call('Send', new GLib.Variant('(s)', [text]));
-            this._refresh();
-            break;
         case 'Changed':
             this._refresh();
             break;
@@ -675,23 +533,21 @@ class CompactView extends St.BoxLayout {
     }
 
     _refresh() {
-        this._client.call('GetStatus', null, ([busy, caption]) => {
-            this._caption.text = caption;
-            this._setBusy(busy);
-        });
-        this._client.call('GetMessages', null, ([messages]) => {
-            this._messages.destroy_all_children();
-            this._liveReply = null;
-            if (!messages.length) {
-                this._showEmpty();
-                return;
-            }
-            for (const [role, blocks] of messages)
-                this._messages.add_child(this._messageActor(role, blocks));
-            if (this._busy)
-                this._showReply([]);
-            this._scrollToEnd();
-        });
+        this._caption.text = this._session.caption;
+        this._busy = this._session.busy;
+        this._stopButton.visible = this._busy;
+        this._messages.destroy_all_children();
+        this._liveReply = null;
+        const messages = this._session.blocks();
+        if (!messages.length) {
+            this._showEmpty();
+            return;
+        }
+        for (const [role, blocks] of messages)
+            this._messages.add_child(this._messageActor(role, blocks));
+        if (this._busy)
+            this._showReply([]);
+        this._scrollToEnd();
     }
 
     _showEmpty() {
@@ -749,7 +605,8 @@ class CompactView extends St.BoxLayout {
         this._stopButton.visible = busy;
         if (busy && !this._liveReply)
             this._showReply([]);
-        if (!busy && this._statusKind !== 'error')
+        // A new question clears the last error; an answer keeps it.
+        if (busy || this._statusKind !== 'error')
             this._setStatus('');
     }
 
@@ -780,7 +637,8 @@ class CompactView extends St.BoxLayout {
             GLib.Source.remove(this._scrollIdleId);
             this._scrollIdleId = 0;
         }
-        this._client.destroy();
+        this._session.observer = null;
+        this._session = null;
         super.destroy();
     }
 });
@@ -807,8 +665,6 @@ class Indicator extends PanelMenu.Button {
         this._compactId = this._settings.connect('changed::compact-mode', () => this._buildMenu());
         this._openStateId = this.menu.connect('open-state-changed', (_m, open) => {
             if (open) {
-                // Notice an app that was installed or removed meanwhile.
-                this._launcher.refreshInstalled();
                 this._applyLook();
                 this._view?.opened();
             }
@@ -822,67 +678,31 @@ class Indicator extends PanelMenu.Button {
     _buildMenu() {
         this.menu.removeAll();
         this._view = null;
-        if (!this._launcher.installed) {
-            this._buildInstallMenu();
-            return;
-        }
         if (this.compact) {
             const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
-            this._view = new CompactView(this._launcher,
+            this._view = new CompactView(this._extension.session,
                 () => {
                     this.menu.close();
-                    this._launcher.run('show');
+                    this._extension.openInWindow();
                 },
                 () => {
                     this.menu.close();
-                    this._launcher.run('preferences');
+                    this._extension.openPreferences();
                 });
             item.add_child(this._view);
             this.menu.addMenuItem(item);
-            if (this._launcher.running)
-                this._view.appAppeared();
             return;
         }
         this.menu.addAction(_('Open'), () => this._launcher.run('show'));
         this.menu.addAction(_('Quick question…'), () => this._quickAsk());
         this.menu.addAction(_('New conversation'), () => this._launcher.run('new-chat'));
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
-        this.menu.addAction(_('Preferences'), () => this._launcher.run('preferences'));
-    }
-
-    // The chat app is a separate package; say so instead of failing silently.
-    _buildInstallMenu() {
-        const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
-        const box = vbox({style: 'spacing: 6px; max-width: 22em;'});
-        box.add_child(new St.Label({text: _('The AI Assistant app is not installed'), style: 'font-weight: bold;'}));
-        box.add_child(wrapLabel(_('This extension is the top bar part. The chat itself runs in the AI Assistant app, which is installed separately.')));
-        item.add_child(box);
-        this.menu.addMenuItem(item);
-        this.menu.addAction(_('How to install…'), () => this._onInstallHelp());
-    }
-
-    _onInstallHelp() {
-        this.menu.close();
-        this._extension.showInstallDialog();
-    }
-
-    installedChanged() {
-        this._buildMenu();
-        if (this.menu.isOpen)
-            this._view?.opened();
-    }
-
-    appAppeared() {
-        this._view?.appAppeared();
+        this.menu.addAction(_('Preferences'), () => this._extension.openPreferences());
     }
 
     askInCompact(text) {
         this.menu.open();
         this._view?.ask(text);
-    }
-
-    appVanished() {
-        this._view?.appVanished();
     }
 
     /** Super+C: the compact chat, or the window when compact mode is off. */
@@ -961,11 +781,10 @@ export default class AssistantExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
         this._launcher = new AppLauncher();
-        this._placer = new WindowPlacer(this._settings);
-        this._launcher.onAppeared = () => this._indicator?.appAppeared();
-        this._launcher.onVanished = () => this._indicator?.appVanished();
-        this._launcher.onInstalledChanged = () => this._indicator?.installedChanged();
         this._launcher.onMissing = () => this._appMissing();
+        this._placer = new WindowPlacer(this._settings);
+        // The compact chat's conversation; kept while the menu is closed.
+        this.session = new ChatSession(this._settings, _);
 
         this._syncIndicator();
         this._indicatorChangedId = this._settings.connect('changed::show-indicator', () => this._syncIndicator());
@@ -988,10 +807,6 @@ export default class AssistantExtension extends Extension {
     _quickAsk() {
         if (this._dialog || this._readingSelection)
             return;
-        if (!this._launcher.installed) {
-            this._appMissing();
-            return;
-        }
         // Offer the text selected in any app (the primary selection). It is
         // read only now, when the user opens the popup.
         this._readingSelection = true;
@@ -1006,6 +821,15 @@ export default class AssistantExtension extends Extension {
             });
             this._dialog.open();
         });
+    }
+
+    /** "Open in window": continue the compact chat's conversation in the app. */
+    openInWindow() {
+        const messages = this.session.messages;
+        if (messages.length)
+            this._launcher.openConversation(messages);
+        else
+            this._launcher.run('show');
     }
 
     // Something needed the app (open the window, ask, ...) and it is not
@@ -1054,6 +878,8 @@ export default class AssistantExtension extends Extension {
         this._launcher = null;
         this._placer.destroy();
         this._placer = null;
+        this.session.destroy();
+        this.session = null;
         this._settings = null;
     }
 

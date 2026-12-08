@@ -4,9 +4,11 @@
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
+import {APP_ID, APP_NAME, DATA_DIR, DEFAULT_SYSTEM_PROMPT, getSystemPrompt} from '../core/constants.js';
+
+export {APP_ID, APP_NAME, DATA_DIR, DEFAULT_SYSTEM_PROMPT, getSystemPrompt};
+
 // Working names until the rename is decided. Change them here only.
-export const APP_NAME = 'AI Assistant';
-export const APP_ID = 'io.github.wwardaww.AIAssistant';
 export const GETTEXT_DOMAIN = 'geminiaiubuntu';
 export const SETTINGS_SCHEMA = 'org.gnome.shell.extensions.geminiaiubuntu';
 export const VERSION = '3.0.0';
@@ -17,19 +19,7 @@ export const PROJECT_URL = 'https://github.com/wwardaww/gnome-gemini-ai';
 export const ROOT_DIR = GLib.path_get_dirname(
     GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]));
 
-export const DATA_DIR = GLib.build_filenamev([GLib.get_user_data_dir(), 'ai-assistant']);
 export const CHATS_DIR = GLib.build_filenamev([DATA_DIR, 'chats']);
-
-export const DEFAULT_SYSTEM_PROMPT = [
-    "You are a friendly, general-purpose assistant built into the user's GNOME desktop.",
-    'Your first priority is everyday help: answering questions, explaining things, writing and editing text, translating, planning, and using the desktop and Linux.',
-    'Coding is a secondary skill: help with code when the user asks for it, but do not steer the conversation toward code, files or systems on your own.',
-    'Answer small talk and greetings naturally and briefly, like a person would.',
-    'Reply in the language the user writes in.',
-    'Be concise by default and use Markdown (code blocks with a language tag) when it helps.',
-    'When the user attaches files, images or screenshots, use them as context.',
-    'If you are not sure about something, say so.',
-].join(' ');
 
 /**
  * Load the settings the app shares with the extension (same schema id) from
@@ -86,7 +76,3 @@ function compileSchemasToCache(srcDir) {
     return null;
 }
 
-export function getSystemPrompt(settings) {
-    const custom = settings.get_string('system-prompt').trim();
-    return custom || DEFAULT_SYSTEM_PROMPT;
-}

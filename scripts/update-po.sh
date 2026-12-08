@@ -5,7 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 xgettext --from-code=UTF-8 --language=JavaScript -k_ --add-comments=Translators \
     --package-name="AI Assistant" -o po/geminiaiubuntu.pot \
-    app/*.js app/backends/*.js extension/esm/*.js extension/legacy/*.js
+    app/*.js app/backends/*.js core/*.js core/backends/*.js extension/esm/*.js
 for po in po/*.po; do
     [[ -e "$po" ]] || continue
     msgmerge -q --update --backup=none "$po" po/geminiaiubuntu.pot
