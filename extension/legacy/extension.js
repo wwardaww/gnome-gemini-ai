@@ -226,6 +226,86 @@ class AppLauncher {
     }
 }
 
+// Places the chat window as set in the app's Preferences: a floating window
+// with a height in percent of the screen, or a side panel at the right or
+// left edge. Apps cannot place their own windows on Wayland; the shell can.
+const PLACE_DELAY_MS = 100;
+const LAYOUT_KEYS = ['window-layout', 'window-height-percent', 'side-panel-width'];
+
+function isChatWindow(win) {
+    // The chat window is the app's GtkApplicationWindow; dialogs such as
+    // Preferences are not, so they have no window object path.
+    return isAssistantWindow(win) && !!win.get_gtk_window_object_path?.();
+}
+
+function isMaximizedOrFullscreen(win) {
+    // The maximized-* properties exist on every supported version
+    // (get_maximized() was removed in GNOME 49).
+    return win.maximized_horizontally || win.maximized_vertically || win.is_fullscreen();
+}
+
+class WindowPlacer {
+    constructor(settings) {
+        this._settings = settings;
+        this._timeouts = new Set();
+        this._createdId = global.display.connect('window-created', (_d, win) => {
+            // On Wayland the app id is known only once the window is shown.
+            const shownId = win.connect('shown', () => {
+                win.disconnect(shownId);
+                if (isChatWindow(win))
+                    this._placeSoon(win);
+            });
+        });
+        this._settingsIds = LAYOUT_KEYS.map(key =>
+            settings.connect(`changed::${key}`, () => this._placeAll()));
+    }
+
+    _placeSoon(win) {
+        const id = GLib.timeout_add(GLib.PRIORITY_DEFAULT, PLACE_DELAY_MS, () => {
+            this._timeouts.delete(id);
+            this._place(win);
+            return GLib.SOURCE_REMOVE;
+        });
+        this._timeouts.add(id);
+    }
+
+    _placeAll() {
+        for (const win of global.display.list_all_windows()) {
+            if (isChatWindow(win))
+                this._place(win);
+        }
+    }
+
+    _place(win) {
+        if (!win.get_compositor_private() || isMaximizedOrFullscreen(win))
+            return;
+        const work = win.get_work_area_current_monitor();
+        const layout = this._settings.get_string('window-layout');
+        if (layout === 'side-right' || layout === 'side-left') {
+            const width = Math.min(this._settings.get_int('side-panel-width'), work.width);
+            const x = layout === 'side-right' ? work.x + work.width - width : work.x;
+            win.move_resize_frame(false, x, work.y, width, work.height);
+            return;
+        }
+        const frame = win.get_frame_rect();
+        const height = Math.round(work.height * this._settings.get_int('window-height-percent') / 100);
+        const width = Math.min(frame.width, work.width);
+        win.move_resize_frame(false,
+            work.x + Math.round((work.width - width) / 2),
+            work.y + Math.round((work.height - height) / 2),
+            width, height);
+    }
+
+    destroy() {
+        global.display.disconnect(this._createdId);
+        for (const id of this._settingsIds)
+            this._settings.disconnect(id);
+        for (const id of this._timeouts)
+            GLib.Source.remove(id);
+        this._timeouts.clear();
+    }
+}
+
 // A small "run dialog" style popup to ask a question without opening the
 // window first. Uses the shell's own dialog widgets and styles.
 const MAX_SELECTION_PREVIEW = 140;
@@ -885,6 +965,7 @@ class AssistantExtension {
     enable() {
         this._settings = ExtensionUtils.getSettings();
         this._launcher = new AppLauncher();
+        this._placer = new WindowPlacer(this._settings);
         this._launcher.onAppeared = () => this._indicator?.appAppeared();
         this._launcher.onVanished = () => this._indicator?.appVanished();
         this._launcher.onInstalledChanged = () => this._indicator?.installedChanged();
@@ -975,6 +1056,8 @@ class AssistantExtension {
         this._indicator = null;
         this._launcher.destroy();
         this._launcher = null;
+        this._placer.destroy();
+        this._placer = null;
         this._settings = null;
     }
 

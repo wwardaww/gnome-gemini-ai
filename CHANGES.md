@@ -15,6 +15,7 @@
 * Compact chat under the top bar icon (default, fixed width with wrapping text, [#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)), styled by the shell theme. "Open in window" continues the same conversation in the full window; turn compact mode off in Preferences to open the window directly.
 * Quick question popup in the top bar (Super+Shift+C), optionally with a screenshot of the screen. With text selected, it offers editable actions such as Revise, Summarize, Translate and Explain ([#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)).
 * The window uses the colours of custom GTK themes (Sweet, Orchis, Nordic, ...), and the Yaru accent colour on Ubuntu ([#4](https://github.com/wwardaww/gnome-gemini-ai/issues/4)).
+* Window placement: floating at 75% of the screen height (adjustable), or a side panel on the right or left ([#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)).
 * Background opacity for the compact chat and the window, and optional blur behind the compact chat ([#15](https://github.com/wwardaww/gnome-gemini-ai/issues/15)).
 * Attachments: files (picker or drag and drop), pasted images and copied files, and screenshots through the desktop portal. Images and PDFs are sent to the model, text files are included as text.
 * Global shortcuts (default Super+C and Super+Shift+C) you can set by pressing them in Preferences, conversation history, editable system prompt.

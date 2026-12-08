@@ -77,6 +77,7 @@ class PreferencesWindow extends Adw.PreferencesWindow {
         page.add(this._buildPromptGroup());
         page.add(this._buildBehaviourGroup());
         page.add(this._buildAppearanceGroup());
+        page.add(this._buildWindowGroup());
         page.add(this._buildTextActionsGroup());
         page.add(this._buildDataGroup());
         this.add(page);
@@ -367,6 +368,48 @@ class PreferencesWindow extends Adw.PreferencesWindow {
 
         group.add(switchRow(this._settings, 'background-blur', _('Blur behind the compact chat'),
             _('Only for the compact chat when it is see-through. Apps cannot blur behind their own window on Wayland.')));
+        return group;
+    }
+
+    // Placement of the window. Apps cannot place their own windows on
+    // Wayland, so the GNOME Shell extension does it when the window opens.
+    _buildWindowGroup() {
+        const group = new Adw.PreferencesGroup({
+            title: _('Window'),
+            description: _('The top bar extension places the window when it opens.'),
+        });
+        const layouts = ['floating', 'side-right', 'side-left'];
+        const layoutRow = new Adw.ComboRow({
+            title: _('Window style'),
+            model: Gtk.StringList.new([_('Floating window'), _('Side panel on the right'), _('Side panel on the left')]),
+            selected: Math.max(0, layouts.indexOf(this._settings.get_string('window-layout'))),
+        });
+        layoutRow.connect('notify::selected', () =>
+            this._settings.set_string('window-layout', layouts[layoutRow.selected]));
+        group.add(layoutRow);
+
+        const spinRow = (key, title, subtitle, min, max, step) => {
+            const row = new Adw.ActionRow({title, subtitle});
+            const spin = Gtk.SpinButton.new_with_range(min, max, step);
+            spin.valign = Gtk.Align.CENTER;
+            this._settings.bind(key, spin, 'value', Gio.SettingsBindFlags.DEFAULT);
+            row.add_suffix(spin);
+            row.activatable_widget = spin;
+            group.add(row);
+            return row;
+        };
+        const heightRow = spinRow('window-height-percent', _('Window height'),
+            _('In percent of the screen height'), 40, 100, 5);
+        const widthRow = spinRow('side-panel-width', _('Side panel width'),
+            _('In pixels'), 320, 1000, 20);
+        const sync = () => {
+            const floating = this._settings.get_string('window-layout') === 'floating';
+            heightRow.visible = floating;
+            widthRow.visible = !floating;
+        };
+        const syncId = this._settings.connect('changed::window-layout', sync);
+        this.connect('destroy', () => this._settings.disconnect(syncId));
+        sync();
         return group;
     }
 

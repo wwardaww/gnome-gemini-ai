@@ -57,6 +57,8 @@ Paste this into the upload's notes field (it answers the usual review questions 
 >
 > The chat itself is the separate "AI Assistant" app (GTK 4 / libadwaita, GJS, same repository and license), installed on its own from a .deb or an install script, as the description says. It is not in this zip. The extension talks to it only over D-Bus: `org.freedesktop.Application.ActivateAction` on `io.github.wwardaww.AIAssistant` (the app ships a D-Bus service file, so this starts it) and the app's `io.github.wwardaww.AIAssistant.Chat` interface for the compact chat. When the app is not installed, the extension shows a dialog with the install command and a link to the instructions; it never downloads or installs anything itself.
 >
+> The extension also places the app's chat window when it opens (floating at a height in percent of the screen, or a side panel at the right or left edge, as set in the app's Preferences), with `Meta.Window.move_resize_frame`, because apps cannot place their own windows on Wayland. It only touches that window.
+>
 > Clipboard use in the shell process (both in `extension.js`, both started by the user, both declared in the description): clicking a code block in the compact chat copies that code to the clipboard (`St.Clipboard.set_text`), and opening the quick question popup (Super+Shift+C or its menu item) reads the primary selection once (`St.Clipboard.get_text(PRIMARY)`) to offer actions on the selected text. Nothing is read in the background or stored.
 >
 > On disable the extension removes its keybindings, indicator and dialog, stops watching the bus name and asks the app to quit (except when the screen is locked, so a lock does not close the user's chat).

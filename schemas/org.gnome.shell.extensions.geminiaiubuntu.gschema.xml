@@ -127,6 +127,29 @@
       <summary>Remember the "Include a screenshot" choice of the quick question popup</summary>
     </key>
 
+    <key name="window-layout" type="s">
+      <choices>
+        <choice value="floating"/>
+        <choice value="side-right"/>
+        <choice value="side-left"/>
+      </choices>
+      <default>'floating'</default>
+      <summary>Where the window goes: a floating window, or a side panel at the right or left edge</summary>
+      <description>Placed by the GNOME Shell extension when the window opens.</description>
+    </key>
+
+    <key name="window-height-percent" type="i">
+      <range min="40" max="100"/>
+      <default>75</default>
+      <summary>Height of the floating window, in percent of the screen</summary>
+    </key>
+
+    <key name="side-panel-width" type="i">
+      <range min="320" max="1000"/>
+      <default>440</default>
+      <summary>Width of the side panel in pixels</summary>
+    </key>
+
     <key name="window-width" type="i">
       <default>560</default>
       <summary>Last window width</summary>
