@@ -14,11 +14,9 @@ import {DATA_DIR} from './config.js';
 export const MAX_INLINE_BYTES = 15 * 1024 * 1024;
 export const MAX_TEXT_BYTES = 512 * 1024;
 
-const TEXT_LIKE = /^(text\/|application\/(json|xml|javascript|x-shellscript|x-yaml|toml|x-python|sql))/;
+import {attachmentAsText, isImage, isPdf, isText} from '../core/attachmentText.js';
 
-export const isImage = a => a.mime?.startsWith('image/');
-export const isPdf = a => a.mime === 'application/pdf';
-export const isText = a => TEXT_LIKE.test(a.mime ?? '');
+export {attachmentAsText, isImage, isPdf, isText};
 
 export const ATTACHMENTS_DIR = GLib.build_filenamev([DATA_DIR, 'attachments']);
 
@@ -70,15 +68,6 @@ export function fromPngBytes(pngBytes, prefix = 'image') {
     const data = pngBytes instanceof GLib.Bytes ? pngBytes.toArray() : pngBytes;
     GLib.file_set_contents(path, data);
     return {name, mime: 'image/png', path, size: data.length, data: base64(data)};
-}
-
-/** Decode a text attachment for backends that take it as plain text. */
-export function attachmentAsText(a) {
-    if (a.data && isText(a)) {
-        const text = new TextDecoder().decode(GLib.base64_decode(a.data));
-        return `Attached file "${a.name}" (${a.path}):\n\`\`\`\n${text}\n\`\`\``;
-    }
-    return `Attached file "${a.name}" at ${a.path} (${a.mime}, ${a.size} bytes). Its content is not included.`;
 }
 
 /**

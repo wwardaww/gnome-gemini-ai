@@ -3,8 +3,9 @@
 // missing, fall back to a 0600 file in the user's data dir.
 
 import GLib from 'gi://GLib';
+import Gio from 'gi://Gio';
 
-import {APP_ID, DATA_DIR} from './config.js';
+import {APP_ID, DATA_DIR} from './constants.js';
 
 let Secret = null;
 let secretTried = false;
@@ -26,22 +27,56 @@ async function loadSecret() {
     return Secret;
 }
 
-const fallbackPath = () => GLib.build_filenamev([DATA_DIR, 'keys.json']);
+const fallbackFile = () => Gio.File.new_for_path(GLib.build_filenamev([DATA_DIR, 'keys.json']));
 
+// Async file IO: this also runs inside GNOME Shell.
 function readFallback() {
-    try {
-        const [, bytes] = GLib.file_get_contents(fallbackPath());
-        return JSON.parse(new TextDecoder().decode(bytes));
-    } catch {
-        return {};
-    }
+    return new Promise(resolve => {
+        fallbackFile().load_contents_async(null, (file, res) => {
+            try {
+                const [, bytes] = file.load_contents_finish(res);
+                resolve(JSON.parse(new TextDecoder().decode(bytes)));
+            } catch {
+                resolve({});
+            }
+        });
+    });
 }
 
-function writeFallback(data) {
-    GLib.mkdir_with_parents(DATA_DIR, 0o700);
-    const path = fallbackPath();
-    GLib.file_set_contents(path, JSON.stringify(data));
-    GLib.chmod(path, 0o600);
+// Like `mkdir -p`, without blocking.
+function makeDirs(dir) {
+    return new Promise(resolve => {
+        dir.make_directory_async(GLib.PRIORITY_DEFAULT, null, (_d, res) => {
+            try {
+                dir.make_directory_finish(res);
+                resolve();
+            } catch (e) {
+                const parent = dir.get_parent();
+                if (e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.NOT_FOUND) && parent)
+                    makeDirs(parent).then(() => makeDirs(dir)).then(resolve);
+                else
+                    resolve(); // exists already, or the write below reports it
+            }
+        });
+    });
+}
+
+async function writeFallback(data) {
+    await makeDirs(Gio.File.new_for_path(DATA_DIR));
+    const bytes = new GLib.Bytes(new TextEncoder().encode(JSON.stringify(data)));
+    // PRIVATE: only the user can read the file (0600).
+    await new Promise((resolve, reject) => {
+        fallbackFile().replace_contents_bytes_async(bytes, null, false,
+            Gio.FileCreateFlags.PRIVATE | Gio.FileCreateFlags.REPLACE_DESTINATION, null,
+            (file, res) => {
+                try {
+                    file.replace_contents_finish(res);
+                    resolve();
+                } catch (e) {
+                    reject(e);
+                }
+            });
+    });
 }
 
 /** @returns {Promise<string>} the stored key, or '' */
@@ -53,12 +88,12 @@ export async function getKey(service) {
                     resolve(Secret.password_lookup_finish(res) ?? '');
                 } catch (e) {
                     console.warn(`Keyring lookup failed: ${e.message}`);
-                    resolve(readFallback()[service] ?? '');
+                    readFallback().then(data => resolve(data[service] ?? ''));
                 }
             });
         });
     }
-    return readFallback()[service] ?? '';
+    return (await readFallback())[service] ?? '';
 }
 
 export async function setKey(service, value) {
@@ -84,12 +119,12 @@ export async function setKey(service, value) {
         if (ok)
             return;
     }
-    const data = readFallback();
+    const data = await readFallback();
     if (value)
         data[service] = value;
     else
         delete data[service];
-    writeFallback(data);
+    await writeFallback(data);
 }
 
 /**

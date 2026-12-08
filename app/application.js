@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Single-instance application. The shell extension talks to it over D-Bus
-// (org.freedesktop.Application.ActivateAction) or by launching
-// `gjs -m app/main.js --toggle`, which forwards to the running instance.
+// Single-instance application. The shell extension starts it over D-Bus
+// (org.freedesktop.Application.ActivateAction, e.g. "open-conversation" to
+// continue the compact chat here), or run `ai-assistant --toggle`, which
+// forwards to the running instance.
 
 import GObject from 'gi://GObject';
 import GLib from 'gi://GLib';
@@ -11,13 +12,12 @@ import Gtk from 'gi://Gtk';
 import Adw from 'gi://Adw';
 
 import {APP_ID, APP_NAME, PROJECT_URL, ROOT_DIR, VERSION, getSettings} from './config.js';
-import {migrateLegacyKey} from './secrets.js';
+import {migrateLegacyKey} from '../core/secrets.js';
 import {ChatWindow} from './window.js';
 import {BackendRegistry} from './backends/index.js';
 import {openLoginTerminal} from './backends/claudeCode.js';
 import {PreferencesWindow} from './preferences.js';
 import {_} from './i18n.js';
-import {ChatService} from './dbusService.js';
 import {removeOldDesktopEntry} from './desktopEntry.js';
 import {ThemeMatcher} from './themeLoader.js';
 
@@ -80,6 +80,20 @@ class Application extends Adw.Application {
             this.ask(text, screenshot).catch(logError);
         });
         this.add_action(ask);
+        // From the extension's compact chat: [{role, text, model}] as JSON.
+        const openConversation = new Gio.SimpleAction({name: 'open-conversation', parameter_type: new GLib.VariantType('s')});
+        openConversation.connect('activate', (_a, param) => {
+            let messages = [];
+            try {
+                messages = JSON.parse(param.unpack());
+            } catch (e) {
+                logError(e);
+            }
+            this.showWindow();
+            if (Array.isArray(messages))
+                this._window.continueConversation(messages);
+        });
+        this.add_action(openConversation);
         this._addAction('preferences', () => this.showPreferences());
         this._addAction('about', () => this._showAbout());
         this._addAction('quit', () => this._quit());
@@ -170,19 +184,6 @@ class Application extends Adw.Application {
             }).catch(logError);
             return tries < 24 ? GLib.SOURCE_CONTINUE : GLib.SOURCE_REMOVE;
         });
-    }
-
-    vfunc_dbus_register(connection, objectPath) {
-        super.vfunc_dbus_register(connection, objectPath);
-        this._chatService = new ChatService(() => this._ensureWindow());
-        this._chatService.export(connection, objectPath);
-        return true;
-    }
-
-    vfunc_dbus_unregister(connection, objectPath) {
-        this._chatService?.unexport();
-        this._chatService = null;
-        super.vfunc_dbus_unregister(connection, objectPath);
     }
 
     vfunc_shutdown() {

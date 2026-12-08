@@ -14,9 +14,9 @@
 #                                  the .deb, dist/ai-assistant-app.tar.gz and
 #                                  dist/install.sh (the curl | bash installer)
 #
-# The zips hold only the GNOME Shell extension. The chat app is a separate
-# package (scripts/install-app.sh, or the .deb) that the extension starts
-# over D-Bus.
+# The zips hold the GNOME Shell extension, which works on its own (compact
+# chat and settings). The full window is the separate AI Assistant app
+# (scripts/install-app.sh, or the .deb) that the extension starts over D-Bus.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -40,6 +40,13 @@ stage() {
     mkdir -p "$out/schemas" "$out/data/icons/hicolor/scalable/apps" "$out/locale"
 
     cp "$src/extension.js" "$src/prefs.js" "$src/metadata.json" "$out/"
+    # The compact chat and the settings (shared with the app). GNOME 42-44
+    # gets them converted to legacy imports.
+    if [[ "$src" == "$ROOT/extension/legacy" ]]; then
+        python3 "$ROOT/scripts/sync-legacy.py" --core "$out"
+    else
+        cp -r "$ROOT/core" "$out/"
+    fi
     if [[ -n "$versions" ]]; then
         # Each upload gets its own version-name, e.g. "3.0.0 u24". EGO only
         # allows letters, digits, dots and spaces there (no "-"), up to 16.
@@ -118,7 +125,7 @@ build_tarball() {
     local stage="$DIST/stage-tar/ai-assistant-app" lang po
     rm -rf "$DIST/stage-tar"
     mkdir -p "$stage/scripts"
-    cp -r "$ROOT/app" "$ROOT/data" "$ROOT/schemas" "$stage/"
+    cp -r "$ROOT/app" "$ROOT/core" "$ROOT/data" "$ROOT/schemas" "$stage/"
     rm -f "$stage/app/backends/fake.js" "$stage/schemas/gschemas.compiled"
     cp "$ROOT/scripts/install-app.sh" "$stage/scripts/"
     cp "$ROOT/LICENSE" "$ROOT/README.md" "$stage/"

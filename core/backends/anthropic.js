@@ -3,7 +3,7 @@
 
 import {requestJson, streamSse} from '../http.js';
 import {getKey} from '../secrets.js';
-import {attachmentAsText, isImage, isPdf} from '../attachments.js';
+import {attachmentAsText, isImage, isPdf} from '../attachmentText.js';
 
 const API = 'https://api.anthropic.com/v1';
 const API_VERSION = '2026-10-21';

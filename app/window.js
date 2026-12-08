@@ -45,8 +45,6 @@ class ChatWindow extends Adw.ApplicationWindow {
         this._backends = backends;
         this._conversation = History.newConversation();
         this._cancellable = null;
-        // Set by the D-Bus service to mirror the chat in the compact view.
-        this.observer = null;
 
         this._buildUi();
         this._updateSubtitle();
@@ -528,7 +526,6 @@ class ChatWindow extends Adw.ApplicationWindow {
         this._clearMessages();
         this.refreshSetupState();
         this.focusInput();
-        this.observer?.changed();
     }
 
     openConversation(id) {
@@ -548,7 +545,30 @@ class ChatWindow extends Adw.ApplicationWindow {
         }
         this.refreshSetupState();
         this._scrollToEnd();
-        this.observer?.changed();
+    }
+
+    /**
+     * Continue a conversation started in the top bar compact chat.
+     *
+     * @param {Array<{role: string, text: string, model?: string}>} messages
+     */
+    continueConversation(messages) {
+        this._cancellable?.cancel();
+        this._backends.closeConversation(this._conversation.id);
+        this._conversation = History.newConversation();
+        this._conversation.messages = messages
+            .filter(m => (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string')
+            .map(m => ({role: m.role, text: m.text, ...(m.model ? {model: m.model} : {})}));
+        this._clearMessages();
+        for (const m of this._conversation.messages)
+            this._appendMessage(m.role, m.text, m.model).finish();
+        if (this._conversation.messages.length && this._settings.get_boolean('save-history')) {
+            History.save(this._conversation);
+            this.refreshHistory();
+        }
+        this.refreshSetupState();
+        this._scrollToEnd();
+        this.focusInput();
     }
 
     refreshHistory() {
@@ -633,7 +653,6 @@ class ChatWindow extends Adw.ApplicationWindow {
             await this.refreshSetupState();
             if (!this._ready) {
                 this.toast(_('Finish the setup first'));
-                this.observer?.error(_('Finish the setup first: choose a provider and add a key in Preferences.'));
                 this._restoreAttachments(attachments);
                 return;
             }
@@ -653,12 +672,10 @@ class ChatWindow extends Adw.ApplicationWindow {
         this._appendMessage('user', text, '', attachments);
         const reply = this._appendMessage('assistant', '', caption);
         this._scrollToEnd();
-        this.observer?.changed();
 
         const cancellable = new Gio.Cancellable();
         this._cancellable = cancellable;
         this._setBusy(true);
-        this.observer?.busy(true);
 
         let full = '';
         let dirty = false;
@@ -667,7 +684,6 @@ class ChatWindow extends Adw.ApplicationWindow {
                 dirty = false;
                 reply.setText(full);
                 this._scrollToEnd();
-                this.observer?.reply(full);
             }
             return GLib.SOURCE_CONTINUE;
         });
@@ -688,7 +704,6 @@ class ChatWindow extends Adw.ApplicationWindow {
                 },
                 onActivity: (tool, input) => {
                     reply.setActivity(describeActivity(tool, input));
-                    this.observer?.activity(describeActivity(tool, input));
                 },
             });
             reply.setText(full);
@@ -699,7 +714,6 @@ class ChatWindow extends Adw.ApplicationWindow {
                     reply.showError(_('Stopped.'));
             } else {
                 reply.showError(this._friendlyError(e));
-                this.observer?.error(this._friendlyError(e));
                 logError(e);
             }
         } finally {
@@ -719,30 +733,6 @@ class ChatWindow extends Adw.ApplicationWindow {
             // Keep the failed question out of the context of the next turn.
             conversation.messages.pop();
         }
-        this.observer?.busy(false);
-        this.observer?.changed();
-    }
-
-    // For the top bar compact view (see dbusService.js) ---------------
-
-    get conversation() {
-        return this._conversation;
-    }
-
-    get busy() {
-        return !!this._cancellable;
-    }
-
-    get caption() {
-        return `${providerLabel(this._backends.currentId)} · ${this._backends.currentModel() || _('default model')}`;
-    }
-
-    sendFromOutside(text) {
-        this._send(text).catch(logError);
-    }
-
-    stop() {
-        this._cancellable?.cancel();
     }
 
     _friendlyError(e) {

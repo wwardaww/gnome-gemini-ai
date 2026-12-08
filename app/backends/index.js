@@ -5,10 +5,10 @@
 
 import GLib from 'gi://GLib';
 
-import {GeminiBackend} from './gemini.js';
-import {AnthropicBackend} from './anthropic.js';
+import {GeminiBackend} from '../../core/backends/gemini.js';
+import {AnthropicBackend} from '../../core/backends/anthropic.js';
 import {ClaudeCodeBackend} from './claudeCode.js';
-import {LocalBackend} from './local.js';
+import {LocalBackend} from '../../core/backends/local.js';
 
 export const BACKEND_IDS = ['gemini', 'anthropic', 'claude-code', 'local'];
 

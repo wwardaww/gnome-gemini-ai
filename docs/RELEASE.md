@@ -41,11 +41,11 @@ The 24.04 and 26.04 zips contain the same code; only `shell-version` differs. `s
    - `dist/install.sh` (the `curl … | bash` one-liner; keep this exact name)
 1. `npx eslint .`, `gjs -m tests/run.js`, `python3 scripts/sync-legacy.py --check` (CI runs these).
 2. Install the app (`sudo apt install ./dist/ai-assistant_*_all.deb`), then each zip on a real session and click through: `gnome-extensions install --force dist/<zip>`, log out and in, `gnome-extensions enable geminiaiubuntu@arda.com`.
-   - Super+C opens and focuses the window, Super+C again hides it.
-   - Super+Shift+C opens the quick question popup.
+   - Without the app: set a provider and key in the extension's Preferences; Super+C opens the compact chat and it answers.
+   - Super+Shift+C opens the quick question popup; with text selected it offers the actions.
+   - "Open in window" without the app shows the install dialog; with the app it continues the conversation in the window.
    - Right click on the top bar icon shows the menu; Preferences opens.
-   - Disable the extension: the app quits and the icon goes away.
-   - Without the app installed, the menu says it is missing and links to the install steps.
+   - Disable the extension: the icon and shortcuts go away.
    - Lock the screen and unlock: the extension comes back, the app was not killed.
 3. Check `journalctl -f -o cat /usr/bin/gnome-shell` for errors from the extension while doing the above.
 
@@ -53,17 +53,17 @@ The 24.04 and 26.04 zips contain the same code; only `shell-version` differs. `s
 
 Paste this into the upload's notes field (it answers the usual review questions up front):
 
-> The extension is the top bar part of a two-part project: a top bar icon, a compact chat drawn with St widgets, two keybindings and a small "run dialog" style popup built with the shell's own ModalDialog. It contains only `extension.js` and `prefs.js`, does not import Gtk, Gdk or Adw in the shell process, and starts no processes.
+> The extension works on its own: a top bar icon, a compact chat drawn with St widgets, two keybindings and a small "run dialog" style popup built with the shell's own ModalDialog. It does not import Gtk, Gdk or Adw in the shell process and starts no processes. `core/` holds the chat session and the provider clients (Gemini API, Anthropic API, or an OpenAI compatible server at a URL the user entered); they make HTTPS requests with libsoup, only to the provider the user picked and only when the user sends a message or opens Preferences (model list). API keys are stored with libsecret, or, if its typelib is missing, in `~/.local/share/ai-assistant/keys.json` with mode 0600. `core/settingsGroups.js` is used only by `prefs.js`. For GNOME 42-44 the zip contains the same `core/` converted to legacy imports.
 >
-> The chat itself is the separate "AI Assistant" app (GTK 4 / libadwaita, GJS, same repository and license), installed on its own from a .deb or an install script, as the description says. It is not in this zip. The extension talks to it only over D-Bus: `org.freedesktop.Application.ActivateAction` on `io.github.wwardaww.AIAssistant` (the app ships a D-Bus service file, so this starts it) and the app's `io.github.wwardaww.AIAssistant.Chat` interface for the compact chat. When the app is not installed, the extension shows a dialog with the install command and a link to the instructions; it never downloads or installs anything itself.
+> The optional full window is the separate "AI Assistant" app (GTK 4 / libadwaita, GJS, same repository and license), installed on its own from a .deb or an install script, as the description says. Its code is not in this zip. "Open in window" calls `org.freedesktop.Application.ActivateAction` on `io.github.wwardaww.AIAssistant` (the app ships a D-Bus service file, so this starts it) with the conversation. When the app is not installed, the extension shows a dialog with the install command and a link to the instructions; it never downloads or installs anything itself.
 >
 > The extension also places the app's chat window when it opens (floating at a height in percent of the screen, or a side panel at the right or left edge, as set in the app's Preferences), with `Meta.Window.move_resize_frame`, because apps cannot place their own windows on Wayland. It only touches that window.
 >
 > Clipboard use in the shell process (both in `extension.js`, both started by the user, both declared in the description): clicking a code block in the compact chat copies that code to the clipboard (`St.Clipboard.set_text`), and opening the quick question popup (Super+Shift+C or its menu item) reads the primary selection once (`St.Clipboard.get_text(PRIMARY)`) to offer actions on the selected text. Nothing is read in the background or stored.
 >
-> On disable the extension removes its keybindings, indicator and dialog, stops watching the bus name and asks the app to quit (except when the screen is locked, so a lock does not close the user's chat).
+> On disable the extension cancels a running request and removes its keybindings, indicator and dialogs. The compact chat's conversation is kept only in memory.
 >
-> For completeness, about the separate app: it makes network requests only to the provider the user picked (Google Gemini API, Anthropic API, or a local server URL the user entered). Keys are stored with libsecret. The clipboard is read only when the user pastes into the chat. Screenshots are requested through the XDG desktop portal only when the user asks for one.
+> For completeness, about the separate app: it makes network requests only to the provider the user picked, with the same keys as the extension. The clipboard is read only when the user pastes into the chat. Screenshots are requested through the XDG desktop portal only when the user asks for one.
 >
 > The optional "Claude Code" provider runs the user's own installed `claude` command line tool as a subprocess of the app (not of the shell), so the user can use their own login. The app never reads or stores those credentials.
 

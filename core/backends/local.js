@@ -8,7 +8,7 @@ import Gio from 'gi://Gio';
 
 import {HttpError, requestJson, streamSse} from '../http.js';
 import {getKey} from '../secrets.js';
-import {attachmentAsText, isImage} from '../attachments.js';
+import {attachmentAsText, isImage} from '../attachmentText.js';
 
 export const DEFAULT_URL = 'http://localhost:1234/v1';
 
