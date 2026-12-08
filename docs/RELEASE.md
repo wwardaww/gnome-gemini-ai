@@ -35,10 +35,17 @@ The 24.04 and 26.04 zips contain the same code; only `shell-version` differs. `s
 
 ## Before uploading
 
-0. Publish the app first, because the extension sends users there: `scripts/build.sh release` and attach all three files to a GitHub release (not a pre-release, so `releases/latest` points to it):
-   - `dist/ai-assistant_<version>_all.deb` (Ubuntu 22.04, 24.04, 26.04)
-   - `dist/ai-assistant-app.tar.gz` (used by the installer; keep this exact name)
-   - `dist/install.sh` (the `curl … | bash` one-liner; keep this exact name)
+0. Publish the app first, because the extension sends users there. CI does this on every push to `main` (the `release` job in `.github/workflows/ci.yml`, which runs `scripts/publish-release.sh` after the checks pass). It publishes a GitHub release marked latest (not a pre-release, so `releases/latest` points to it) with:
+   - `install.sh` (the `curl … | bash` one-liner; keep this exact name)
+   - `ai-assistant-app.tar.gz` (used by the installer; keep this exact name)
+   - `ai-assistant_<version>_all.deb` (Ubuntu 22.04, 24.04, 26.04)
+   - the three `ai-assistant-ubuntu-*.zip` files above
+
+   The version is `VERSION` in `app/config.js`; both `metadata.json` files must have the same `version-name`, or the job fails. The tag drops a trailing `.0`, like the older releases: `3.0.0` is tag `3.0`, `3.1.0` is `3.1`, `3.0.1` is `3.0.1`.
+   - **New version:** bump `VERSION` and both `version-name`s, and add a `## <version>` section to `CHANGES.md`. The merge creates a new release at that commit with that section and the install instructions as its text.
+   - **Same version:** the merge refreshes the existing release. Its tag moves to the new commit and the assets are replaced; the release text you wrote on GitHub is kept.
+
+   To try it without publishing: `scripts/build.sh ubuntu release && scripts/publish-release.sh --dry-run`.
 1. `npx eslint .`, `gjs -m tests/run.js`, `python3 scripts/sync-legacy.py --check` (CI runs these).
 2. Install the app (`sudo apt install ./dist/ai-assistant_*_all.deb`), then each zip on a real session and click through: `gnome-extensions install --force dist/<zip>`, log out and in, `gnome-extensions enable geminiaiubuntu@arda.com`.
    - Without the app: set a provider and key in the extension's Preferences; Super+C opens the compact chat and it answers.
@@ -69,5 +76,5 @@ Paste this into the upload's notes field (it answers the usual review questions 
 
 ## After uploading
 
-- Update the GitHub release with the .deb, both zips and the `CHANGES.md` entry.
+- The GitHub release already has the files (see step 0). Edit its text on GitHub if you want more than the `CHANGES.md` section.
 - Optional: rename the GitHub repository to `gnome-desktop-ai-assistant` (GitHub redirects the old URL; never create a new repo with the old name). Then update `url` in both `metadata.json` files and `PROJECT_URL` in `app/config.js`.
