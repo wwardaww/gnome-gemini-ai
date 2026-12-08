@@ -35,12 +35,14 @@ The 24.04 and 26.04 zips contain the same code; only `shell-version` differs. `s
 
 ## Before uploading
 
+0. Publish the app first: `scripts/build.sh deb` and attach `dist/ai-assistant_<version>_all.deb` to a GitHub release, because the extension's "How to install…" link points users to it.
 1. `npx eslint .`, `gjs -m tests/run.js`, `python3 scripts/sync-legacy.py --check` (CI runs these).
-2. Install each zip on a real session and click through: `gnome-extensions install --force dist/<zip>`, log out and in, `gnome-extensions enable geminiaiubuntu@arda.com`.
+2. Install the app (`sudo apt install ./dist/ai-assistant_*_all.deb`), then each zip on a real session and click through: `gnome-extensions install --force dist/<zip>`, log out and in, `gnome-extensions enable geminiaiubuntu@arda.com`.
    - Super+C opens and focuses the window, Super+C again hides it.
    - Super+Shift+C opens the quick question popup.
    - Right click on the top bar icon shows the menu; Preferences opens.
    - Disable the extension: the app quits and the icon goes away.
+   - Without the app installed, the menu says it is missing and links to the install steps.
    - Lock the screen and unlock: the extension comes back, the app was not killed.
 3. Check `journalctl -f -o cat /usr/bin/gnome-shell` for errors from the extension while doing the above.
 
@@ -48,19 +50,19 @@ The 24.04 and 26.04 zips contain the same code; only `shell-version` differs. `s
 
 Paste this into the upload's notes field (it answers the usual review questions up front):
 
-> The extension itself is a thin launcher: a top bar icon, two keybindings and a small "run dialog" style popup built with the shell's own ModalDialog. It does not import Gtk, Gdk or Adw in the shell process.
+> The extension is the top bar part of a two-part project: a top bar icon, a compact chat drawn with St widgets, two keybindings and a small "run dialog" style popup built with the shell's own ModalDialog. It contains only `extension.js` and `prefs.js`, does not import Gtk, Gdk or Adw in the shell process, and starts no processes.
 >
-> The chat window is a separate GTK 4 / libadwaita application written in GJS, bundled in `app/` under the same license (GPL-2.0-or-later). The extension starts it with `gjs -m app/main.js` and talks to it over D-Bus (`org.freedesktop.Application.ActivateAction` and the app's own `io.github.wwardaww.AIAssistant.Chat` interface for the compact chat). That is why the files in `app/` are not imported by `extension.js` or `prefs.js`: they run in that separate process, never in gnome-shell. There are no binaries and no scripts in other languages.
+> The chat itself is the separate "AI Assistant" app (GTK 4 / libadwaita, GJS, same repository and license), installed on its own from a .deb or an install script, as the description says. It is not in this zip. The extension talks to it only over D-Bus: `org.freedesktop.Application.ActivateAction` on `io.github.wwardaww.AIAssistant` (the app ships a D-Bus service file, so this starts it) and the app's `io.github.wwardaww.AIAssistant.Chat` interface for the compact chat. When the app is not installed, the menu says so and links to the install instructions.
 >
 > Clipboard use in the shell process (both in `extension.js`, both started by the user, both declared in the description): clicking a code block in the compact chat copies that code to the clipboard (`St.Clipboard.set_text`), and opening the quick question popup (Super+Shift+C or its menu item) reads the primary selection once (`St.Clipboard.get_text(PRIMARY)`) to offer actions on the selected text. Nothing is read in the background or stored.
 >
 > On disable the extension removes its keybindings, indicator and dialog, stops watching the bus name and asks the app to quit (except when the screen is locked, so a lock does not close the user's chat).
 >
-> The app makes network requests only to the provider the user picked (Google Gemini API, Anthropic API, or a local server URL the user entered). Keys are stored with libsecret. The clipboard is read only when the user pastes into the chat. Screenshots are requested through the XDG desktop portal only when the user asks for one.
+> For completeness, about the separate app: it makes network requests only to the provider the user picked (Google Gemini API, Anthropic API, or a local server URL the user entered). Keys are stored with libsecret. The clipboard is read only when the user pastes into the chat. Screenshots are requested through the XDG desktop portal only when the user asks for one.
 >
 > The optional "Claude Code" provider runs the user's own installed `claude` command line tool as a subprocess of the app (not of the shell), so the user can use their own login. The app never reads or stores those credentials.
 
 ## After uploading
 
-- Update the GitHub release with both zips and the `CHANGES.md` entry.
+- Update the GitHub release with the .deb, both zips and the `CHANGES.md` entry.
 - Optional: rename the GitHub repository to `gnome-desktop-ai-assistant` (GitHub redirects the old URL; never create a new repo with the old name). Then update `url` in both `metadata.json` files and `PROJECT_URL` in `app/config.js`.

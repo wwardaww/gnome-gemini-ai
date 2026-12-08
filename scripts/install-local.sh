@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
-# Build and install the right zip for this machine's GNOME Shell, for testing.
+# Install the chat app (for this user, ~/.local) and the right extension zip
+# for this machine's GNOME Shell, for testing from a checkout.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+"$ROOT/scripts/install-app.sh"
 major="$(gnome-shell --version | grep -oE '[0-9]+' | head -1)"
 target=modern
 if (( major < 45 )); then target=legacy; fi

@@ -8,6 +8,12 @@
 #        dist/ai-assistant-ubuntu-22.04-gnome-42-44.zip
 #        dist/ai-assistant-ubuntu-24.04-gnome-45-49.zip
 #        dist/ai-assistant-ubuntu-26.04-gnome-50.zip
+#   scripts/build.sh deb        -> dist/ai-assistant_<version>_all.deb, the chat
+#                                  app for Ubuntu 22.04, 24.04 and 26.04
+#
+# The zips hold only the GNOME Shell extension. The chat app is a separate
+# package (scripts/install-app.sh, or the .deb) that the extension starts
+# over D-Bus.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -28,7 +34,7 @@ stage() {
     esac
     out="$DIST/stage-$target"
     rm -rf "$out"
-    mkdir -p "$out/app/backends" "$out/schemas" "$out/data" "$out/locale"
+    mkdir -p "$out/schemas" "$out/data/icons/hicolor/scalable/apps" "$out/locale"
 
     cp "$src/extension.js" "$src/prefs.js" "$src/metadata.json" "$out/"
     if [[ -n "$versions" ]]; then
@@ -46,13 +52,10 @@ open(path, 'w').write(json.dumps(meta, indent=2, ensure_ascii=False) + '\n')
 PY
     fi
     cp "$ROOT/LICENSE" "$out/"
-    cp "$ROOT"/app/*.js "$ROOT"/app/*.css "$out/app/"
-    cp "$ROOT"/app/backends/*.js "$out/app/backends/"
-    rm -f "$out/app/backends/fake.js"   # development only
-    cp -r "$ROOT/data/icons" "$out/data/"
+    # Only the top bar icon; the app has its own icons.
+    cp "$ROOT/data/icons/hicolor/scalable/apps/ai-assistant-symbolic.svg" "$out/data/icons/hicolor/scalable/apps/"
     cp "$ROOT"/schemas/*.gschema.xml "$out/schemas/"
-    # GNOME 42-44 still needs the compiled schema in the zip; 45+ does not
-    # (the app compiles its own copy if it is missing).
+    # GNOME 42-44 still needs the compiled schema in the zip; 45+ does not.
     if [[ "$src" == "$ROOT/extension/legacy" ]]; then
         glib-compile-schemas "$out/schemas"
     fi
@@ -71,8 +74,46 @@ PY
     echo "built dist/$name.zip"
 }
 
+# The chat app as a Debian package (architecture independent, plain GJS).
+build_deb() {
+    local version stage deb
+    version="$(sed -n "s/^export const VERSION = '\(.*\)';/\1/p" "$ROOT/app/config.js")"
+    stage="$DIST/stage-deb"
+    deb="$DIST/ai-assistant_${version}_all.deb"
+    rm -rf "$stage"
+    "$ROOT/scripts/install-app.sh" --prefix /usr --destdir "$stage" >/dev/null
+    mkdir -p "$stage/DEBIAN" "$stage/usr/share/doc/ai-assistant"
+    cp "$ROOT/LICENSE" "$stage/usr/share/doc/ai-assistant/copyright"
+    cat > "$stage/DEBIAN/control" <<CONTROL
+Package: ai-assistant
+Version: $version
+Architecture: all
+Maintainer: wwardaww <https://github.com/wwardaww>
+Section: gnome
+Priority: optional
+Homepage: https://github.com/wwardaww/gnome-gemini-ai
+Depends: gjs (>= 1.72), gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-soup-3.0 | gir1.2-soup-2.4
+Recommends: gir1.2-secret-1, xdg-desktop-portal-gnome
+Suggests: gnome-shell-extension-manager
+Installed-Size: $(du -sk "$stage/usr" | cut -f1)
+Description: AI assistant for the GNOME desktop
+ A native GTK 4 / libadwaita chat app for Gemini, Claude (API or your own
+ Claude Code) and local models through LM Studio, Ollama or any OpenAI
+ compatible server. Used by the "AI Assistant" GNOME Shell extension for
+ its top bar chat, and usable on its own.
+CONTROL
+    find "$stage" -type d -exec chmod 755 {} +
+    find "$stage/usr" -type f -exec chmod 644 {} +
+    chmod 755 "$stage/usr/bin/ai-assistant"
+    mkdir -p "$DIST"
+    dpkg-deb --root-owner-group --build "$stage" "$deb" >/dev/null
+    echo "built ${deb#"$ROOT/"}"
+}
+
 for t in "${TARGETS[@]}"; do
-    if [[ "$t" == ubuntu ]]; then
+    if [[ "$t" == deb ]]; then
+        build_deb
+    elif [[ "$t" == ubuntu ]]; then
         stage ubuntu22; stage ubuntu24; stage ubuntu26
     else
         stage "$t"

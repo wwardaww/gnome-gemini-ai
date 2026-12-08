@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 13:41+0000\n"
+"POT-Creation-Date: 2026-12-08 17:32+0000\n"
 "PO-Revision-Date: 2026-12-04 22:10+0000\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: Turkish\n"
@@ -21,7 +21,7 @@ msgstr ""
 msgid "No terminal found. Run “claude auth login” in a terminal."
 msgstr "Terminal bulunamadı. Bir terminalde “claude auth login” çalıştırın."
 
-#: app/application.js:258 app/application.js:266
+#: app/application.js:266 app/application.js:274
 msgid ""
 "An AI assistant for the GNOME desktop. Not affiliated with Google or "
 "Anthropic."
@@ -37,8 +37,8 @@ msgstr "Kaldır"
 msgid "Code"
 msgstr "Kod"
 
-#: app/messageView.js:75 extension/esm/extension.js:553
-#: extension/legacy/extension.js:552
+#: app/messageView.js:75 extension/esm/extension.js:601
+#: extension/legacy/extension.js:600
 msgid "Copy code"
 msgstr "Kodu kopyala"
 
@@ -46,36 +46,36 @@ msgstr "Kodu kopyala"
 msgid "Copy answer"
 msgstr "Cevabı kopyala"
 
-#: app/preferences.js:35 app/window.js:112 extension/esm/extension.js:399
-#: extension/esm/extension.js:665 extension/legacy/extension.js:398
-#: extension/legacy/extension.js:664
+#: app/preferences.js:36 app/window.js:112 extension/esm/extension.js:447
+#: extension/esm/extension.js:726 extension/legacy/extension.js:446
+#: extension/legacy/extension.js:725
 msgid "Preferences"
 msgstr "Tercihler"
 
-#: app/preferences.js:44
+#: app/preferences.js:45
 msgid "General"
 msgstr "Genel"
 
-#: app/preferences.js:49
+#: app/preferences.js:50
 msgid "Gemini"
 msgstr "Gemini"
 
-#: app/preferences.js:50
+#: app/preferences.js:51
 msgid ""
 "Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey."
 msgstr ""
 "Kendi Gemini API anahtarınızı kullanır. aistudio.google.com/apikey "
 "adresinden ücretsiz alabilirsiniz."
 
-#: app/preferences.js:53
+#: app/preferences.js:54
 msgid "Lets Gemini use Google Search for up-to-date answers"
 msgstr "Gemini güncel cevaplar için Google Arama’yı kullanabilir"
 
-#: app/preferences.js:58
+#: app/preferences.js:59
 msgid "Claude API"
 msgstr "Claude API"
 
-#: app/preferences.js:59
+#: app/preferences.js:60
 msgid ""
 "Uses your own Anthropic API key from platform.claude.com. Usage is billed to "
 "that key."
@@ -83,64 +83,64 @@ msgstr ""
 "platform.claude.com’dan aldığınız kendi Anthropic API anahtarınızı kullanır. "
 "Kullanım o anahtara faturalanır."
 
-#: app/preferences.js:62
+#: app/preferences.js:63
 msgid "Lets Claude search the web (billed per search)"
 msgstr "Claude internette arama yapabilir (arama başına ücretlendirilir)"
 
-#: app/preferences.js:89
+#: app/preferences.js:90
 msgid "Provider"
 msgstr "Sağlayıcı"
 
-#: app/preferences.js:90
+#: app/preferences.js:91
 msgid "Gemini (API key)"
 msgstr "Gemini (API anahtarı)"
 
-#: app/preferences.js:90
+#: app/preferences.js:91
 msgid "Claude API (API key)"
 msgstr "Claude API (API anahtarı)"
 
-#: app/preferences.js:90
+#: app/preferences.js:91
 msgid "Claude Code (your own login)"
 msgstr "Claude Code (kendi girişiniz)"
 
-#: app/preferences.js:90
+#: app/preferences.js:91
 msgid "Local model (LM Studio, Ollama…)"
 msgstr "Yerel model (LM Studio, Ollama…)"
 
-#: app/preferences.js:92
+#: app/preferences.js:93
 msgid "Talk to"
 msgstr "Konuşulacak"
 
-#: app/preferences.js:110 app/preferences.js:278
+#: app/preferences.js:111 app/preferences.js:279
 msgid "API key"
 msgstr "API anahtarı"
 
-#: app/preferences.js:115
+#: app/preferences.js:116
 msgid "Paste your API key"
 msgstr "API anahtarınızı yapıştırın"
 
-#: app/preferences.js:117 app/preferences.js:280 app/preferences.js:325
-#: app/preferences.js:398
+#: app/preferences.js:118 app/preferences.js:281 app/preferences.js:326
+#: app/preferences.js:399
 msgid "Save"
 msgstr "Kaydet"
 
-#: app/preferences.js:126 app/preferences.js:199 app/preferences.js:242
+#: app/preferences.js:127 app/preferences.js:200 app/preferences.js:243
 msgid "Model"
 msgstr "Model"
 
-#: app/preferences.js:155 app/preferences.js:290
+#: app/preferences.js:156 app/preferences.js:291
 msgid "API key saved"
 msgstr "API anahtarı kaydedildi"
 
-#: app/preferences.js:164
+#: app/preferences.js:165
 msgid "Search the web"
 msgstr "İnternette ara"
 
-#: app/preferences.js:171
+#: app/preferences.js:172
 msgid "Claude Code"
 msgstr "Claude Code"
 
-#: app/preferences.js:172
+#: app/preferences.js:173
 msgid ""
 "Runs your own Claude Code installation with your own Claude login (Pro, Max, "
 "Team, Enterprise or Console). This app never sees or stores your login. Not "
@@ -150,52 +150,52 @@ msgstr ""
 "Enterprise veya Console) çalıştırır. Bu uygulama girişinizi hiçbir zaman "
 "görmez ve saklamaz. Anthropic ile bağlantısı yoktur."
 
-#: app/preferences.js:175 app/preferences.js:235
+#: app/preferences.js:176 app/preferences.js:236
 msgid "Status"
 msgstr "Durum"
 
-#: app/preferences.js:175 app/preferences.js:235 app/preferences.js:261
+#: app/preferences.js:176 app/preferences.js:236 app/preferences.js:262
 msgid "Checking…"
 msgstr "Kontrol ediliyor…"
 
-#: app/preferences.js:176 app/window.js:477
+#: app/preferences.js:177 app/window.js:477
 msgid "Sign in"
 msgstr "Giriş yap"
 
-#: app/preferences.js:177 app/window.js:469
+#: app/preferences.js:178 app/window.js:469
 msgid "How to install"
 msgstr "Nasıl kurulur"
 
-#: app/preferences.js:178 app/preferences.js:236
+#: app/preferences.js:179 app/preferences.js:237
 msgid "Check again"
 msgstr "Tekrar kontrol et"
 
-#: app/preferences.js:189
+#: app/preferences.js:190
 msgid "Claude Code was not found"
 msgstr "Claude Code bulunamadı"
 
-#: app/preferences.js:191
+#: app/preferences.js:192
 #, javascript-format
 msgid "Installed (%s), not signed in"
 msgstr "Kurulu (%s), giriş yapılmamış"
 
-#: app/preferences.js:193
+#: app/preferences.js:194
 #, javascript-format
 msgid "Signed in (%s), version %s"
 msgstr "Giriş yapıldı (%s), sürüm %s"
 
-#: app/preferences.js:200
+#: app/preferences.js:201
 msgid ""
 "opus, sonnet, haiku or a full model id. Empty uses Claude Code’s default."
 msgstr ""
 "opus, sonnet, haiku veya tam model kimliği. Boş bırakılırsa Claude Code’un "
 "varsayılanı kullanılır."
 
-#: app/preferences.js:207
+#: app/preferences.js:208
 msgid "Allow editing files"
 msgstr "Dosya düzenlemeye izin ver"
 
-#: app/preferences.js:208
+#: app/preferences.js:209
 msgid ""
 "Off: Claude Code can only read files and search the web. On: it can also "
 "edit and create files. It never runs commands."
@@ -203,19 +203,19 @@ msgstr ""
 "Kapalı: Claude Code yalnızca dosya okuyabilir ve internette arama yapabilir. "
 "Açık: dosya düzenleyip oluşturabilir de. Hiçbir zaman komut çalıştırmaz."
 
-#: app/preferences.js:211
+#: app/preferences.js:212
 msgid "Path to claude"
 msgstr "claude yolu"
 
-#: app/preferences.js:212
+#: app/preferences.js:213
 msgid "Leave empty to find it automatically"
 msgstr "Otomatik bulmak için boş bırakın"
 
-#: app/preferences.js:225
+#: app/preferences.js:226
 msgid "Local model"
 msgstr "Yerel model"
 
-#: app/preferences.js:226
+#: app/preferences.js:227
 msgid ""
 "Talks to a model running on this computer through an OpenAI compatible "
 "server. In LM Studio, load a model and start the server in the Developer "
@@ -225,179 +225,186 @@ msgstr ""
 "konuşur. LM Studio'da bir model yükleyip Developer sekmesinden sunucuyu "
 "başlatın. Ollama da http://localhost:11434/v1 adresiyle çalışır."
 
-#: app/preferences.js:229
+#: app/preferences.js:230
 msgid "Server address"
 msgstr "Sunucu adresi"
 
-#: app/preferences.js:240
+#: app/preferences.js:241
 msgid "Automatic (first model the server lists)"
 msgstr "Otomatik (sunucunun listelediği ilk model)"
 
-#: app/preferences.js:266
+#: app/preferences.js:267
 #, javascript-format
 msgid "Connected, %d models available"
 msgstr "Bağlandı, %d model mevcut"
 
-#: app/preferences.js:267
+#: app/preferences.js:268
 msgid ""
 "Connected, but no models are available. Download or load one in LM Studio."
 msgstr ""
 "Bağlandı ama hiç model yok. LM Studio'da bir model indirin ya da yükleyin."
 
-#: app/preferences.js:270
+#: app/preferences.js:271
 msgid "Not running. Start the server in LM Studio or Ollama."
 msgstr "Çalışmıyor. LM Studio ya da Ollama'da sunucuyu başlatın."
 
-#: app/preferences.js:278
+#: app/preferences.js:279
 msgid "Optional, only if your server needs one"
 msgstr "İsteğe bağlı, sadece sunucunuz istiyorsa"
 
-#: app/preferences.js:303
+#: app/preferences.js:304
 msgid "System prompt"
 msgstr "Sistem istemi"
 
-#: app/preferences.js:304
+#: app/preferences.js:305
 msgid ""
 "Instructions sent with every conversation. Leave empty to use the default."
 msgstr ""
 "Her konuşmayla gönderilen talimatlar. Varsayılanı kullanmak için boş bırakın."
 
-#: app/preferences.js:324 app/preferences.js:397 app/preferences.js:443
+#: app/preferences.js:325 app/preferences.js:398 app/preferences.js:444
 msgid "Reset to default"
 msgstr "Varsayılana dön"
 
-#: app/preferences.js:333
+#: app/preferences.js:334
 msgid "System prompt saved"
 msgstr "Sistem istemi kaydedildi"
 
-#: app/preferences.js:338
+#: app/preferences.js:339
 msgid "System prompt reset"
 msgstr "Sistem istemi sıfırlandı"
 
-#: app/preferences.js:344
+#: app/preferences.js:345
 msgid "Appearance"
 msgstr "Görünüm"
 
-#: app/preferences.js:346
+#: app/preferences.js:347
 msgid "Use the colours of my GTK theme"
 msgstr "GTK temamın renklerini kullan"
 
-#: app/preferences.js:348
+#: app/preferences.js:349
 #, javascript-format
 msgid "Your theme (%s) is already supported by the window"
 msgstr "Temanız (%s) pencere tarafından zaten destekleniyor"
 
-#: app/preferences.js:349
+#: app/preferences.js:350
 #, javascript-format
 msgid ""
 "Reads the colours of “%s” for the window. The compact chat always uses the "
 "shell theme."
-msgstr "Pencere için “%s” temasının renklerini okur. Kompakt sohbet her zaman kabuk temasını kullanır."
+msgstr ""
+"Pencere için “%s” temasının renklerini okur. Kompakt sohbet her zaman kabuk "
+"temasını kullanır."
 
-#: app/preferences.js:352
+#: app/preferences.js:353
 msgid "Background opacity"
 msgstr "Arka plan opaklığı"
 
-#: app/preferences.js:353
+#: app/preferences.js:354
 msgid ""
 "In percent. Lower values make the compact chat and the window see-through"
 msgstr "Yüzde olarak. Düşük değerler kompakt sohbeti ve pencereyi saydam yapar"
 
-#: app/preferences.js:367
+#: app/preferences.js:368
 msgid "Blur behind the compact chat"
 msgstr "Kompakt sohbetin arkasını bulanıklaştır"
 
-#: app/preferences.js:368
+#: app/preferences.js:369
 msgid ""
 "Only for the compact chat when it is see-through. Apps cannot blur behind "
 "their own window on Wayland."
-msgstr "Yalnızca saydam olduğunda kompakt sohbet için. Wayland'de uygulamalar kendi pencerelerinin arkasını bulanıklaştıramaz."
+msgstr ""
+"Yalnızca saydam olduğunda kompakt sohbet için. Wayland'de uygulamalar kendi "
+"pencerelerinin arkasını bulanıklaştıramaz."
 
-#: app/preferences.js:376
+#: app/preferences.js:377
 msgid "Actions for selected text"
 msgstr "Seçili metin için eylemler"
 
-#: app/preferences.js:377
+#: app/preferences.js:378
 msgid ""
 "Select text in any app and press Super+Shift+C: these buttons send the "
 "selection with the instruction. One per line, as “Label: instruction”."
-msgstr "Herhangi bir uygulamada metin seçip Super+Shift+C'ye basın: bu düğmeler seçimi talimatla birlikte gönderir. Her satıra bir tane, “Etiket: talimat” biçiminde."
+msgstr ""
+"Herhangi bir uygulamada metin seçip Super+Shift+C'ye basın: bu düğmeler "
+"seçimi talimatla birlikte gönderir. Her satıra bir tane, “Etiket: talimat” "
+"biçiminde."
 
-#: app/preferences.js:406
+#: app/preferences.js:407
 msgid "Actions saved"
 msgstr "Eylemler kaydedildi"
 
-#: app/preferences.js:416
+#: app/preferences.js:417
 msgid "Behaviour"
 msgstr "Davranış"
 
-#: app/preferences.js:417
+#: app/preferences.js:418
 msgid "Show icon in the top bar"
 msgstr "Üst çubukta simgeyi göster"
 
-#: app/preferences.js:418
+#: app/preferences.js:419
 msgid "Compact chat under the top bar icon"
 msgstr "Üst çubuk ikonunun altında kompakt sohbet"
 
-#: app/preferences.js:419
+#: app/preferences.js:420
 msgid "Off: the icon and Super+C open the full window instead"
 msgstr "Kapalıyken ikon ve Super+C tam pencereyi açar"
 
-#: app/preferences.js:420
+#: app/preferences.js:421
 msgid "Keep running in the background"
 msgstr "Arka planda çalışmaya devam et"
 
-#: app/preferences.js:421
+#: app/preferences.js:422
 msgid "Closing the window only hides it, so it opens instantly next time"
 msgstr ""
 "Pencereyi kapatmak onu yalnızca gizler, böylece bir dahaki sefere anında "
 "açılır"
 
-#: app/preferences.js:423
+#: app/preferences.js:424
 msgid "Open or hide the assistant"
 msgstr "Asistanı aç ya da gizle"
 
-#: app/preferences.js:424
+#: app/preferences.js:425
 msgid "Quick question popup"
 msgstr "Hızlı soru penceresi"
 
-#: app/preferences.js:431
+#: app/preferences.js:432
 msgid "Disabled"
 msgstr "Kapalı"
 
-#: app/preferences.js:467
+#: app/preferences.js:468
 msgid "Press the new shortcut"
 msgstr "Yeni kısayola basın"
 
-#: app/preferences.js:468
+#: app/preferences.js:469
 msgid "Press Esc to cancel or Backspace to disable the shortcut."
 msgstr "İptal için Esc'ye, kısayolu kapatmak için Backspace'e basın."
 
-#: app/preferences.js:494
+#: app/preferences.js:495
 msgid "Use at least one modifier such as Super, Ctrl or Alt."
 msgstr "En az bir değiştirici tuş kullanın: Super, Ctrl ya da Alt."
 
-#: app/preferences.js:506
+#: app/preferences.js:507
 msgid "Conversations"
 msgstr "Konuşmalar"
 
-#: app/preferences.js:507
+#: app/preferences.js:508
 msgid "Save conversations"
 msgstr "Konuşmaları kaydet"
 
-#: app/preferences.js:508
+#: app/preferences.js:509
 msgid "Stored only on this computer"
 msgstr "Yalnızca bu bilgisayarda saklanır"
 
-#: app/preferences.js:510
+#: app/preferences.js:511
 msgid "Delete all saved conversations"
 msgstr "Kayıtlı tüm konuşmaları sil"
 
-#: app/preferences.js:512 app/window.js:582
+#: app/preferences.js:513 app/window.js:582
 msgid "Delete"
 msgstr "Sil"
 
-#: app/preferences.js:518
+#: app/preferences.js:519
 msgid "All conversations deleted"
 msgstr "Tüm konuşmalar silindi"
 
@@ -405,9 +412,9 @@ msgstr "Tüm konuşmalar silindi"
 msgid "Local"
 msgstr "Yerel"
 
-#: app/window.js:86 extension/esm/extension.js:398
-#: extension/esm/extension.js:663 extension/legacy/extension.js:397
-#: extension/legacy/extension.js:662
+#: app/window.js:86 extension/esm/extension.js:446
+#: extension/esm/extension.js:724 extension/legacy/extension.js:445
+#: extension/legacy/extension.js:723
 msgid "New conversation"
 msgstr "Yeni konuşma"
 
@@ -538,8 +545,8 @@ msgstr "Henüz kayıtlı konuşma yok"
 msgid "Untitled"
 msgstr "Adsız"
 
-#: app/window.js:614 extension/esm/extension.js:395
-#: extension/legacy/extension.js:394
+#: app/window.js:614 extension/esm/extension.js:443
+#: extension/legacy/extension.js:442
 msgid "Stop"
 msgstr "Durdur"
 
@@ -632,56 +639,45 @@ msgstr "Bir web sayfası açılıyor…"
 msgid "Working…"
 msgstr "Çalışıyor…"
 
-#: extension/esm/extension.js:169 extension/esm/extension.js:184
-#: extension/esm/extension.js:612 extension/esm/prefs.js:21
-#: extension/legacy/extension.js:168 extension/legacy/extension.js:183
-#: extension/legacy/extension.js:611 extension/legacy/prefs.js:24
-msgid "AI Assistant"
-msgstr "AI Assistant"
-
-#: extension/esm/extension.js:169 extension/legacy/extension.js:168
-msgid "Could not find “gjs”. Please install the gjs package."
-msgstr "“gjs” bulunamadı. Lütfen gjs paketini kurun."
-
-#: extension/esm/extension.js:206 extension/legacy/extension.js:205
+#: extension/esm/extension.js:246 extension/legacy/extension.js:245
 msgid "Quick Question"
 msgstr "Hızlı Soru"
 
-#: extension/esm/extension.js:211 extension/legacy/extension.js:210
+#: extension/esm/extension.js:251 extension/legacy/extension.js:250
 msgid "What should I do with the selected text?"
 msgstr "Seçili metinle ne yapayım?"
 
-#: extension/esm/extension.js:211 extension/esm/extension.js:386
-#: extension/legacy/extension.js:210 extension/legacy/extension.js:385
+#: extension/esm/extension.js:251 extension/esm/extension.js:434
+#: extension/legacy/extension.js:250 extension/legacy/extension.js:433
 msgid "Ask anything…"
 msgstr "Ne istersen sor…"
 
-#: extension/esm/extension.js:224 extension/legacy/extension.js:223
+#: extension/esm/extension.js:264 extension/legacy/extension.js:263
 #, javascript-format
 msgid "Use the selected text: “%s”"
 msgstr "Seçili metni kullan: “%s”"
 
-#: extension/esm/extension.js:243 extension/legacy/extension.js:242
+#: extension/esm/extension.js:281 extension/legacy/extension.js:280
 msgid "Include a screenshot of my screen"
 msgstr "Ekranımın görüntüsünü ekle"
 
-#: extension/esm/extension.js:249 extension/legacy/extension.js:248
+#: extension/esm/extension.js:287 extension/legacy/extension.js:286
 msgid "Cancel"
 msgstr "İptal"
 
-#: extension/esm/extension.js:250 extension/legacy/extension.js:249
+#: extension/esm/extension.js:288 extension/legacy/extension.js:287
 msgid "Ask"
 msgstr "Sor"
 
-#: extension/esm/extension.js:400 extension/legacy/extension.js:399
+#: extension/esm/extension.js:448 extension/legacy/extension.js:447
 msgid "Open in window"
 msgstr "Pencerede aç"
 
-#: extension/esm/extension.js:472 extension/legacy/extension.js:471
+#: extension/esm/extension.js:520 extension/legacy/extension.js:519
 msgid "Starting…"
 msgstr "Başlatılıyor…"
 
-#: extension/esm/extension.js:528 extension/legacy/extension.js:527
+#: extension/esm/extension.js:576 extension/legacy/extension.js:575
 msgid ""
 "Ask anything. Press Enter to send. Use “Open in window” for files, images "
 "and screenshots."
@@ -689,33 +685,59 @@ msgstr ""
 "Ne istersen sor. Göndermek için Enter'a bas. Dosya, görsel ve ekran "
 "görüntüsü için “Pencerede aç”ı kullan."
 
-#: extension/esm/extension.js:536 extension/legacy/extension.js:535
+#: extension/esm/extension.js:584 extension/legacy/extension.js:583
 msgid "You"
 msgstr "Sen"
 
-#: extension/esm/extension.js:557 extension/legacy/extension.js:556
+#: extension/esm/extension.js:605 extension/legacy/extension.js:604
 msgid "Copied to the clipboard"
 msgstr "Panoya kopyalandı"
 
-#: extension/esm/extension.js:661 extension/legacy/extension.js:660
+#: extension/esm/extension.js:667 extension/esm/prefs.js:33
+#: extension/legacy/extension.js:666 extension/legacy/prefs.js:34
+msgid "AI Assistant"
+msgstr "AI Assistant"
+
+#: extension/esm/extension.js:722 extension/legacy/extension.js:721
 msgid "Open"
 msgstr "Aç"
 
-#: extension/esm/extension.js:662 extension/legacy/extension.js:661
+#: extension/esm/extension.js:723 extension/legacy/extension.js:722
 msgid "Quick question…"
 msgstr "Hızlı soru…"
 
-#: extension/esm/prefs.js:22 extension/legacy/prefs.js:25
-msgid ""
-"API keys, model, system prompt and everything else are set in the assistant "
-"itself."
-msgstr ""
-"API anahtarları, model, sistem istemi ve diğer her şey asistanın kendi "
-"ayarlarında."
+#: extension/esm/extension.js:733 extension/esm/extension.js:892
+#: extension/legacy/extension.js:732 extension/legacy/extension.js:896
+msgid "The AI Assistant app is not installed"
+msgstr "AI Assistant uygulaması kurulu değil"
 
-#: extension/esm/prefs.js:25 extension/legacy/prefs.js:28
+#: extension/esm/extension.js:734 extension/legacy/extension.js:733
+msgid ""
+"This extension is the top bar part. The chat itself runs in the AI Assistant "
+"app, which is installed separately."
+msgstr "Bu eklenti üst çubuk kısmıdır. Sohbetin kendisi ayrıca kurulan AI Assistant uygulamasında çalışır."
+
+#: extension/esm/extension.js:737 extension/legacy/extension.js:736
+msgid "How to install…"
+msgstr "Nasıl kurulur…"
+
+#: extension/esm/extension.js:893 extension/legacy/extension.js:897
+#, javascript-format
+msgid "Install it to use this extension: %s"
+msgstr "Bu eklentiyi kullanmak için uygulamayı kurun: %s"
+
+#: extension/esm/prefs.js:34 extension/legacy/prefs.js:35
+msgid ""
+"API keys, model, system prompt and everything else are set in the AI "
+"Assistant app, which is installed separately."
+msgstr "API anahtarları, model, sistem istemi ve diğer her şey ayrıca kurulan AI Assistant uygulamasında ayarlanır."
+
+#: extension/esm/prefs.js:37 extension/legacy/prefs.js:38
 msgid "Open assistant settings"
 msgstr "Asistan ayarlarını aç"
+
+#~ msgid "Could not find “gjs”. Please install the gjs package."
+#~ msgstr "“gjs” bulunamadı. Lütfen gjs paketini kurun."
 
 #~ msgid "Desktop AI Assistant"
 #~ msgstr "Desktop AI Assistant"

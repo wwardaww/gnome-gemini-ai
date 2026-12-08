@@ -12,8 +12,8 @@ export const SETTINGS_SCHEMA = 'org.gnome.shell.extensions.geminiaiubuntu';
 export const VERSION = '3.0.0';
 export const PROJECT_URL = 'https://github.com/wwardaww/gnome-gemini-ai';
 
-// Root of the installed extension (the folder that holds metadata.json).
-// The app lives in <root>/app/, so the root is one level up from this file.
+// Root of the installed app (share/ai-assistant, or the source checkout).
+// The code lives in <root>/app/, so the root is one level up from this file.
 export const ROOT_DIR = GLib.path_get_dirname(
     GLib.path_get_dirname(GLib.filename_from_uri(import.meta.url)[0]));
 
@@ -32,8 +32,8 @@ export const DEFAULT_SYSTEM_PROMPT = [
 ].join(' ');
 
 /**
- * Load the extension's GSettings even though the app is not installed
- * system-wide: look in <root>/schemas first, then the default source.
+ * Load the settings the app shares with the extension (same schema id) from
+ * the app's own copy in <root>/schemas, then the default source.
  *
  * @returns {Gio.Settings}
  */
@@ -68,9 +68,8 @@ function compiledIsFresh(dir) {
     return compiled >= 0 && compiled >= mtime(`${SETTINGS_SCHEMA}.gschema.xml`);
 }
 
-// GNOME 44+ installs extensions without a compiled schema. The shell
-// handles that for itself, but this app is a separate process, so compile a
-// private copy into the user's cache dir when needed.
+// A source checkout has no (or a stale) compiled schema and may not be
+// writable, so compile a private copy into the user's cache dir.
 function compileSchemasToCache(srcDir) {
     const target = GLib.build_filenamev([GLib.get_user_cache_dir(), 'ai-assistant', 'schemas']);
     try {

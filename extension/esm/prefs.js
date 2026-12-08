@@ -3,23 +3,35 @@
 
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
+import Gdk from 'gi://Gdk';
 import Gtk from 'gi://Gtk';
 import Adw from 'gi://Adw';
 
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
+const APP_ID = 'io.github.wwardaww.AIAssistant';
+const INSTALL_URL = 'https://github.com/wwardaww/gnome-gemini-ai#install';
+
 export default class AssistantPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
+        // The app is a separate, D-Bus activatable package: calling its
+        // "preferences" action starts it if needed.
         const openAppSettings = () => {
-            Gio.Subprocess.new(['gjs', '-m', GLib.build_filenamev([this.path, 'app', 'main.js']), '--preferences'],
-                Gio.SubprocessFlags.NONE);
-            window.close();
+            try {
+                Gio.DBus.session.call_sync(APP_ID, `/${APP_ID.replace(/\./g, '/')}`,
+                    'org.freedesktop.Application', 'ActivateAction',
+                    new GLib.Variant('(sava{sv})', ['preferences', [], {}]),
+                    null, Gio.DBusCallFlags.NONE, -1, null);
+                window.close();
+            } catch {
+                Gtk.show_uri(window, INSTALL_URL, Gdk.CURRENT_TIME);
+            }
         };
 
         const page = new Adw.PreferencesPage();
         const group = new Adw.PreferencesGroup({
             title: _('AI Assistant'),
-            description: _('API keys, model, system prompt and everything else are set in the assistant itself.'),
+            description: _('API keys, model, system prompt and everything else are set in the AI Assistant app, which is installed separately.'),
         });
         const button = new Gtk.Button({
             label: _('Open assistant settings'),

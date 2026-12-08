@@ -25,20 +25,29 @@ const SHOW_TIMEOUT_MS = 8000;
 const FOCUS_DELAY_MS = 150;
 const CHAT_PATH = `${OBJECT_PATH}/Chat`;
 const CHAT_IFACE = `${APP_ID}.Chat`;
+// The chat app is a separate package (see README, "Install").
+const INSTALL_URL = 'https://github.com/wwardaww/gnome-gemini-ai#install';
 
 function isAssistantWindow(win) {
     return win.get_gtk_application_id?.() === APP_ID || win.get_wm_class() === APP_ID;
 }
 
+// Talks to the AI Assistant app over D-Bus. The app is installed separately
+// and D-Bus activatable, so calling one of its actions starts it.
 class AppLauncher {
-    constructor(extensionPath) {
-        this._path = extensionPath;
+    constructor() {
         this._running = false;
+        // null until the bus has answered; treated as installed meanwhile.
+        this._installed = null;
         this.onAppeared = null;
         this.onVanished = null;
+        this.onInstalledChanged = null;
+        this.onMissing = null;
+        this.refreshInstalled();
         this._watchId = Gio.bus_watch_name(Gio.BusType.SESSION, APP_ID, Gio.BusNameWatcherFlags.NONE,
             () => {
                 this._running = true;
+                this._setInstalled(true);
                 this.onAppeared?.();
             },
             () => {
@@ -51,10 +60,59 @@ class AppLauncher {
         return this._running;
     }
 
+    get installed() {
+        return this._installed !== false;
+    }
+
+    _setInstalled(installed) {
+        if (this._installed === installed)
+            return;
+        this._installed = installed;
+        this.onInstalledChanged?.();
+    }
+
+    /** Ask the bus whether the app can be started (it may be installed later). */
+    refreshInstalled() {
+        // The bus reads new .service files on reload (or on the next start
+        // request), so reload first to notice an app installed just now.
+        Gio.DBus.session.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
+            'ReloadConfig', null, null, Gio.DBusCallFlags.NONE, -1, null,
+            (conn, res) => {
+                try {
+                    conn.call_finish(res);
+                } catch {
+                    // Not allowed on some buses; the list may then be older.
+                }
+                this._listActivatable();
+            });
+    }
+
+    _listActivatable() {
+        Gio.DBus.session.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
+            'ListActivatableNames', null, new GLib.VariantType('(as)'), Gio.DBusCallFlags.NONE, -1, null,
+            (conn, res) => {
+                try {
+                    const [names] = conn.call_finish(res).deepUnpack();
+                    this._setInstalled(this._running || names.includes(APP_ID));
+                } catch {
+                    // Keep the last known state; calling an action still works.
+                }
+            });
+    }
+
     /** Start the app without a window, for the compact view. */
     ensureRunning() {
-        if (!this._running)
-            this._spawn(['--background']);
+        if (this._running || !this.installed)
+            return;
+        Gio.DBus.session.call('org.freedesktop.DBus', '/org/freedesktop/DBus', 'org.freedesktop.DBus',
+            'StartServiceByName', new GLib.Variant('(su)', [APP_ID, 0]), null, Gio.DBusCallFlags.NONE, -1, null,
+            (conn, res) => {
+                try {
+                    conn.call_finish(res);
+                } catch (e) {
+                    this._failed(e);
+                }
+            });
     }
 
     destroy() {
@@ -87,23 +145,13 @@ class AppLauncher {
     /** Ask a question in a new conversation, starting the app if needed. */
     ask(text, withScreenshot) {
         this._waitForWindow();
-        if (this._running) {
-            this._callAction('ask', new GLib.Variant('(sb)', [text, withScreenshot]));
-        } else {
-            const args = ['--ask', text];
-            if (withScreenshot)
-                args.push('--with-screenshot');
-            this._spawn(args);
-        }
+        this._callAction('ask', new GLib.Variant('(sb)', [text, withScreenshot]));
     }
 
     /** Run an app action (show, new-chat, preferences), starting the app if needed. */
     run(action) {
         this._waitForWindow();
-        if (this._running)
-            this._callAction(action);
-        else
-            this._spawn(action === 'show' ? [] : [`--${action}`]);
+        this._callAction(action);
     }
 
     // On Wayland an app cannot raise itself without an activation token,
@@ -149,6 +197,8 @@ class AppLauncher {
         }
     }
 
+    // Calling an action of an app that is not running starts it (D-Bus
+    // activation), so there is nothing to spawn here.
     _callAction(name, parameter = null) {
         Gio.DBus.session.call(APP_ID, OBJECT_PATH, 'org.freedesktop.Application', 'ActivateAction',
             new GLib.Variant('(sava{sv})', [name, parameter ? [parameter] : [], {}]),
@@ -157,30 +207,20 @@ class AppLauncher {
                 try {
                     conn.call_finish(res);
                 } catch (e) {
-                    console.error(`AI Assistant: action ${name} failed: ${e.message}`);
+                    if (name !== 'quit')
+                        this._failed(e);
                 }
             });
     }
 
-    _spawn(args) {
-        const gjs = GLib.find_program_in_path('gjs');
-        if (!gjs) {
-            Main.notifyError(_('AI Assistant'), _('Could not find “gjs”. Please install the gjs package.'));
-            return;
-        }
-        try {
-            const proc = Gio.Subprocess.new(
-                [gjs, '-m', GLib.build_filenamev([this._path, 'app', 'main.js']), ...args],
-                Gio.SubprocessFlags.NONE);
-            proc.wait_async(null, (p, res) => {
-                try {
-                    p.wait_finish(res);
-                } catch (e) {
-                    console.error(`AI Assistant: app exited with error: ${e.message}`);
-                }
-            });
-        } catch (e) {
-            Main.notifyError(_('AI Assistant'), e.message);
+    _failed(error) {
+        if (error.matches(Gio.DBusError, Gio.DBusError.SERVICE_UNKNOWN) ||
+            Gio.DBusError.get_remote_error(error) === 'org.freedesktop.DBus.Error.ServiceUnknown') {
+            this._cancelWait();
+            this._setInstalled(false);
+            this.onMissing?.();
+        } else {
+            console.error(`AI Assistant: ${error.message}`);
         }
     }
 }
@@ -642,6 +682,8 @@ class Indicator extends PanelMenu.Button {
         this._compactId = this._settings.connect('changed::compact-mode', () => this._buildMenu());
         this._openStateId = this.menu.connect('open-state-changed', (_m, open) => {
             if (open) {
+                // Notice an app that was installed or removed meanwhile.
+                this._launcher.refreshInstalled();
                 this._applyLook();
                 this._view?.opened();
             }
@@ -655,6 +697,10 @@ class Indicator extends PanelMenu.Button {
     _buildMenu() {
         this.menu.removeAll();
         this._view = null;
+        if (!this._launcher.installed) {
+            this._buildInstallMenu();
+            return;
+        }
         if (this.compact) {
             const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
             this._view = new CompactView(this._launcher,
@@ -677,6 +723,30 @@ class Indicator extends PanelMenu.Button {
         this.menu.addAction(_('New conversation'), () => this._launcher.run('new-chat'));
         this.menu.addMenuItem(new PopupMenu.PopupSeparatorMenuItem());
         this.menu.addAction(_('Preferences'), () => this._launcher.run('preferences'));
+    }
+
+    // The chat app is a separate package; say so instead of failing silently.
+    _buildInstallMenu() {
+        const item = new PopupMenu.PopupBaseMenuItem({reactive: false, can_focus: false});
+        const box = vbox({style: 'spacing: 6px; max-width: 22em;'});
+        box.add_child(new St.Label({text: _('The AI Assistant app is not installed'), style: 'font-weight: bold;'}));
+        box.add_child(wrapLabel(_('This extension is the top bar part. The chat itself runs in the AI Assistant app, which is installed separately.')));
+        item.add_child(box);
+        this.menu.addMenuItem(item);
+        this.menu.addAction(_('How to install…'), () => {
+            try {
+                Gio.AppInfo.launch_default_for_uri(INSTALL_URL, null);
+            } catch {
+                Main.notify(_('The AI Assistant app is not installed'),
+                    _('Install it to use this extension: %s').replace('%s', INSTALL_URL));
+            }
+        });
+    }
+
+    installedChanged() {
+        this._buildMenu();
+        if (this.menu.isOpen)
+            this._view?.opened();
     }
 
     appAppeared() {
@@ -772,9 +842,11 @@ class AssistantExtension {
 
     enable() {
         this._settings = ExtensionUtils.getSettings();
-        this._launcher = new AppLauncher(this.path);
+        this._launcher = new AppLauncher();
         this._launcher.onAppeared = () => this._indicator?.appAppeared();
         this._launcher.onVanished = () => this._indicator?.appVanished();
+        this._launcher.onInstalledChanged = () => this._indicator?.installedChanged();
+        this._launcher.onMissing = () => this._appMissing();
 
         this._syncIndicator();
         this._indicatorChangedId = this._settings.connect('changed::show-indicator', () => this._syncIndicator());
@@ -797,6 +869,10 @@ class AssistantExtension {
     _quickAsk() {
         if (this._dialog || this._readingSelection)
             return;
+        if (!this._launcher.installed) {
+            this._appMissing();
+            return;
+        }
         // Offer the text selected in any app (the primary selection). It is
         // read only now, when the user opens the popup.
         this._readingSelection = true;
@@ -811,6 +887,15 @@ class AssistantExtension {
             });
             this._dialog.open();
         });
+    }
+
+    _appMissing() {
+        if (this._indicator) {
+            this._indicator.menu.open();
+            return;
+        }
+        Main.notify(_('The AI Assistant app is not installed'),
+            _('Install it to use this extension: %s').replace('%s', INSTALL_URL));
     }
 
     // Answer in the compact chat when it is in use, otherwise in the window
