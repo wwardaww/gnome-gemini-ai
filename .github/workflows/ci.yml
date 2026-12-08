@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   check:
@@ -49,3 +50,28 @@ jobs:
             dist/*.deb
             dist/*.tar.gz
             dist/install.sh
+
+  # Every push to main publishes the GitHub release (marked latest) with the
+  # files built above. See scripts/publish-release.sh for the version and tag
+  # rules. Uploading the zips to extensions.gnome.org stays manual.
+  release:
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: extension-zips-and-app
+          path: dist
+
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/publish-release.sh
