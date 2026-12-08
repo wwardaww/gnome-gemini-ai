@@ -479,8 +479,13 @@ class CompactView extends St.BoxLayout {
             this._scroll.add_actor(this._messages);
         this.add_child(this._scroll);
 
-        this._status = wrapLabel('', {opacity: 180, visible: false});
-        this.add_child(this._status);
+        // Status line: a warning icon (for errors) and the text.
+        this._statusBox = new St.BoxLayout({style: 'spacing: 6px;', x_expand: true, visible: false});
+        this._statusIcon = new St.Icon({icon_name: 'dialog-warning-symbolic', icon_size: 14, visible: false});
+        this._status = wrapLabel('', {opacity: 180});
+        this._statusBox.add_child(this._statusIcon);
+        this._statusBox.add_child(this._status);
+        this.add_child(this._statusBox);
 
         this._liveReply = null;
         this._session.observer = {onEvent: (name, args) => this._onEvent(name, args)};
@@ -509,7 +514,7 @@ class CompactView extends St.BoxLayout {
 
     _sendText(text) {
         this._setStatus('');
-        this._session.send(text).catch(e => this._setStatus(`⚠ ${GLib.markup_escape_text(e.message, -1)}`, 'error'));
+        this._session.send(text).catch(e => this._setStatus(GLib.markup_escape_text(e.message, -1), 'error'));
     }
 
     _onEvent(name, args) {
@@ -527,7 +532,7 @@ class CompactView extends St.BoxLayout {
             this._setBusy(args[0]);
             break;
         case 'Error':
-            this._setStatus(`⚠ ${GLib.markup_escape_text(args[0], -1)}`, 'error');
+            this._setStatus(GLib.markup_escape_text(args[0], -1), 'error');
             break;
         }
     }
@@ -594,7 +599,7 @@ class CompactView extends St.BoxLayout {
         }
         this._liveReply.destroy_all_children();
         if (!blocks.length)
-            this._liveReply.add_child(wrapLabel('…', {opacity: 160}));
+            this._liveReply.add_child(new St.Icon({icon_name: 'content-loading-symbolic', icon_size: 16, opacity: 160, x_align: Clutter.ActorAlign.START}));
         for (const [kind, markup] of blocks)
             this._liveReply.add_child(kind === 'code' ? this._codeActor(markup) : wrapLabel(markup));
         this._scrollToEnd();
@@ -612,7 +617,8 @@ class CompactView extends St.BoxLayout {
 
     _setStatus(markup, kind = 'info') {
         this._statusKind = kind;
-        this._status.visible = !!markup;
+        this._statusBox.visible = !!markup;
+        this._statusIcon.visible = kind === 'error';
         try {
             this._status.clutter_text.set_markup(markup);
         } catch {

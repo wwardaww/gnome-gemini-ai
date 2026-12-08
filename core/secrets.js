@@ -16,7 +16,7 @@ async function loadSecret() {
         return Secret;
     secretTried = true;
     try {
-        Secret = (await import('gi://Secret?version=1')).default;
+        Secret = (await import('gi://Secret')).default;
         schema = new Secret.Schema(APP_ID, Secret.SchemaFlags.NONE, {
             service: Secret.SchemaAttributeType.STRING,
         });

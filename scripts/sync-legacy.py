@@ -146,9 +146,10 @@ def convert_module(src, here):
     body = re.sub(r'^export (async )?function ', r'\1function ', body, flags=re.M)
     body = re.sub(r'^export class (\w+)', r'var \1 = class \1', body, flags=re.M)
     body = re.sub(r'^export \{[^}]*\};\n', '', body, flags=re.M)
-    uses_dynamic = 'gi://' in body
+    uses_dynamic = '?version=' in body
     body = re.sub(r"\(await import\('gi://(\w+)\?version=([\d.]+)'\)\)\.default",
                   r"legacyGi('\1', '\2')", body)
+    body = re.sub(r"\(await import\('gi://(\w+)'\)\)\.default", r"imports.gi.\1", body)
     if 'export ' in re.sub(r'//.*', '', body) or 'import(' in body:
         raise SystemExit(f'{here}: export/import left after conversion')
     # A class expression assigned to var needs a closing semicolon.

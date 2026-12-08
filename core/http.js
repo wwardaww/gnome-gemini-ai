@@ -1,24 +1,12 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Tiny HTTP helper over libsoup. Prefers Soup 3 and falls back to Soup 2.4,
-// because not every Ubuntu 22.04 install has the Soup 3 typelib.
+// Tiny HTTP helper over libsoup. GNOME Shell and the app use whichever
+// Soup the system has (3, or 2.4 on some Ubuntu 22.04 installs).
 
 import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
+import Soup from 'gi://Soup';
 
-let Soup = null;
-let soup3 = true;
-
-// Loaded lazily (no top-level await, so this also runs on older GJS).
-async function loadSoup() {
-    if (Soup)
-        return;
-    try {
-        Soup = (await import('gi://Soup?version=3.0')).default;
-    } catch {
-        Soup = (await import('gi://Soup?version=2.4')).default;
-        soup3 = false;
-    }
-}
+const soup3 = Soup.get_major_version() >= 3;
 
 let session = null;
 function getSession() {
@@ -28,6 +16,12 @@ function getSession() {
         session.user_agent = 'ai-assistant-gnome';
     }
     return session;
+}
+
+/** Cancel every request in flight and drop the session (on disable). */
+export function abortAll() {
+    session?.abort();
+    session = null;
 }
 
 export class HttpError extends Error {
@@ -115,7 +109,6 @@ async function readAll(stream, cancellable) {
  * @param {Gio.Cancellable} [opts.cancellable]
  */
 export async function requestJson(method, url, {headers, body, cancellable} = {}) {
-    await loadSoup();
     const message = buildMessage(method, url, headers, body);
     const input = await sendAsync(message, cancellable ?? null);
     const stream = new Gio.DataInputStream({base_stream: input, close_base_stream: true});
@@ -131,7 +124,6 @@ export async function requestJson(method, url, {headers, body, cancellable} = {}
  * for every `data:` line.
  */
 export async function streamSse(url, {headers, body, cancellable, onEvent}) {
-    await loadSoup();
     const message = buildMessage('POST', url, {...headers, Accept: 'text/event-stream'}, body);
     const input = await sendAsync(message, cancellable ?? null);
     const stream = new Gio.DataInputStream({base_stream: input, close_base_stream: true});
