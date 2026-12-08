@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 // Google Gemini API (generativelanguage.googleapis.com) with an API key.
 
-import {requestJson, streamSse} from '../http.js';
 import {getKey} from '../secrets.js';
 import {attachmentAsText, isImage, isPdf} from '../attachmentText.js';
 
@@ -48,6 +47,11 @@ export function chunkText(chunk) {
 }
 
 export class GeminiBackend {
+    /** @param {HttpClient} http */
+    constructor(http) {
+        this._http = http;
+    }
+
     get id() {
         return 'gemini';
     }
@@ -66,7 +70,7 @@ export class GeminiBackend {
     /** @returns {Promise<string[]>} model ids that support generateContent */
     async listModels(cancellable = null) {
         const key = await this._key();
-        const json = await requestJson('GET', `${API}/models?pageSize=1000`, {
+        const json = await this._http.requestJson('GET', `${API}/models?pageSize=1000`, {
             headers: {'x-goog-api-key': key},
             cancellable,
         });
@@ -93,7 +97,7 @@ export class GeminiBackend {
         const key = await this._key();
         let full = '';
         let blocked = null;
-        await streamSse(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+        await this._http.streamSse(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
             headers: {'x-goog-api-key': key},
             body: buildRequest({messages, systemPrompt, webSearch}),
             cancellable,

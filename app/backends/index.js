@@ -9,6 +9,7 @@ import {GeminiBackend} from '../../core/backends/gemini.js';
 import {AnthropicBackend} from '../../core/backends/anthropic.js';
 import {ClaudeCodeBackend} from './claudeCode.js';
 import {LocalBackend} from '../../core/backends/local.js';
+import {HttpClient} from '../../core/http.js';
 
 export const BACKEND_IDS = ['gemini', 'anthropic', 'claude-code', 'local'];
 
@@ -35,11 +36,12 @@ export class BackendRegistry {
                 this._fake = new m.FakeBackend();
             }).catch(logError);
         }
+        this._http = new HttpClient();
         this._backends = {
-            'gemini': new GeminiBackend(),
-            'anthropic': new AnthropicBackend(),
+            'gemini': new GeminiBackend(this._http),
+            'anthropic': new AnthropicBackend(this._http),
             'claude-code': new ClaudeCodeBackend(settings),
-            'local': new LocalBackend(settings),
+            'local': new LocalBackend(settings, this._http),
         };
     }
 
@@ -71,5 +73,6 @@ export class BackendRegistry {
 
     closeAll() {
         this._backends['claude-code'].closeAll();
+        this._http.destroy();
     }
 }

@@ -5,7 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
-"Report-Msgid-Bugs-To: https://github.com/wwardaww/gnome-gemini-ai/issues\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 19:19+0000\n"
 "PO-Revision-Date: 2026-12-08 18:40+0000\n"
 "Last-Translator: Claude Code (machine translation, corrections welcome)\n"
 "Language-Team: Korean\n"
@@ -17,13 +18,16 @@ msgstr ""
 
 #: app/application.js:174
 msgid "No terminal found. Run “claude auth login” in a terminal."
-msgstr "터미널을 찾을 수 없습니다. 터미널에서 “claude auth login”을 실행하세요."
+msgstr ""
+"터미널을 찾을 수 없습니다. 터미널에서 “claude auth login”을 실행하세요."
 
 #: app/application.js:267 app/application.js:275
 msgid ""
 "An AI assistant for the GNOME desktop. Not affiliated with Google or "
 "Anthropic."
-msgstr "GNOME 데스크톱용 AI 어시스턴트입니다. Google 또는 Anthropic과 관련이 없습니다."
+msgstr ""
+"GNOME 데스크톱용 AI 어시스턴트입니다. Google 또는 Anthropic과 관련이 없습니"
+"다."
 
 #: app/attachmentBar.js:68
 msgid "Remove"
@@ -33,7 +37,7 @@ msgstr "제거"
 msgid "Code"
 msgstr "코드"
 
-#: app/messageView.js:75 extension/esm/extension.js:564
+#: app/messageView.js:75 extension/ui/compactView.js:165
 msgid "Copy code"
 msgstr "코드 복사"
 
@@ -41,181 +45,189 @@ msgstr "코드 복사"
 msgid "Copy answer"
 msgstr "답변 복사"
 
-#: app/preferences.js:21 app/window.js:110 extension/esm/extension.js:444
-#: extension/esm/extension.js:682
+#: app/preferences.js:20 app/window.js:110 extension/ui/compactView.js:45
+#: extension/ui/indicator.js:84
 msgid "Preferences"
 msgstr "환경 설정"
 
-#: app/preferences.js:30 extension/esm/prefs.js:60
+#: app/preferences.js:29 prefs/page.js:69
 msgid "General"
 msgstr "일반"
 
-#: app/preferences.js:42
+#: app/preferences.js:41
 msgid "Keep running in the background"
 msgstr "백그라운드에서 계속 실행"
 
-#: app/preferences.js:43
+#: app/preferences.js:42
 msgid "Closing the window only hides it, so it opens instantly next time"
 msgstr "창을 닫으면 숨겨지기만 하므로 다음에 바로 열립니다"
 
-#: app/preferences.js:45
+#: app/preferences.js:44
 msgid "Use the colours of my GTK theme"
 msgstr "내 GTK 테마의 색상 사용"
 
-#: app/preferences.js:47
+#: app/preferences.js:46
 #, javascript-format
 msgid "Your theme (%s) is already supported by the window"
 msgstr "사용 중인 테마(%s)는 이미 창에서 지원됩니다"
 
-#: app/preferences.js:48
+#: app/preferences.js:47
 #, javascript-format
 msgid ""
 "Reads the colours of “%s” for the window. The compact chat always uses the "
 "shell theme."
 msgstr "창에 “%s”의 색상을 사용합니다. 간편 채팅은 항상 셸 테마를 사용합니다."
 
-#: app/preferences.js:62 extension/esm/prefs.js:55
+#: app/preferences.js:61 prefs/page.js:64
 msgid "Claude Code"
 msgstr "Claude Code"
 
-#: app/preferences.js:63
+#: app/preferences.js:62
 msgid ""
 "Runs your own Claude Code installation with your own Claude login (Pro, Max, "
 "Team, Enterprise or Console). This app never sees or stores your login. Not "
 "affiliated with Anthropic."
-msgstr "직접 설치한 Claude Code와 본인의 Claude 로그인(Pro, Max, Team, Enterprise 또는 Console)을 사용합니다. 이 앱은 로그인 정보를 보거나 저장하지 않습니다. Anthropic과 관련이 없습니다."
+msgstr ""
+"직접 설치한 Claude Code와 본인의 Claude 로그인(Pro, Max, Team, Enterprise 또"
+"는 Console)을 사용합니다. 이 앱은 로그인 정보를 보거나 저장하지 않습니다. "
+"Anthropic과 관련이 없습니다."
 
-#: app/preferences.js:66 core/settingsGroups.js:169
+#: app/preferences.js:65 prefs/settingsGroups.js:174
 msgid "Status"
 msgstr "상태"
 
-#: app/preferences.js:66 core/settingsGroups.js:169 core/settingsGroups.js:195
+#: app/preferences.js:65 prefs/settingsGroups.js:174
+#: prefs/settingsGroups.js:200
 msgid "Checking…"
 msgstr "확인 중…"
 
-#: app/preferences.js:67 app/window.js:475
+#: app/preferences.js:66 app/window.js:475
 msgid "Sign in"
 msgstr "로그인"
 
-#: app/preferences.js:68 app/window.js:467
+#: app/preferences.js:67 app/window.js:467
 msgid "How to install"
 msgstr "설치 방법"
 
-#: app/preferences.js:69 core/settingsGroups.js:170
+#: app/preferences.js:68 prefs/settingsGroups.js:175
 msgid "Check again"
 msgstr "다시 확인"
 
-#: app/preferences.js:80
+#: app/preferences.js:79
 msgid "Claude Code was not found"
 msgstr "Claude Code를 찾을 수 없습니다"
 
-#: app/preferences.js:82
+#: app/preferences.js:81
 #, javascript-format
 msgid "Installed (%s), not signed in"
 msgstr "설치됨(%s), 로그인 안 됨"
 
-#: app/preferences.js:84
+#: app/preferences.js:83
 #, javascript-format
 msgid "Signed in (%s), version %s"
 msgstr "로그인됨(%s), 버전 %s"
 
-#: app/preferences.js:90 core/settingsGroups.js:114 core/settingsGroups.js:176
+#: app/preferences.js:89 prefs/settingsGroups.js:118
+#: prefs/settingsGroups.js:181
 msgid "Model"
 msgstr "모델"
 
-#: app/preferences.js:91
+#: app/preferences.js:90
 msgid ""
 "opus, sonnet, haiku or a full model id. Empty uses Claude Code’s default."
-msgstr "opus, sonnet, haiku 또는 전체 모델 ID. 비워 두면 Claude Code 기본값을 사용합니다."
+msgstr ""
+"opus, sonnet, haiku 또는 전체 모델 ID. 비워 두면 Claude Code 기본값을 사용합"
+"니다."
 
-#: app/preferences.js:98
+#: app/preferences.js:97
 msgid "Allow editing files"
 msgstr "파일 편집 허용"
 
-#: app/preferences.js:99
+#: app/preferences.js:98
 msgid ""
 "Off: Claude Code can only read files and search the web. On: it can also "
 "edit and create files. It never runs commands."
-msgstr "끔: Claude Code는 파일 읽기와 웹 검색만 할 수 있습니다. 켬: 파일을 편집하고 만들 수도 있습니다. 명령은 절대 실행하지 않습니다."
+msgstr ""
+"끔: Claude Code는 파일 읽기와 웹 검색만 할 수 있습니다. 켬: 파일을 편집하고 "
+"만들 수도 있습니다. 명령은 절대 실행하지 않습니다."
 
-#: app/preferences.js:102
+#: app/preferences.js:101
 msgid "Path to claude"
 msgstr "claude 경로"
 
-#: app/preferences.js:103
+#: app/preferences.js:102
 msgid "Leave empty to find it automatically"
 msgstr "비워 두면 자동으로 찾습니다"
 
-#: app/preferences.js:117
+#: app/preferences.js:116
 msgid "Window"
 msgstr "창"
 
-#: app/preferences.js:118
+#: app/preferences.js:117
 msgid "The top bar extension places the window when it opens."
 msgstr "창이 열릴 때 상단 표시줄 확장 기능이 창을 배치합니다."
 
-#: app/preferences.js:122
+#: app/preferences.js:121
 msgid "Window style"
 msgstr "창 스타일"
 
-#: app/preferences.js:123
+#: app/preferences.js:122
 msgid "Floating window"
 msgstr "떠 있는 창"
 
-#: app/preferences.js:123
+#: app/preferences.js:122
 msgid "Side panel on the right"
 msgstr "오른쪽 사이드 패널"
 
-#: app/preferences.js:123
+#: app/preferences.js:122
 msgid "Side panel on the left"
 msgstr "왼쪽 사이드 패널"
 
-#: app/preferences.js:140
+#: app/preferences.js:139
 msgid "Window height"
 msgstr "창 높이"
 
-#: app/preferences.js:141
+#: app/preferences.js:140
 msgid "In percent of the screen height"
 msgstr "화면 높이에 대한 백분율"
 
-#: app/preferences.js:142
+#: app/preferences.js:141
 msgid "Side panel width"
 msgstr "사이드 패널 너비"
 
-#: app/preferences.js:143
+#: app/preferences.js:142
 msgid "In pixels"
 msgstr "픽셀 단위"
 
-#: app/preferences.js:156
+#: app/preferences.js:155
 msgid "Conversations"
 msgstr "대화"
 
-#: app/preferences.js:157
+#: app/preferences.js:156
 msgid "Save conversations"
 msgstr "대화 저장"
 
-#: app/preferences.js:158
+#: app/preferences.js:157
 msgid "Stored only on this computer"
 msgstr "이 컴퓨터에만 저장됩니다"
 
-#: app/preferences.js:160
+#: app/preferences.js:159
 msgid "Delete all saved conversations"
 msgstr "저장된 대화 모두 삭제"
 
-#: app/preferences.js:162 app/window.js:602
+#: app/preferences.js:161 app/window.js:602
 msgid "Delete"
 msgstr "삭제"
 
-#: app/preferences.js:168
+#: app/preferences.js:167
 msgid "All conversations deleted"
 msgstr "모든 대화를 삭제했습니다"
 
-#: app/window.js:22 core/chat.js:42
+#: app/window.js:22 core/chat.js:48
 msgid "Local"
 msgstr "로컬"
 
-#: app/window.js:84 extension/esm/extension.js:443
-#: extension/esm/extension.js:680
+#: app/window.js:84 extension/ui/compactView.js:44 extension/ui/indicator.js:82
 msgid "New conversation"
 msgstr "새 대화"
 
@@ -300,7 +312,9 @@ msgstr "Claude Code 설치"
 msgid ""
 "This option uses your own Claude Code installation and your own Claude "
 "login. Install Claude Code first, or pick another provider in Preferences."
-msgstr "이 옵션은 직접 설치한 Claude Code와 본인의 Claude 로그인을 사용합니다. 먼저 Claude Code를 설치하거나 환경 설정에서 다른 제공자를 선택하세요."
+msgstr ""
+"이 옵션은 직접 설치한 Claude Code와 본인의 Claude 로그인을 사용합니다. 먼저 "
+"Claude Code를 설치하거나 환경 설정에서 다른 제공자를 선택하세요."
 
 #: app/window.js:473
 msgid "Sign in to Claude Code"
@@ -310,7 +324,9 @@ msgstr "Claude Code에 로그인"
 msgid ""
 "Claude Code will open in a terminal and ask you to sign in with your Claude "
 "account in the browser. This app never sees your login."
-msgstr "Claude Code가 터미널에서 열리고 브라우저에서 Claude 계정으로 로그인하라고 요청합니다. 이 앱은 로그인 정보를 보지 않습니다."
+msgstr ""
+"Claude Code가 터미널에서 열리고 브라우저에서 Claude 계정으로 로그인하라고 요"
+"청합니다. 이 앱은 로그인 정보를 보지 않습니다."
 
 #: app/window.js:483
 msgid "Add your API key"
@@ -340,7 +356,7 @@ msgstr "아직 저장된 대화가 없습니다"
 msgid "Untitled"
 msgstr "제목 없음"
 
-#: app/window.js:634 extension/esm/extension.js:440
+#: app/window.js:634 extension/ui/compactView.js:41
 msgid "Stop"
 msgstr "중지"
 
@@ -352,42 +368,46 @@ msgstr "먼저 설정을 마치세요"
 msgid "Stopped."
 msgstr "중지했습니다."
 
-#: app/window.js:742 core/chat.js:57
+#: app/window.js:742 core/chat.js:63
 msgid "No API key set. Add one in Preferences."
 msgstr "API 키가 설정되지 않았습니다. 환경 설정에서 추가하세요."
 
 #: app/window.js:744
 msgid "Claude Code was not found. Install it, or set its path in Preferences."
-msgstr "Claude Code를 찾을 수 없습니다. 설치하거나 환경 설정에서 경로를 지정하세요."
+msgstr ""
+"Claude Code를 찾을 수 없습니다. 설치하거나 환경 설정에서 경로를 지정하세요."
 
 #: app/window.js:746
 msgid "Claude Code is not signed in. Use “Sign in” in Preferences."
-msgstr "Claude Code에 로그인되어 있지 않습니다. 환경 설정의 “로그인”을 사용하세요."
+msgstr ""
+"Claude Code에 로그인되어 있지 않습니다. 환경 설정의 “로그인”을 사용하세요."
 
-#: app/window.js:748 core/chat.js:61
+#: app/window.js:748 core/chat.js:67
 #, javascript-format
 msgid ""
 "Could not reach the local server at %s. Start the server in LM Studio "
 "(Developer tab) or Ollama, or check the address in Preferences."
-msgstr "%s의 로컬 서버에 연결할 수 없습니다. LM Studio(Developer 탭)나 Ollama에서 서버를 시작하거나 환경 설정에서 주소를 확인하세요."
+msgstr ""
+"%s의 로컬 서버에 연결할 수 없습니다. LM Studio(Developer 탭)나 Ollama에서 서"
+"버를 시작하거나 환경 설정에서 주소를 확인하세요."
 
-#: app/window.js:751 core/chat.js:64
+#: app/window.js:751 core/chat.js:70
 msgid "The model declined to answer this request."
 msgstr "모델이 이 요청에 대한 답변을 거부했습니다."
 
-#: app/window.js:754 core/chat.js:67
+#: app/window.js:754 core/chat.js:73
 msgid "the request was rejected. Check your API key and model in Preferences."
 msgstr "요청이 거부되었습니다. 환경 설정에서 API 키와 모델을 확인하세요."
 
-#: app/window.js:756 core/chat.js:69
+#: app/window.js:756 core/chat.js:75
 msgid "This model is not available. Pick another one in Preferences."
 msgstr "이 모델은 사용할 수 없습니다. 환경 설정에서 다른 모델을 선택하세요."
 
-#: app/window.js:758 core/chat.js:71
+#: app/window.js:758 core/chat.js:77
 msgid "Rate limit reached or service busy. Wait a moment and try again."
 msgstr "사용 한도에 도달했거나 서비스가 혼잡합니다. 잠시 후 다시 시도하세요."
 
-#: app/window.js:759 core/chat.js:72
+#: app/window.js:759 core/chat.js:78
 msgid "Something went wrong:"
 msgstr "문제가 발생했습니다:"
 
@@ -425,320 +445,347 @@ msgstr "웹 페이지 여는 중…"
 msgid "Working…"
 msgstr "작업 중…"
 
-#: core/chat.js:59
+#: core/chat.js:65
 msgid ""
 "Claude Code runs in the AI Assistant app. Use “Open in window”, or pick "
 "another provider in Preferences."
-msgstr "Claude Code는 AI Assistant 앱에서 실행됩니다. “창에서 열기”를 사용하거나 환경 설정에서 다른 제공자를 선택하세요."
+msgstr ""
+"Claude Code는 AI Assistant 앱에서 실행됩니다. “창에서 열기”를 사용하거나 환"
+"경 설정에서 다른 제공자를 선택하세요."
 
-#: core/settingsGroups.js:52
-msgid "Provider"
-msgstr "제공자"
-
-#: core/settingsGroups.js:53
-msgid "Gemini (API key)"
-msgstr "Gemini (API 키)"
-
-#: core/settingsGroups.js:53
-msgid "Claude API (API key)"
-msgstr "Claude API (API 키)"
-
-#: core/settingsGroups.js:53
-msgid "Claude Code (your own login)"
-msgstr "Claude Code (본인 로그인)"
-
-#: core/settingsGroups.js:53
-msgid "Local model (LM Studio, Ollama…)"
-msgstr "로컬 모델 (LM Studio, Ollama…)"
-
-#: core/settingsGroups.js:55
-msgid "Talk to"
-msgstr "대화 상대"
-
-#: core/settingsGroups.js:65
-msgid "Gemini"
-msgstr "Gemini"
-
-#: core/settingsGroups.js:66
-msgid ""
-"Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey."
-msgstr "본인의 Gemini API 키를 사용합니다. aistudio.google.com/apikey에서 무료로 받을 수 있습니다."
-
-#: core/settingsGroups.js:69
-msgid "Lets Gemini use Google Search for up-to-date answers"
-msgstr "Gemini가 최신 답변을 위해 Google 검색을 사용하도록 합니다"
-
-#: core/settingsGroups.js:74
-msgid "Claude API"
-msgstr "Claude API"
-
-#: core/settingsGroups.js:75
-msgid ""
-"Uses your own Anthropic API key from platform.claude.com. Usage is billed to "
-"that key."
-msgstr "platform.claude.com의 본인 Anthropic API 키를 사용합니다. 사용량은 해당 키로 청구됩니다."
-
-#: core/settingsGroups.js:78
-msgid "Lets Claude search the web (billed per search)"
-msgstr "Claude가 웹을 검색하도록 합니다 (검색당 요금 부과)"
-
-#: core/settingsGroups.js:98 core/settingsGroups.js:216
-msgid "API key"
-msgstr "API 키"
-
-#: core/settingsGroups.js:103
-msgid "Paste your API key"
-msgstr "API 키를 붙여넣으세요"
-
-#: core/settingsGroups.js:105 core/settingsGroups.js:218
-#: core/settingsGroups.js:260
-msgid "Save"
-msgstr "저장"
-
-#: core/settingsGroups.js:143 core/settingsGroups.js:228
-msgid "API key saved"
-msgstr "API 키를 저장했습니다"
-
-#: core/settingsGroups.js:152
-msgid "Search the web"
-msgstr "웹 검색"
-
-#: core/settingsGroups.js:159
-msgid "Local model"
-msgstr "로컬 모델"
-
-#: core/settingsGroups.js:160
-msgid ""
-"Talks to a model running on this computer through an OpenAI compatible "
-"server. In LM Studio, load a model and start the server in the Developer "
-"tab. Ollama works too with http://localhost:11434/v1."
-msgstr "OpenAI 호환 서버를 통해 이 컴퓨터에서 실행 중인 모델과 대화합니다. LM Studio에서 모델을 불러오고 Developer 탭에서 서버를 시작하세요. Ollama도 http://localhost:11434/v1로 사용할 수 있습니다."
-
-#: core/settingsGroups.js:163
-msgid "Server address"
-msgstr "서버 주소"
-
-#: core/settingsGroups.js:174
-msgid "Automatic (first model the server lists)"
-msgstr "자동 (서버가 나열하는 첫 번째 모델)"
-
-#: core/settingsGroups.js:200
-#, javascript-format
-msgid "Connected, %d models available"
-msgstr "연결됨, 사용 가능한 모델 %d개"
-
-#: core/settingsGroups.js:201
-msgid ""
-"Connected, but no models are available. Download or load one in LM Studio."
-msgstr "연결되었지만 사용 가능한 모델이 없습니다. LM Studio에서 모델을 내려받거나 불러오세요."
-
-#: core/settingsGroups.js:204
-msgid "Not running. Start the server in LM Studio or Ollama."
-msgstr "실행 중이 아닙니다. LM Studio나 Ollama에서 서버를 시작하세요."
-
-#: core/settingsGroups.js:216
-msgid "Optional, only if your server needs one"
-msgstr "선택 사항, 서버에 필요한 경우에만"
-
-#: core/settingsGroups.js:259 core/settingsGroups.js:380
-msgid "Reset to default"
-msgstr "기본값으로 초기화"
-
-#: core/settingsGroups.js:278
-msgid "System prompt"
-msgstr "시스템 프롬프트"
-
-#: core/settingsGroups.js:279
-msgid ""
-"Instructions sent with every conversation. Leave empty to use the default."
-msgstr "모든 대화와 함께 보내는 지시문입니다. 비워 두면 기본값을 사용합니다."
-
-#: core/settingsGroups.js:285
-msgid "System prompt saved"
-msgstr "시스템 프롬프트를 저장했습니다"
-
-#: core/settingsGroups.js:289
-msgid "System prompt reset"
-msgstr "시스템 프롬프트를 초기화했습니다"
-
-#: core/settingsGroups.js:299
-msgid "Actions for selected text"
-msgstr "선택한 텍스트에 대한 작업"
-
-#: core/settingsGroups.js:300
-msgid ""
-"Select text in any app and press Super+Shift+C: these buttons send the "
-"selection with the instruction. One per line, as “Label: instruction”."
-msgstr "아무 앱에서나 텍스트를 선택하고 Super+Shift+C를 누르세요. 이 버튼들은 선택한 텍스트를 지시문과 함께 보냅니다. 한 줄에 하나씩 “이름: 지시문” 형식으로 적으세요."
-
-#: core/settingsGroups.js:306
-msgid "Actions saved"
-msgstr "작업을 저장했습니다"
-
-#: core/settingsGroups.js:320
-msgid "Appearance"
-msgstr "모양"
-
-#: core/settingsGroups.js:325
-msgid "Background opacity"
-msgstr "배경 불투명도"
-
-#: core/settingsGroups.js:326
-msgid ""
-"In percent. Lower values make the compact chat and the window see-through"
-msgstr "백분율. 값이 낮을수록 간편 채팅과 창이 투명해집니다"
-
-#: core/settingsGroups.js:340
-msgid "Blur behind the compact chat"
-msgstr "간편 채팅 뒤 흐림 효과"
-
-#: core/settingsGroups.js:341
-msgid ""
-"Only for the compact chat when it is see-through. Apps cannot blur behind "
-"their own window on Wayland."
-msgstr "간편 채팅이 투명할 때만 적용됩니다. Wayland에서는 앱이 자기 창 뒤를 흐리게 할 수 없습니다."
-
-#: core/settingsGroups.js:354
-msgid "Behaviour"
-msgstr "동작"
-
-#: core/settingsGroups.js:355
-msgid "Show icon in the top bar"
-msgstr "상단 표시줄에 아이콘 표시"
-
-#: core/settingsGroups.js:356
-msgid "Compact chat under the top bar icon"
-msgstr "상단 표시줄 아이콘 아래 간편 채팅"
-
-#: core/settingsGroups.js:357
-msgid "Off: the icon and Super+C open the full window instead"
-msgstr "끔: 아이콘과 Super+C가 대신 전체 창을 엽니다"
-
-#: core/settingsGroups.js:360
-msgid "Open or hide the assistant"
-msgstr "어시스턴트 열기 또는 숨기기"
-
-#: core/settingsGroups.js:361
-msgid "Quick question popup"
-msgstr "빠른 질문 팝업"
-
-#: core/settingsGroups.js:369
-msgid "Disabled"
-msgstr "사용 안 함"
-
-#: core/settingsGroups.js:405
-msgid "Press the new shortcut"
-msgstr "새 단축키를 누르세요"
-
-#: core/settingsGroups.js:406
-msgid "Press Esc to cancel or Backspace to disable the shortcut."
-msgstr "취소하려면 Esc를, 단축키를 사용하지 않으려면 Backspace를 누르세요."
-
-#: core/settingsGroups.js:432
-msgid "Use at least one modifier such as Super, Ctrl or Alt."
-msgstr "Super, Ctrl, Alt 같은 보조 키를 하나 이상 사용하세요."
-
-#: extension/esm/extension.js:253
-msgid "Quick Question"
-msgstr "빠른 질문"
-
-#: extension/esm/extension.js:258
-msgid "What should I do with the selected text?"
-msgstr "선택한 텍스트로 무엇을 할까요?"
-
-#: extension/esm/extension.js:258 extension/esm/extension.js:431
+#: extension/ui/compactView.js:32 extension/ui/quickAskDialog.js:40
 msgid "Ask anything…"
 msgstr "무엇이든 물어보세요…"
 
-#: extension/esm/extension.js:271
-#, javascript-format
-msgid "Use the selected text: “%s”"
-msgstr "선택한 텍스트 사용: “%s”"
+#: extension/ui/compactView.js:46
+msgid "Open in window"
+msgstr "창에서 열기"
 
-#: extension/esm/extension.js:288
-msgid "Include a screenshot of my screen"
-msgstr "내 화면의 스크린샷 포함"
+#: extension/ui/compactView.js:126
+msgid ""
+"Ask anything. Press Enter to send. Use “Open in window” for files, images "
+"and screenshots."
+msgstr ""
+"무엇이든 물어보세요. Enter로 보냅니다. 파일, 이미지, 스크린샷은 “창에서 열"
+"기”를 사용하세요."
 
-#: extension/esm/extension.js:294
-msgid "Cancel"
-msgstr "취소"
+#: extension/ui/compactView.js:141
+msgid "You"
+msgstr "나"
 
-#: extension/esm/extension.js:295
-msgid "Ask"
-msgstr "질문하기"
+#: extension/ui/compactView.js:169
+msgid "Copied to the clipboard"
+msgstr "클립보드에 복사했습니다"
 
-#: extension/esm/extension.js:332
+#: extension/ui/indicator.js:32
+msgid "AI Assistant"
+msgstr "AI Assistant"
+
+#: extension/ui/indicator.js:80
+msgid "Open"
+msgstr "열기"
+
+#: extension/ui/indicator.js:81
+msgid "Quick question…"
+msgstr "빠른 질문…"
+
+#: extension/ui/installDialog.js:26
 msgid "Install the AI Assistant app"
 msgstr "AI Assistant 앱 설치"
 
-#: extension/esm/extension.js:333
+#: extension/ui/installDialog.js:27
 msgid ""
 "The compact chat works without it, but the full window (files, screenshots, "
 "history and Claude Code) is the AI Assistant app, which is installed "
 "separately. Run this in a terminal (it installs for you only, no root "
 "needed):"
-msgstr "간편 채팅은 앱 없이도 작동하지만, 전체 창(파일, 스크린샷, 기록, Claude Code)은 별도로 설치하는 AI Assistant 앱입니다. 터미널에서 다음을 실행하세요 (본인 계정에만 설치되며 root 권한이 필요 없습니다):"
+msgstr ""
+"간편 채팅은 앱 없이도 작동하지만, 전체 창(파일, 스크린샷, 기록, Claude Code)"
+"은 별도로 설치하는 AI Assistant 앱입니다. 터미널에서 다음을 실행하세요 (본인 "
+"계정에만 설치되며 root 권한이 필요 없습니다):"
 
-#: extension/esm/extension.js:342
+#: extension/ui/installDialog.js:38
 msgid ""
 "On Ubuntu you can install the .deb from the release page instead. No need to "
 "log out afterwards."
-msgstr "Ubuntu에서는 대신 릴리스 페이지의 .deb 패키지를 설치할 수 있습니다. 설치 후 로그아웃할 필요가 없습니다."
+msgstr ""
+"Ubuntu에서는 대신 릴리스 페이지의 .deb 패키지를 설치할 수 있습니다. 설치 후 "
+"로그아웃할 필요가 없습니다."
 
-#: extension/esm/extension.js:345
+#: extension/ui/installDialog.js:41
 msgid "Close"
 msgstr "닫기"
 
-#: extension/esm/extension.js:347
+#: extension/ui/installDialog.js:42
 msgid "Open install page"
 msgstr "설치 페이지 열기"
 
-#: extension/esm/extension.js:445
-msgid "Open in window"
-msgstr "창에서 열기"
+#: extension/ui/quickAskDialog.js:35
+msgid "Quick Question"
+msgstr "빠른 질문"
 
-#: extension/esm/extension.js:539
-msgid ""
-"Ask anything. Press Enter to send. Use “Open in window” for files, images "
-"and screenshots."
-msgstr "무엇이든 물어보세요. Enter로 보냅니다. 파일, 이미지, 스크린샷은 “창에서 열기”를 사용하세요."
+#: extension/ui/quickAskDialog.js:40
+msgid "What should I do with the selected text?"
+msgstr "선택한 텍스트로 무엇을 할까요?"
 
-#: extension/esm/extension.js:547
-msgid "You"
-msgstr "나"
+#: extension/ui/quickAskDialog.js:51
+#, javascript-format
+msgid "Use the selected text: “%s”"
+msgstr "선택한 텍스트 사용: “%s”"
 
-#: extension/esm/extension.js:568
-msgid "Copied to the clipboard"
-msgstr "클립보드에 복사했습니다"
+#: extension/ui/quickAskDialog.js:64
+msgid "Include a screenshot of my screen"
+msgstr "내 화면의 스크린샷 포함"
 
-#: extension/esm/extension.js:631
-msgid "AI Assistant"
-msgstr "AI Assistant"
+#: extension/ui/quickAskDialog.js:70
+msgid "Cancel"
+msgstr "취소"
 
-#: extension/esm/extension.js:678
-msgid "Open"
-msgstr "열기"
+#: extension/ui/quickAskDialog.js:71
+msgid "Ask"
+msgstr "질문하기"
 
-#: extension/esm/extension.js:679
-msgid "Quick question…"
-msgstr "빠른 질문…"
-
-#: extension/esm/prefs.js:45
+#: prefs/page.js:35
 msgid "Open the AI Assistant app’s settings"
 msgstr "AI Assistant 앱 설정 열기"
 
-#: extension/esm/prefs.js:56
+#: prefs/page.js:65
 msgid ""
 "Claude Code runs in the AI Assistant app, with your own Claude login. "
 "Install the app, then sign in from its settings."
-msgstr "Claude Code는 본인의 Claude 로그인으로 AI Assistant 앱에서 실행됩니다. 앱을 설치한 다음 앱 설정에서 로그인하세요."
+msgstr ""
+"Claude Code는 본인의 Claude 로그인으로 AI Assistant 앱에서 실행됩니다. 앱을 "
+"설치한 다음 앱 설정에서 로그인하세요."
 
-#: extension/esm/prefs.js:69
+#: prefs/page.js:78
 msgid "AI Assistant app"
 msgstr "AI Assistant 앱"
 
-#: extension/esm/prefs.js:70
+#: prefs/page.js:79
 msgid ""
 "Optional. The app adds the full window with files, screenshots, saved "
 "conversations and Claude Code. Its settings also cover the window style."
-msgstr "선택 사항. 앱은 파일, 스크린샷, 저장된 대화, Claude Code가 있는 전체 창을 추가합니다. 창 스타일도 앱 설정에 있습니다."
+msgstr ""
+"선택 사항. 앱은 파일, 스크린샷, 저장된 대화, Claude Code가 있는 전체 창을 추"
+"가합니다. 창 스타일도 앱 설정에 있습니다."
+
+#: prefs/settingsGroups.js:51
+msgid "Provider"
+msgstr "제공자"
+
+#: prefs/settingsGroups.js:53
+msgid "Gemini (API key)"
+msgstr "Gemini (API 키)"
+
+#: prefs/settingsGroups.js:54
+msgid "Claude API (API key)"
+msgstr "Claude API (API 키)"
+
+#: prefs/settingsGroups.js:55
+msgid "Claude Code (your own login)"
+msgstr "Claude Code (본인 로그인)"
+
+#: prefs/settingsGroups.js:56
+msgid "Local model (LM Studio, Ollama…)"
+msgstr "로컬 모델 (LM Studio, Ollama…)"
+
+#: prefs/settingsGroups.js:59
+msgid "Talk to"
+msgstr "대화 상대"
+
+#: prefs/settingsGroups.js:69
+msgid "Gemini"
+msgstr "Gemini"
+
+#: prefs/settingsGroups.js:70
+msgid ""
+"Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey."
+msgstr ""
+"본인의 Gemini API 키를 사용합니다. aistudio.google.com/apikey에서 무료로 받"
+"을 수 있습니다."
+
+#: prefs/settingsGroups.js:73
+msgid "Lets Gemini use Google Search for up-to-date answers"
+msgstr "Gemini가 최신 답변을 위해 Google 검색을 사용하도록 합니다"
+
+#: prefs/settingsGroups.js:78
+msgid "Claude API"
+msgstr "Claude API"
+
+#: prefs/settingsGroups.js:79
+msgid ""
+"Uses your own Anthropic API key from platform.claude.com. Usage is billed to "
+"that key."
+msgstr ""
+"platform.claude.com의 본인 Anthropic API 키를 사용합니다. 사용량은 해당 키로 "
+"청구됩니다."
+
+#: prefs/settingsGroups.js:82
+msgid "Lets Claude search the web (billed per search)"
+msgstr "Claude가 웹을 검색하도록 합니다 (검색당 요금 부과)"
+
+#: prefs/settingsGroups.js:102 prefs/settingsGroups.js:221
+msgid "API key"
+msgstr "API 키"
+
+#: prefs/settingsGroups.js:107
+msgid "Paste your API key"
+msgstr "API 키를 붙여넣으세요"
+
+#: prefs/settingsGroups.js:109 prefs/settingsGroups.js:223
+#: prefs/settingsGroups.js:265
+msgid "Save"
+msgstr "저장"
+
+#: prefs/settingsGroups.js:147 prefs/settingsGroups.js:233
+msgid "API key saved"
+msgstr "API 키를 저장했습니다"
+
+#: prefs/settingsGroups.js:156
+msgid "Search the web"
+msgstr "웹 검색"
+
+#: prefs/settingsGroups.js:163
+msgid "Local model"
+msgstr "로컬 모델"
+
+#: prefs/settingsGroups.js:164
+msgid ""
+"Talks to a model running on this computer through an OpenAI compatible "
+"server. In LM Studio, load a model and start the server in the Developer "
+"tab. Ollama works too with http://localhost:11434/v1."
+msgstr ""
+"OpenAI 호환 서버를 통해 이 컴퓨터에서 실행 중인 모델과 대화합니다. LM Studio"
+"에서 모델을 불러오고 Developer 탭에서 서버를 시작하세요. Ollama도 http://"
+"localhost:11434/v1로 사용할 수 있습니다."
+
+#: prefs/settingsGroups.js:168
+msgid "Server address"
+msgstr "서버 주소"
+
+#: prefs/settingsGroups.js:179
+msgid "Automatic (first model the server lists)"
+msgstr "자동 (서버가 나열하는 첫 번째 모델)"
+
+#: prefs/settingsGroups.js:205
+#, javascript-format
+msgid "Connected, %d models available"
+msgstr "연결됨, 사용 가능한 모델 %d개"
+
+#: prefs/settingsGroups.js:206
+msgid ""
+"Connected, but no models are available. Download or load one in LM Studio."
+msgstr ""
+"연결되었지만 사용 가능한 모델이 없습니다. LM Studio에서 모델을 내려받거나 불"
+"러오세요."
+
+#: prefs/settingsGroups.js:209
+msgid "Not running. Start the server in LM Studio or Ollama."
+msgstr "실행 중이 아닙니다. LM Studio나 Ollama에서 서버를 시작하세요."
+
+#: prefs/settingsGroups.js:221
+msgid "Optional, only if your server needs one"
+msgstr "선택 사항, 서버에 필요한 경우에만"
+
+#: prefs/settingsGroups.js:264 prefs/settingsGroups.js:385
+msgid "Reset to default"
+msgstr "기본값으로 초기화"
+
+#: prefs/settingsGroups.js:283
+msgid "System prompt"
+msgstr "시스템 프롬프트"
+
+#: prefs/settingsGroups.js:284
+msgid ""
+"Instructions sent with every conversation. Leave empty to use the default."
+msgstr "모든 대화와 함께 보내는 지시문입니다. 비워 두면 기본값을 사용합니다."
+
+#: prefs/settingsGroups.js:290
+msgid "System prompt saved"
+msgstr "시스템 프롬프트를 저장했습니다"
+
+#: prefs/settingsGroups.js:294
+msgid "System prompt reset"
+msgstr "시스템 프롬프트를 초기화했습니다"
+
+#: prefs/settingsGroups.js:304
+msgid "Actions for selected text"
+msgstr "선택한 텍스트에 대한 작업"
+
+#: prefs/settingsGroups.js:305
+msgid ""
+"Select text in any app and press Super+Shift+C: these buttons send the "
+"selection with the instruction. One per line, as “Label: instruction”."
+msgstr ""
+"아무 앱에서나 텍스트를 선택하고 Super+Shift+C를 누르세요. 이 버튼들은 선택한 "
+"텍스트를 지시문과 함께 보냅니다. 한 줄에 하나씩 “이름: 지시문” 형식으로 적으"
+"세요."
+
+#: prefs/settingsGroups.js:311
+msgid "Actions saved"
+msgstr "작업을 저장했습니다"
+
+#: prefs/settingsGroups.js:325
+msgid "Appearance"
+msgstr "모양"
+
+#: prefs/settingsGroups.js:330
+msgid "Background opacity"
+msgstr "배경 불투명도"
+
+#: prefs/settingsGroups.js:331
+msgid ""
+"In percent. Lower values make the compact chat and the window see-through"
+msgstr "백분율. 값이 낮을수록 간편 채팅과 창이 투명해집니다"
+
+#: prefs/settingsGroups.js:345
+msgid "Blur behind the compact chat"
+msgstr "간편 채팅 뒤 흐림 효과"
+
+#: prefs/settingsGroups.js:346
+msgid ""
+"Only for the compact chat when it is see-through. Apps cannot blur behind "
+"their own window on Wayland."
+msgstr ""
+"간편 채팅이 투명할 때만 적용됩니다. Wayland에서는 앱이 자기 창 뒤를 흐리게 "
+"할 수 없습니다."
+
+#: prefs/settingsGroups.js:359
+msgid "Behaviour"
+msgstr "동작"
+
+#: prefs/settingsGroups.js:360
+msgid "Show icon in the top bar"
+msgstr "상단 표시줄에 아이콘 표시"
+
+#: prefs/settingsGroups.js:361
+msgid "Compact chat under the top bar icon"
+msgstr "상단 표시줄 아이콘 아래 간편 채팅"
+
+#: prefs/settingsGroups.js:362
+msgid "Off: the icon and Super+C open the full window instead"
+msgstr "끔: 아이콘과 Super+C가 대신 전체 창을 엽니다"
+
+#: prefs/settingsGroups.js:365
+msgid "Open or hide the assistant"
+msgstr "어시스턴트 열기 또는 숨기기"
+
+#: prefs/settingsGroups.js:366
+msgid "Quick question popup"
+msgstr "빠른 질문 팝업"
+
+#: prefs/settingsGroups.js:374
+msgid "Disabled"
+msgstr "사용 안 함"
+
+#: prefs/settingsGroups.js:410
+msgid "Press the new shortcut"
+msgstr "새 단축키를 누르세요"
+
+#: prefs/settingsGroups.js:411
+msgid "Press Esc to cancel or Backspace to disable the shortcut."
+msgstr "취소하려면 Esc를, 단축키를 사용하지 않으려면 Backspace를 누르세요."
+
+#: prefs/settingsGroups.js:437
+msgid "Use at least one modifier such as Super, Ctrl or Alt."
+msgstr "Super, Ctrl, Alt 같은 보조 키를 하나 이상 사용하세요."

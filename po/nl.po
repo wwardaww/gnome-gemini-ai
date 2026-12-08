@@ -5,7 +5,8 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: AI Assistant\n"
-"Report-Msgid-Bugs-To: https://github.com/wwardaww/gnome-gemini-ai/issues\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 19:19+0000\n"
 "PO-Revision-Date: 2026-12-08 18:40+0000\n"
 "Last-Translator: Claude Code (machine translation, corrections welcome)\n"
 "Language-Team: Dutch\n"
@@ -23,7 +24,9 @@ msgstr "Geen terminal gevonden. Voer “claude auth login” uit in een terminal
 msgid ""
 "An AI assistant for the GNOME desktop. Not affiliated with Google or "
 "Anthropic."
-msgstr "Een AI-assistent voor de GNOME-desktop. Niet gelieerd aan Google of Anthropic."
+msgstr ""
+"Een AI-assistent voor de GNOME-desktop. Niet gelieerd aan Google of "
+"Anthropic."
 
 #: app/attachmentBar.js:68
 msgid "Remove"
@@ -33,7 +36,7 @@ msgstr "Verwijderen"
 msgid "Code"
 msgstr "Code"
 
-#: app/messageView.js:75 extension/esm/extension.js:564
+#: app/messageView.js:75 extension/ui/compactView.js:165
 msgid "Copy code"
 msgstr "Code kopiëren"
 
@@ -41,181 +44,193 @@ msgstr "Code kopiëren"
 msgid "Copy answer"
 msgstr "Antwoord kopiëren"
 
-#: app/preferences.js:21 app/window.js:110 extension/esm/extension.js:444
-#: extension/esm/extension.js:682
+#: app/preferences.js:20 app/window.js:110 extension/ui/compactView.js:45
+#: extension/ui/indicator.js:84
 msgid "Preferences"
 msgstr "Voorkeuren"
 
-#: app/preferences.js:30 extension/esm/prefs.js:60
+#: app/preferences.js:29 prefs/page.js:69
 msgid "General"
 msgstr "Algemeen"
 
-#: app/preferences.js:42
+#: app/preferences.js:41
 msgid "Keep running in the background"
 msgstr "Op de achtergrond actief blijven"
 
-#: app/preferences.js:43
+#: app/preferences.js:42
 msgid "Closing the window only hides it, so it opens instantly next time"
-msgstr "Het venster sluiten verbergt het alleen, zodat het de volgende keer direct opent"
+msgstr ""
+"Het venster sluiten verbergt het alleen, zodat het de volgende keer direct "
+"opent"
 
-#: app/preferences.js:45
+#: app/preferences.js:44
 msgid "Use the colours of my GTK theme"
 msgstr "De kleuren van mijn GTK-thema gebruiken"
 
-#: app/preferences.js:47
+#: app/preferences.js:46
 #, javascript-format
 msgid "Your theme (%s) is already supported by the window"
 msgstr "Je thema (%s) wordt al ondersteund door het venster"
 
-#: app/preferences.js:48
+#: app/preferences.js:47
 #, javascript-format
 msgid ""
 "Reads the colours of “%s” for the window. The compact chat always uses the "
 "shell theme."
-msgstr "Leest de kleuren van “%s” voor het venster. De compacte chat gebruikt altijd het shell-thema."
+msgstr ""
+"Leest de kleuren van “%s” voor het venster. De compacte chat gebruikt altijd "
+"het shell-thema."
 
-#: app/preferences.js:62 extension/esm/prefs.js:55
+#: app/preferences.js:61 prefs/page.js:64
 msgid "Claude Code"
 msgstr "Claude Code"
 
-#: app/preferences.js:63
+#: app/preferences.js:62
 msgid ""
 "Runs your own Claude Code installation with your own Claude login (Pro, Max, "
 "Team, Enterprise or Console). This app never sees or stores your login. Not "
 "affiliated with Anthropic."
-msgstr "Gebruikt je eigen Claude Code-installatie met je eigen Claude-login (Pro, Max, Team, Enterprise of Console). Deze app ziet of bewaart je login nooit. Niet gelieerd aan Anthropic."
+msgstr ""
+"Gebruikt je eigen Claude Code-installatie met je eigen Claude-login (Pro, "
+"Max, Team, Enterprise of Console). Deze app ziet of bewaart je login nooit. "
+"Niet gelieerd aan Anthropic."
 
-#: app/preferences.js:66 core/settingsGroups.js:169
+#: app/preferences.js:65 prefs/settingsGroups.js:174
 msgid "Status"
 msgstr "Status"
 
-#: app/preferences.js:66 core/settingsGroups.js:169 core/settingsGroups.js:195
+#: app/preferences.js:65 prefs/settingsGroups.js:174
+#: prefs/settingsGroups.js:200
 msgid "Checking…"
 msgstr "Controleren…"
 
-#: app/preferences.js:67 app/window.js:475
+#: app/preferences.js:66 app/window.js:475
 msgid "Sign in"
 msgstr "Inloggen"
 
-#: app/preferences.js:68 app/window.js:467
+#: app/preferences.js:67 app/window.js:467
 msgid "How to install"
 msgstr "Hoe installeren"
 
-#: app/preferences.js:69 core/settingsGroups.js:170
+#: app/preferences.js:68 prefs/settingsGroups.js:175
 msgid "Check again"
 msgstr "Opnieuw controleren"
 
-#: app/preferences.js:80
+#: app/preferences.js:79
 msgid "Claude Code was not found"
 msgstr "Claude Code is niet gevonden"
 
-#: app/preferences.js:82
+#: app/preferences.js:81
 #, javascript-format
 msgid "Installed (%s), not signed in"
 msgstr "Geïnstalleerd (%s), niet ingelogd"
 
-#: app/preferences.js:84
+#: app/preferences.js:83
 #, javascript-format
 msgid "Signed in (%s), version %s"
 msgstr "Ingelogd (%s), versie %s"
 
-#: app/preferences.js:90 core/settingsGroups.js:114 core/settingsGroups.js:176
+#: app/preferences.js:89 prefs/settingsGroups.js:118
+#: prefs/settingsGroups.js:181
 msgid "Model"
 msgstr "Model"
 
-#: app/preferences.js:91
+#: app/preferences.js:90
 msgid ""
 "opus, sonnet, haiku or a full model id. Empty uses Claude Code’s default."
-msgstr "opus, sonnet, haiku of een volledige model-id. Leeg gebruikt de standaard van Claude Code."
+msgstr ""
+"opus, sonnet, haiku of een volledige model-id. Leeg gebruikt de standaard "
+"van Claude Code."
 
-#: app/preferences.js:98
+#: app/preferences.js:97
 msgid "Allow editing files"
 msgstr "Bestanden bewerken toestaan"
 
-#: app/preferences.js:99
+#: app/preferences.js:98
 msgid ""
 "Off: Claude Code can only read files and search the web. On: it can also "
 "edit and create files. It never runs commands."
-msgstr "Uit: Claude Code kan alleen bestanden lezen en op het web zoeken. Aan: het kan ook bestanden bewerken en aanmaken. Het voert nooit opdrachten uit."
+msgstr ""
+"Uit: Claude Code kan alleen bestanden lezen en op het web zoeken. Aan: het "
+"kan ook bestanden bewerken en aanmaken. Het voert nooit opdrachten uit."
 
-#: app/preferences.js:102
+#: app/preferences.js:101
 msgid "Path to claude"
 msgstr "Pad naar claude"
 
-#: app/preferences.js:103
+#: app/preferences.js:102
 msgid "Leave empty to find it automatically"
 msgstr "Leeg laten om het automatisch te vinden"
 
-#: app/preferences.js:117
+#: app/preferences.js:116
 msgid "Window"
 msgstr "Venster"
 
-#: app/preferences.js:118
+#: app/preferences.js:117
 msgid "The top bar extension places the window when it opens."
 msgstr "De bovenbalkextensie plaatst het venster wanneer het opent."
 
-#: app/preferences.js:122
+#: app/preferences.js:121
 msgid "Window style"
 msgstr "Vensterstijl"
 
-#: app/preferences.js:123
+#: app/preferences.js:122
 msgid "Floating window"
 msgstr "Zwevend venster"
 
-#: app/preferences.js:123
+#: app/preferences.js:122
 msgid "Side panel on the right"
 msgstr "Zijpaneel rechts"
 
-#: app/preferences.js:123
+#: app/preferences.js:122
 msgid "Side panel on the left"
 msgstr "Zijpaneel links"
 
-#: app/preferences.js:140
+#: app/preferences.js:139
 msgid "Window height"
 msgstr "Vensterhoogte"
 
-#: app/preferences.js:141
+#: app/preferences.js:140
 msgid "In percent of the screen height"
 msgstr "In procenten van de schermhoogte"
 
-#: app/preferences.js:142
+#: app/preferences.js:141
 msgid "Side panel width"
 msgstr "Breedte van het zijpaneel"
 
-#: app/preferences.js:143
+#: app/preferences.js:142
 msgid "In pixels"
 msgstr "In pixels"
 
-#: app/preferences.js:156
+#: app/preferences.js:155
 msgid "Conversations"
 msgstr "Gesprekken"
 
-#: app/preferences.js:157
+#: app/preferences.js:156
 msgid "Save conversations"
 msgstr "Gesprekken bewaren"
 
-#: app/preferences.js:158
+#: app/preferences.js:157
 msgid "Stored only on this computer"
 msgstr "Alleen op deze computer opgeslagen"
 
-#: app/preferences.js:160
+#: app/preferences.js:159
 msgid "Delete all saved conversations"
 msgstr "Alle bewaarde gesprekken verwijderen"
 
-#: app/preferences.js:162 app/window.js:602
+#: app/preferences.js:161 app/window.js:602
 msgid "Delete"
 msgstr "Verwijderen"
 
-#: app/preferences.js:168
+#: app/preferences.js:167
 msgid "All conversations deleted"
 msgstr "Alle gesprekken verwijderd"
 
-#: app/window.js:22 core/chat.js:42
+#: app/window.js:22 core/chat.js:48
 msgid "Local"
 msgstr "Lokaal"
 
-#: app/window.js:84 extension/esm/extension.js:443
-#: extension/esm/extension.js:680
+#: app/window.js:84 extension/ui/compactView.js:44 extension/ui/indicator.js:82
 msgid "New conversation"
 msgstr "Nieuw gesprek"
 
@@ -241,7 +256,9 @@ msgstr "Waarmee kan ik helpen?"
 
 #: app/window.js:133
 msgid "Ask anything. Press Enter to send and Shift+Enter for a new line."
-msgstr "Vraag wat je wilt. Druk op Enter om te versturen en Shift+Enter voor een nieuwe regel."
+msgstr ""
+"Vraag wat je wilt. Druk op Enter om te versturen en Shift+Enter voor een "
+"nieuwe regel."
 
 #: app/window.js:183 app/window.js:634
 msgid "Send"
@@ -300,7 +317,10 @@ msgstr "Claude Code installeren"
 msgid ""
 "This option uses your own Claude Code installation and your own Claude "
 "login. Install Claude Code first, or pick another provider in Preferences."
-msgstr "Deze optie gebruikt je eigen Claude Code-installatie en je eigen Claude-login. Installeer eerst Claude Code, of kies een andere aanbieder in Voorkeuren."
+msgstr ""
+"Deze optie gebruikt je eigen Claude Code-installatie en je eigen Claude-"
+"login. Installeer eerst Claude Code, of kies een andere aanbieder in "
+"Voorkeuren."
 
 #: app/window.js:473
 msgid "Sign in to Claude Code"
@@ -310,7 +330,9 @@ msgstr "Inloggen bij Claude Code"
 msgid ""
 "Claude Code will open in a terminal and ask you to sign in with your Claude "
 "account in the browser. This app never sees your login."
-msgstr "Claude Code opent in een terminal en vraagt je in de browser in te loggen met je Claude-account. Deze app ziet je login nooit."
+msgstr ""
+"Claude Code opent in een terminal en vraagt je in de browser in te loggen "
+"met je Claude-account. Deze app ziet je login nooit."
 
 #: app/window.js:483
 msgid "Add your API key"
@@ -340,7 +362,7 @@ msgstr "Nog geen bewaarde gesprekken"
 msgid "Untitled"
 msgstr "Naamloos"
 
-#: app/window.js:634 extension/esm/extension.js:440
+#: app/window.js:634 extension/ui/compactView.js:41
 msgid "Stop"
 msgstr "Stoppen"
 
@@ -352,42 +374,47 @@ msgstr "Rond eerst de instelling af"
 msgid "Stopped."
 msgstr "Gestopt."
 
-#: app/window.js:742 core/chat.js:57
+#: app/window.js:742 core/chat.js:63
 msgid "No API key set. Add one in Preferences."
 msgstr "Geen API-sleutel ingesteld. Voeg er een toe in Voorkeuren."
 
 #: app/window.js:744
 msgid "Claude Code was not found. Install it, or set its path in Preferences."
-msgstr "Claude Code is niet gevonden. Installeer het, of stel het pad in bij Voorkeuren."
+msgstr ""
+"Claude Code is niet gevonden. Installeer het, of stel het pad in bij "
+"Voorkeuren."
 
 #: app/window.js:746
 msgid "Claude Code is not signed in. Use “Sign in” in Preferences."
 msgstr "Claude Code is niet ingelogd. Gebruik “Inloggen” in Voorkeuren."
 
-#: app/window.js:748 core/chat.js:61
+#: app/window.js:748 core/chat.js:67
 #, javascript-format
 msgid ""
 "Could not reach the local server at %s. Start the server in LM Studio "
 "(Developer tab) or Ollama, or check the address in Preferences."
-msgstr "Kan de lokale server op %s niet bereiken. Start de server in LM Studio (tabblad Developer) of Ollama, of controleer het adres in Voorkeuren."
+msgstr ""
+"Kan de lokale server op %s niet bereiken. Start de server in LM Studio "
+"(tabblad Developer) of Ollama, of controleer het adres in Voorkeuren."
 
-#: app/window.js:751 core/chat.js:64
+#: app/window.js:751 core/chat.js:70
 msgid "The model declined to answer this request."
 msgstr "Het model weigerde dit verzoek te beantwoorden."
 
-#: app/window.js:754 core/chat.js:67
+#: app/window.js:754 core/chat.js:73
 msgid "the request was rejected. Check your API key and model in Preferences."
-msgstr "het verzoek is geweigerd. Controleer je API-sleutel en model in Voorkeuren."
+msgstr ""
+"het verzoek is geweigerd. Controleer je API-sleutel en model in Voorkeuren."
 
-#: app/window.js:756 core/chat.js:69
+#: app/window.js:756 core/chat.js:75
 msgid "This model is not available. Pick another one in Preferences."
 msgstr "Dit model is niet beschikbaar. Kies een ander in Voorkeuren."
 
-#: app/window.js:758 core/chat.js:71
+#: app/window.js:758 core/chat.js:77
 msgid "Rate limit reached or service busy. Wait a moment and try again."
 msgstr "Limiet bereikt of dienst druk. Wacht even en probeer het opnieuw."
 
-#: app/window.js:759 core/chat.js:72
+#: app/window.js:759 core/chat.js:78
 msgid "Something went wrong:"
 msgstr "Er ging iets mis:"
 
@@ -425,320 +452,355 @@ msgstr "Een webpagina openen…"
 msgid "Working…"
 msgstr "Bezig…"
 
-#: core/chat.js:59
+#: core/chat.js:65
 msgid ""
 "Claude Code runs in the AI Assistant app. Use “Open in window”, or pick "
 "another provider in Preferences."
-msgstr "Claude Code draait in de AI Assistant-app. Gebruik “In venster openen”, of kies een andere aanbieder in Voorkeuren."
+msgstr ""
+"Claude Code draait in de AI Assistant-app. Gebruik “In venster openen”, of "
+"kies een andere aanbieder in Voorkeuren."
 
-#: core/settingsGroups.js:52
-msgid "Provider"
-msgstr "Aanbieder"
-
-#: core/settingsGroups.js:53
-msgid "Gemini (API key)"
-msgstr "Gemini (API-sleutel)"
-
-#: core/settingsGroups.js:53
-msgid "Claude API (API key)"
-msgstr "Claude API (API-sleutel)"
-
-#: core/settingsGroups.js:53
-msgid "Claude Code (your own login)"
-msgstr "Claude Code (je eigen login)"
-
-#: core/settingsGroups.js:53
-msgid "Local model (LM Studio, Ollama…)"
-msgstr "Lokaal model (LM Studio, Ollama…)"
-
-#: core/settingsGroups.js:55
-msgid "Talk to"
-msgstr "Praten met"
-
-#: core/settingsGroups.js:65
-msgid "Gemini"
-msgstr "Gemini"
-
-#: core/settingsGroups.js:66
-msgid ""
-"Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey."
-msgstr "Gebruikt je eigen Gemini API-sleutel. Haal er gratis een op aistudio.google.com/apikey."
-
-#: core/settingsGroups.js:69
-msgid "Lets Gemini use Google Search for up-to-date answers"
-msgstr "Laat Gemini Google Zoeken gebruiken voor actuele antwoorden"
-
-#: core/settingsGroups.js:74
-msgid "Claude API"
-msgstr "Claude API"
-
-#: core/settingsGroups.js:75
-msgid ""
-"Uses your own Anthropic API key from platform.claude.com. Usage is billed to "
-"that key."
-msgstr "Gebruikt je eigen Anthropic API-sleutel van platform.claude.com. Het gebruik wordt op die sleutel gefactureerd."
-
-#: core/settingsGroups.js:78
-msgid "Lets Claude search the web (billed per search)"
-msgstr "Laat Claude op het web zoeken (per zoekopdracht gefactureerd)"
-
-#: core/settingsGroups.js:98 core/settingsGroups.js:216
-msgid "API key"
-msgstr "API-sleutel"
-
-#: core/settingsGroups.js:103
-msgid "Paste your API key"
-msgstr "Plak je API-sleutel"
-
-#: core/settingsGroups.js:105 core/settingsGroups.js:218
-#: core/settingsGroups.js:260
-msgid "Save"
-msgstr "Opslaan"
-
-#: core/settingsGroups.js:143 core/settingsGroups.js:228
-msgid "API key saved"
-msgstr "API-sleutel opgeslagen"
-
-#: core/settingsGroups.js:152
-msgid "Search the web"
-msgstr "Op het web zoeken"
-
-#: core/settingsGroups.js:159
-msgid "Local model"
-msgstr "Lokaal model"
-
-#: core/settingsGroups.js:160
-msgid ""
-"Talks to a model running on this computer through an OpenAI compatible "
-"server. In LM Studio, load a model and start the server in the Developer "
-"tab. Ollama works too with http://localhost:11434/v1."
-msgstr "Praat met een model dat op deze computer draait via een OpenAI-compatibele server. Laad in LM Studio een model en start de server in het tabblad Developer. Ollama werkt ook, met http://localhost:11434/v1."
-
-#: core/settingsGroups.js:163
-msgid "Server address"
-msgstr "Serveradres"
-
-#: core/settingsGroups.js:174
-msgid "Automatic (first model the server lists)"
-msgstr "Automatisch (eerste model dat de server noemt)"
-
-#: core/settingsGroups.js:200
-#, javascript-format
-msgid "Connected, %d models available"
-msgstr "Verbonden, %d modellen beschikbaar"
-
-#: core/settingsGroups.js:201
-msgid ""
-"Connected, but no models are available. Download or load one in LM Studio."
-msgstr "Verbonden, maar er zijn geen modellen beschikbaar. Download of laad er een in LM Studio."
-
-#: core/settingsGroups.js:204
-msgid "Not running. Start the server in LM Studio or Ollama."
-msgstr "Niet actief. Start de server in LM Studio of Ollama."
-
-#: core/settingsGroups.js:216
-msgid "Optional, only if your server needs one"
-msgstr "Optioneel, alleen als je server er een nodig heeft"
-
-#: core/settingsGroups.js:259 core/settingsGroups.js:380
-msgid "Reset to default"
-msgstr "Standaard herstellen"
-
-#: core/settingsGroups.js:278
-msgid "System prompt"
-msgstr "Systeemprompt"
-
-#: core/settingsGroups.js:279
-msgid ""
-"Instructions sent with every conversation. Leave empty to use the default."
-msgstr "Instructies die met elk gesprek worden meegestuurd. Leeg laten voor de standaard."
-
-#: core/settingsGroups.js:285
-msgid "System prompt saved"
-msgstr "Systeemprompt opgeslagen"
-
-#: core/settingsGroups.js:289
-msgid "System prompt reset"
-msgstr "Systeemprompt hersteld"
-
-#: core/settingsGroups.js:299
-msgid "Actions for selected text"
-msgstr "Acties voor geselecteerde tekst"
-
-#: core/settingsGroups.js:300
-msgid ""
-"Select text in any app and press Super+Shift+C: these buttons send the "
-"selection with the instruction. One per line, as “Label: instruction”."
-msgstr "Selecteer tekst in een willekeurige app en druk op Super+Shift+C: deze knoppen sturen de selectie met de instructie. Eén per regel, als “Label: instructie”."
-
-#: core/settingsGroups.js:306
-msgid "Actions saved"
-msgstr "Acties opgeslagen"
-
-#: core/settingsGroups.js:320
-msgid "Appearance"
-msgstr "Uiterlijk"
-
-#: core/settingsGroups.js:325
-msgid "Background opacity"
-msgstr "Achtergronddekking"
-
-#: core/settingsGroups.js:326
-msgid ""
-"In percent. Lower values make the compact chat and the window see-through"
-msgstr "In procenten. Lagere waarden maken de compacte chat en het venster doorzichtig"
-
-#: core/settingsGroups.js:340
-msgid "Blur behind the compact chat"
-msgstr "Vervaging achter de compacte chat"
-
-#: core/settingsGroups.js:341
-msgid ""
-"Only for the compact chat when it is see-through. Apps cannot blur behind "
-"their own window on Wayland."
-msgstr "Alleen voor de compacte chat als die doorzichtig is. Apps kunnen op Wayland niet achter hun eigen venster vervagen."
-
-#: core/settingsGroups.js:354
-msgid "Behaviour"
-msgstr "Gedrag"
-
-#: core/settingsGroups.js:355
-msgid "Show icon in the top bar"
-msgstr "Pictogram in de bovenbalk tonen"
-
-#: core/settingsGroups.js:356
-msgid "Compact chat under the top bar icon"
-msgstr "Compacte chat onder het bovenbalkpictogram"
-
-#: core/settingsGroups.js:357
-msgid "Off: the icon and Super+C open the full window instead"
-msgstr "Uit: het pictogram en Super+C openen in plaats daarvan het volledige venster"
-
-#: core/settingsGroups.js:360
-msgid "Open or hide the assistant"
-msgstr "De assistent openen of verbergen"
-
-#: core/settingsGroups.js:361
-msgid "Quick question popup"
-msgstr "Snelle-vraagvenster"
-
-#: core/settingsGroups.js:369
-msgid "Disabled"
-msgstr "Uitgeschakeld"
-
-#: core/settingsGroups.js:405
-msgid "Press the new shortcut"
-msgstr "Druk op de nieuwe sneltoets"
-
-#: core/settingsGroups.js:406
-msgid "Press Esc to cancel or Backspace to disable the shortcut."
-msgstr "Druk op Esc om te annuleren of op Backspace om de sneltoets uit te schakelen."
-
-#: core/settingsGroups.js:432
-msgid "Use at least one modifier such as Super, Ctrl or Alt."
-msgstr "Gebruik ten minste één modificatietoets, zoals Super, Ctrl of Alt."
-
-#: extension/esm/extension.js:253
-msgid "Quick Question"
-msgstr "Snelle vraag"
-
-#: extension/esm/extension.js:258
-msgid "What should I do with the selected text?"
-msgstr "Wat moet ik met de geselecteerde tekst doen?"
-
-#: extension/esm/extension.js:258 extension/esm/extension.js:431
+#: extension/ui/compactView.js:32 extension/ui/quickAskDialog.js:40
 msgid "Ask anything…"
 msgstr "Vraag wat je wilt…"
 
-#: extension/esm/extension.js:271
-#, javascript-format
-msgid "Use the selected text: “%s”"
-msgstr "De geselecteerde tekst gebruiken: “%s”"
+#: extension/ui/compactView.js:46
+msgid "Open in window"
+msgstr "In venster openen"
 
-#: extension/esm/extension.js:288
-msgid "Include a screenshot of my screen"
-msgstr "Een schermafbeelding van mijn scherm toevoegen"
+#: extension/ui/compactView.js:126
+msgid ""
+"Ask anything. Press Enter to send. Use “Open in window” for files, images "
+"and screenshots."
+msgstr ""
+"Vraag wat je wilt. Druk op Enter om te versturen. Gebruik “In venster "
+"openen” voor bestanden, afbeeldingen en schermafbeeldingen."
 
-#: extension/esm/extension.js:294
-msgid "Cancel"
-msgstr "Annuleren"
+#: extension/ui/compactView.js:141
+msgid "You"
+msgstr "Jij"
 
-#: extension/esm/extension.js:295
-msgid "Ask"
-msgstr "Vragen"
+#: extension/ui/compactView.js:169
+msgid "Copied to the clipboard"
+msgstr "Naar het klembord gekopieerd"
 
-#: extension/esm/extension.js:332
+#: extension/ui/indicator.js:32
+msgid "AI Assistant"
+msgstr "AI Assistant"
+
+#: extension/ui/indicator.js:80
+msgid "Open"
+msgstr "Openen"
+
+#: extension/ui/indicator.js:81
+msgid "Quick question…"
+msgstr "Snelle vraag…"
+
+#: extension/ui/installDialog.js:26
 msgid "Install the AI Assistant app"
 msgstr "De AI Assistant-app installeren"
 
-#: extension/esm/extension.js:333
+#: extension/ui/installDialog.js:27
 msgid ""
 "The compact chat works without it, but the full window (files, screenshots, "
 "history and Claude Code) is the AI Assistant app, which is installed "
 "separately. Run this in a terminal (it installs for you only, no root "
 "needed):"
-msgstr "De compacte chat werkt zonder, maar het volledige venster (bestanden, schermafbeeldingen, geschiedenis en Claude Code) is de AI Assistant-app, die apart wordt geïnstalleerd. Voer dit uit in een terminal (installeert alleen voor jou, geen root nodig):"
+msgstr ""
+"De compacte chat werkt zonder, maar het volledige venster (bestanden, "
+"schermafbeeldingen, geschiedenis en Claude Code) is de AI Assistant-app, die "
+"apart wordt geïnstalleerd. Voer dit uit in een terminal (installeert alleen "
+"voor jou, geen root nodig):"
 
-#: extension/esm/extension.js:342
+#: extension/ui/installDialog.js:38
 msgid ""
 "On Ubuntu you can install the .deb from the release page instead. No need to "
 "log out afterwards."
-msgstr "Op Ubuntu kun je in plaats daarvan het .deb-pakket van de releasepagina installeren. Daarna hoef je niet uit te loggen."
+msgstr ""
+"Op Ubuntu kun je in plaats daarvan het .deb-pakket van de releasepagina "
+"installeren. Daarna hoef je niet uit te loggen."
 
-#: extension/esm/extension.js:345
+#: extension/ui/installDialog.js:41
 msgid "Close"
 msgstr "Sluiten"
 
-#: extension/esm/extension.js:347
+#: extension/ui/installDialog.js:42
 msgid "Open install page"
 msgstr "Installatiepagina openen"
 
-#: extension/esm/extension.js:445
-msgid "Open in window"
-msgstr "In venster openen"
+#: extension/ui/quickAskDialog.js:35
+msgid "Quick Question"
+msgstr "Snelle vraag"
 
-#: extension/esm/extension.js:539
-msgid ""
-"Ask anything. Press Enter to send. Use “Open in window” for files, images "
-"and screenshots."
-msgstr "Vraag wat je wilt. Druk op Enter om te versturen. Gebruik “In venster openen” voor bestanden, afbeeldingen en schermafbeeldingen."
+#: extension/ui/quickAskDialog.js:40
+msgid "What should I do with the selected text?"
+msgstr "Wat moet ik met de geselecteerde tekst doen?"
 
-#: extension/esm/extension.js:547
-msgid "You"
-msgstr "Jij"
+#: extension/ui/quickAskDialog.js:51
+#, javascript-format
+msgid "Use the selected text: “%s”"
+msgstr "De geselecteerde tekst gebruiken: “%s”"
 
-#: extension/esm/extension.js:568
-msgid "Copied to the clipboard"
-msgstr "Naar het klembord gekopieerd"
+#: extension/ui/quickAskDialog.js:64
+msgid "Include a screenshot of my screen"
+msgstr "Een schermafbeelding van mijn scherm toevoegen"
 
-#: extension/esm/extension.js:631
-msgid "AI Assistant"
-msgstr "AI Assistant"
+#: extension/ui/quickAskDialog.js:70
+msgid "Cancel"
+msgstr "Annuleren"
 
-#: extension/esm/extension.js:678
-msgid "Open"
-msgstr "Openen"
+#: extension/ui/quickAskDialog.js:71
+msgid "Ask"
+msgstr "Vragen"
 
-#: extension/esm/extension.js:679
-msgid "Quick question…"
-msgstr "Snelle vraag…"
-
-#: extension/esm/prefs.js:45
+#: prefs/page.js:35
 msgid "Open the AI Assistant app’s settings"
 msgstr "De instellingen van de AI Assistant-app openen"
 
-#: extension/esm/prefs.js:56
+#: prefs/page.js:65
 msgid ""
 "Claude Code runs in the AI Assistant app, with your own Claude login. "
 "Install the app, then sign in from its settings."
-msgstr "Claude Code draait in de AI Assistant-app, met je eigen Claude-login. Installeer de app en log in via de instellingen ervan."
+msgstr ""
+"Claude Code draait in de AI Assistant-app, met je eigen Claude-login. "
+"Installeer de app en log in via de instellingen ervan."
 
-#: extension/esm/prefs.js:69
+#: prefs/page.js:78
 msgid "AI Assistant app"
 msgstr "AI Assistant-app"
 
-#: extension/esm/prefs.js:70
+#: prefs/page.js:79
 msgid ""
 "Optional. The app adds the full window with files, screenshots, saved "
 "conversations and Claude Code. Its settings also cover the window style."
-msgstr "Optioneel. De app voegt het volledige venster toe met bestanden, schermafbeeldingen, bewaarde gesprekken en Claude Code. In de instellingen ervan staat ook de vensterstijl."
+msgstr ""
+"Optioneel. De app voegt het volledige venster toe met bestanden, "
+"schermafbeeldingen, bewaarde gesprekken en Claude Code. In de instellingen "
+"ervan staat ook de vensterstijl."
+
+#: prefs/settingsGroups.js:51
+msgid "Provider"
+msgstr "Aanbieder"
+
+#: prefs/settingsGroups.js:53
+msgid "Gemini (API key)"
+msgstr "Gemini (API-sleutel)"
+
+#: prefs/settingsGroups.js:54
+msgid "Claude API (API key)"
+msgstr "Claude API (API-sleutel)"
+
+#: prefs/settingsGroups.js:55
+msgid "Claude Code (your own login)"
+msgstr "Claude Code (je eigen login)"
+
+#: prefs/settingsGroups.js:56
+msgid "Local model (LM Studio, Ollama…)"
+msgstr "Lokaal model (LM Studio, Ollama…)"
+
+#: prefs/settingsGroups.js:59
+msgid "Talk to"
+msgstr "Praten met"
+
+#: prefs/settingsGroups.js:69
+msgid "Gemini"
+msgstr "Gemini"
+
+#: prefs/settingsGroups.js:70
+msgid ""
+"Uses your own Gemini API key. Get one for free at aistudio.google.com/apikey."
+msgstr ""
+"Gebruikt je eigen Gemini API-sleutel. Haal er gratis een op aistudio.google."
+"com/apikey."
+
+#: prefs/settingsGroups.js:73
+msgid "Lets Gemini use Google Search for up-to-date answers"
+msgstr "Laat Gemini Google Zoeken gebruiken voor actuele antwoorden"
+
+#: prefs/settingsGroups.js:78
+msgid "Claude API"
+msgstr "Claude API"
+
+#: prefs/settingsGroups.js:79
+msgid ""
+"Uses your own Anthropic API key from platform.claude.com. Usage is billed to "
+"that key."
+msgstr ""
+"Gebruikt je eigen Anthropic API-sleutel van platform.claude.com. Het gebruik "
+"wordt op die sleutel gefactureerd."
+
+#: prefs/settingsGroups.js:82
+msgid "Lets Claude search the web (billed per search)"
+msgstr "Laat Claude op het web zoeken (per zoekopdracht gefactureerd)"
+
+#: prefs/settingsGroups.js:102 prefs/settingsGroups.js:221
+msgid "API key"
+msgstr "API-sleutel"
+
+#: prefs/settingsGroups.js:107
+msgid "Paste your API key"
+msgstr "Plak je API-sleutel"
+
+#: prefs/settingsGroups.js:109 prefs/settingsGroups.js:223
+#: prefs/settingsGroups.js:265
+msgid "Save"
+msgstr "Opslaan"
+
+#: prefs/settingsGroups.js:147 prefs/settingsGroups.js:233
+msgid "API key saved"
+msgstr "API-sleutel opgeslagen"
+
+#: prefs/settingsGroups.js:156
+msgid "Search the web"
+msgstr "Op het web zoeken"
+
+#: prefs/settingsGroups.js:163
+msgid "Local model"
+msgstr "Lokaal model"
+
+#: prefs/settingsGroups.js:164
+msgid ""
+"Talks to a model running on this computer through an OpenAI compatible "
+"server. In LM Studio, load a model and start the server in the Developer "
+"tab. Ollama works too with http://localhost:11434/v1."
+msgstr ""
+"Praat met een model dat op deze computer draait via een OpenAI-compatibele "
+"server. Laad in LM Studio een model en start de server in het tabblad "
+"Developer. Ollama werkt ook, met http://localhost:11434/v1."
+
+#: prefs/settingsGroups.js:168
+msgid "Server address"
+msgstr "Serveradres"
+
+#: prefs/settingsGroups.js:179
+msgid "Automatic (first model the server lists)"
+msgstr "Automatisch (eerste model dat de server noemt)"
+
+#: prefs/settingsGroups.js:205
+#, javascript-format
+msgid "Connected, %d models available"
+msgstr "Verbonden, %d modellen beschikbaar"
+
+#: prefs/settingsGroups.js:206
+msgid ""
+"Connected, but no models are available. Download or load one in LM Studio."
+msgstr ""
+"Verbonden, maar er zijn geen modellen beschikbaar. Download of laad er een "
+"in LM Studio."
+
+#: prefs/settingsGroups.js:209
+msgid "Not running. Start the server in LM Studio or Ollama."
+msgstr "Niet actief. Start de server in LM Studio of Ollama."
+
+#: prefs/settingsGroups.js:221
+msgid "Optional, only if your server needs one"
+msgstr "Optioneel, alleen als je server er een nodig heeft"
+
+#: prefs/settingsGroups.js:264 prefs/settingsGroups.js:385
+msgid "Reset to default"
+msgstr "Standaard herstellen"
+
+#: prefs/settingsGroups.js:283
+msgid "System prompt"
+msgstr "Systeemprompt"
+
+#: prefs/settingsGroups.js:284
+msgid ""
+"Instructions sent with every conversation. Leave empty to use the default."
+msgstr ""
+"Instructies die met elk gesprek worden meegestuurd. Leeg laten voor de "
+"standaard."
+
+#: prefs/settingsGroups.js:290
+msgid "System prompt saved"
+msgstr "Systeemprompt opgeslagen"
+
+#: prefs/settingsGroups.js:294
+msgid "System prompt reset"
+msgstr "Systeemprompt hersteld"
+
+#: prefs/settingsGroups.js:304
+msgid "Actions for selected text"
+msgstr "Acties voor geselecteerde tekst"
+
+#: prefs/settingsGroups.js:305
+msgid ""
+"Select text in any app and press Super+Shift+C: these buttons send the "
+"selection with the instruction. One per line, as “Label: instruction”."
+msgstr ""
+"Selecteer tekst in een willekeurige app en druk op Super+Shift+C: deze "
+"knoppen sturen de selectie met de instructie. Eén per regel, als “Label: "
+"instructie”."
+
+#: prefs/settingsGroups.js:311
+msgid "Actions saved"
+msgstr "Acties opgeslagen"
+
+#: prefs/settingsGroups.js:325
+msgid "Appearance"
+msgstr "Uiterlijk"
+
+#: prefs/settingsGroups.js:330
+msgid "Background opacity"
+msgstr "Achtergronddekking"
+
+#: prefs/settingsGroups.js:331
+msgid ""
+"In percent. Lower values make the compact chat and the window see-through"
+msgstr ""
+"In procenten. Lagere waarden maken de compacte chat en het venster "
+"doorzichtig"
+
+#: prefs/settingsGroups.js:345
+msgid "Blur behind the compact chat"
+msgstr "Vervaging achter de compacte chat"
+
+#: prefs/settingsGroups.js:346
+msgid ""
+"Only for the compact chat when it is see-through. Apps cannot blur behind "
+"their own window on Wayland."
+msgstr ""
+"Alleen voor de compacte chat als die doorzichtig is. Apps kunnen op Wayland "
+"niet achter hun eigen venster vervagen."
+
+#: prefs/settingsGroups.js:359
+msgid "Behaviour"
+msgstr "Gedrag"
+
+#: prefs/settingsGroups.js:360
+msgid "Show icon in the top bar"
+msgstr "Pictogram in de bovenbalk tonen"
+
+#: prefs/settingsGroups.js:361
+msgid "Compact chat under the top bar icon"
+msgstr "Compacte chat onder het bovenbalkpictogram"
+
+#: prefs/settingsGroups.js:362
+msgid "Off: the icon and Super+C open the full window instead"
+msgstr ""
+"Uit: het pictogram en Super+C openen in plaats daarvan het volledige venster"
+
+#: prefs/settingsGroups.js:365
+msgid "Open or hide the assistant"
+msgstr "De assistent openen of verbergen"
+
+#: prefs/settingsGroups.js:366
+msgid "Quick question popup"
+msgstr "Snelle-vraagvenster"
+
+#: prefs/settingsGroups.js:374
+msgid "Disabled"
+msgstr "Uitgeschakeld"
+
+#: prefs/settingsGroups.js:410
+msgid "Press the new shortcut"
+msgstr "Druk op de nieuwe sneltoets"
+
+#: prefs/settingsGroups.js:411
+msgid "Press Esc to cancel or Backspace to disable the shortcut."
+msgstr ""
+"Druk op Esc om te annuleren of op Backspace om de sneltoets uit te schakelen."
+
+#: prefs/settingsGroups.js:437
+msgid "Use at least one modifier such as Super, Ctrl or Alt."
+msgstr "Gebruik ten minste één modificatietoets, zoals Super, Ctrl of Alt."

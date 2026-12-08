@@ -9,7 +9,7 @@ import * as Attachments from '../app/attachments.js';
 import * as Local from '../core/backends/local.js';
 import {toPangoBlocks} from '../core/pangoRender.js';
 import {parseDefineColors, adwaitaCss, isStockTheme, yaruAccentCss} from '../app/themeColors.js';
-import {parseTextActions} from '../core/textActions.js';
+import {parseTextActions} from '../prefs/textActions.js';
 
 let failed = 0;
 let passed = 0;

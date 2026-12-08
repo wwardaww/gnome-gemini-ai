@@ -1,15 +1,12 @@
 #!/usr/bin/env bash
 # Build the extensions.gnome.org zips.
-#   scripts/build.sh            -> dist/ai-assistant-legacy.zip (GNOME 42-44)
-#                                  dist/ai-assistant-modern.zip (GNOME 45-50)
-#   scripts/build.sh modern     -> only one of them
+#   scripts/build.sh            -> dist/ai-assistant-modern.zip (GNOME 46-50)
 #   scripts/build.sh ubuntu     -> one zip per Ubuntu release, for uploading
 #                                  to extensions.gnome.org one after another:
-#        dist/ai-assistant-ubuntu-22.04-gnome-42-44.zip
-#        dist/ai-assistant-ubuntu-24.04-gnome-45-49.zip
+#        dist/ai-assistant-ubuntu-24.04-gnome-46-49.zip
 #        dist/ai-assistant-ubuntu-26.04-gnome-50.zip
 #   scripts/build.sh deb        -> dist/ai-assistant_<version>_all.deb, the chat
-#                                  app for Ubuntu 22.04, 24.04 and 26.04
+#                                  app for Ubuntu 24.04 and 26.04
 #   scripts/build.sh release    -> the GitHub release assets for the app:
 #                                  the .deb, dist/ai-assistant-app.tar.gz and
 #                                  dist/install.sh (the curl | bash installer)
@@ -22,17 +19,15 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DIST="$ROOT/dist"
 DOMAIN=geminiaiubuntu
-TARGETS=("${@:-legacy modern}")
+TARGETS=("${@:-modern}")
 read -r -a TARGETS <<< "${TARGETS[*]}"
 
 stage() {
-    local target="$1" src out versions="" suffix="" name="ai-assistant-$1"
+    local target="$1" src="$ROOT/extension" out versions="" suffix="" name="ai-assistant-$1"
     case "$target" in
-        legacy) src="$ROOT/extension/legacy" ;;
-        modern) src="$ROOT/extension/esm" ;;
-        ubuntu22) src="$ROOT/extension/legacy"; versions='["42", "43", "44"]'; suffix='u22'; name=ai-assistant-ubuntu-22.04-gnome-42-44 ;;
-        ubuntu24) src="$ROOT/extension/esm"; versions='["45", "46", "47", "48", "49"]'; suffix='u24'; name=ai-assistant-ubuntu-24.04-gnome-45-49 ;;
-        ubuntu26) src="$ROOT/extension/esm"; versions='["50"]'; suffix='u26'; name=ai-assistant-ubuntu-26.04-gnome-50 ;;
+        modern) ;;
+        ubuntu24) versions='["46", "47", "48", "49"]'; suffix='u24'; name=ai-assistant-ubuntu-24.04-gnome-46-49 ;;
+        ubuntu26) versions='["50"]'; suffix='u26'; name=ai-assistant-ubuntu-26.04-gnome-50 ;;
         *) echo "unknown target: $target" >&2; exit 1 ;;
     esac
     out="$DIST/stage-$target"
@@ -40,13 +35,8 @@ stage() {
     mkdir -p "$out/schemas" "$out/data/icons/hicolor/scalable/apps" "$out/locale"
 
     cp "$src/extension.js" "$src/prefs.js" "$src/metadata.json" "$out/"
-    # The compact chat and the settings (shared with the app). GNOME 42-44
-    # gets them converted to legacy imports.
-    if [[ "$src" == "$ROOT/extension/legacy" ]]; then
-        python3 "$ROOT/scripts/sync-legacy.py" --core "$out"
-    else
-        cp -r "$ROOT/core" "$out/"
-    fi
+    # Shell-only modules, prefs-only modules and the code shared with the app.
+    cp -r "$src/ui" "$ROOT/prefs" "$ROOT/core" "$out/"
     if [[ -n "$versions" ]]; then
         # Each upload gets its own version-name, e.g. "3.0.0 u24". EGO only
         # allows letters, digits, dots and spaces there (no "-"), up to 16.
@@ -65,10 +55,6 @@ PY
     # Only the top bar icon; the app has its own icons.
     cp "$ROOT/data/icons/hicolor/scalable/apps/ai-assistant-symbolic.svg" "$out/data/icons/hicolor/scalable/apps/"
     cp "$ROOT"/schemas/*.gschema.xml "$out/schemas/"
-    # GNOME 42-44 still needs the compiled schema in the zip; 45+ does not.
-    if [[ "$src" == "$ROOT/extension/legacy" ]]; then
-        glib-compile-schemas "$out/schemas"
-    fi
 
     for po in "$ROOT"/po/*.po; do
         [[ -e "$po" ]] || continue
@@ -102,7 +88,7 @@ Maintainer: wwardaww <https://github.com/wwardaww>
 Section: gnome
 Priority: optional
 Homepage: https://github.com/wwardaww/gnome-gemini-ai
-Depends: gjs (>= 1.72), gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-soup-3.0 | gir1.2-soup-2.4
+Depends: gjs (>= 1.80), gir1.2-gtk-4.0, gir1.2-adw-1, gir1.2-soup-3.0
 Recommends: gir1.2-secret-1, xdg-desktop-portal-gnome
 Suggests: gnome-shell-extension-manager
 Installed-Size: $(du -sk "$stage/usr" | cut -f1)
@@ -125,7 +111,7 @@ build_tarball() {
     local stage="$DIST/stage-tar/ai-assistant-app" lang po
     rm -rf "$DIST/stage-tar"
     mkdir -p "$stage/scripts"
-    cp -r "$ROOT/app" "$ROOT/core" "$ROOT/data" "$ROOT/schemas" "$stage/"
+    cp -r "$ROOT/app" "$ROOT/core" "$ROOT/prefs" "$ROOT/data" "$ROOT/schemas" "$stage/"
     rm -f "$stage/app/backends/fake.js" "$stage/schemas/gschemas.compiled"
     cp "$ROOT/scripts/install-app.sh" "$stage/scripts/"
     cp "$ROOT/LICENSE" "$ROOT/README.md" "$stage/"
@@ -148,7 +134,7 @@ for t in "${TARGETS[@]}"; do
     elif [[ "$t" == deb ]]; then
         build_deb
     elif [[ "$t" == ubuntu ]]; then
-        stage ubuntu22; stage ubuntu24; stage ubuntu26
+        stage ubuntu24; stage ubuntu26
     else
         stage "$t"
     fi

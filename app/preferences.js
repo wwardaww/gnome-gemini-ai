@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-// Settings window. Uses only widgets that exist in libadwaita 1.1
-// (Ubuntu 22.04) and picks newer ones when they are available.
+// The app's Preferences window.
 
 import GObject from 'gi://GObject';
 import Gio from 'gi://Gio';
@@ -10,7 +9,7 @@ import Adw from 'gi://Adw';
 import {isStockTheme} from './themeColors.js';
 import {
     appearanceGroup, behaviourGroup, promptGroup, providerGroups, switchRow, textActionsGroup,
-} from '../core/settingsGroups.js';
+} from '../prefs/settingsGroups.js';
 import * as History from './history.js';
 import {_} from './i18n.js';
 
