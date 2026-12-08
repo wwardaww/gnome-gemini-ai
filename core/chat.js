@@ -11,6 +11,7 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 
 import {getSystemPrompt} from './constants.js';
+import {abortAll} from './http.js';
 import {toPangoBlocks} from './pangoRender.js';
 import {GeminiBackend} from './backends/gemini.js';
 import {AnthropicBackend} from './backends/anthropic.js';
@@ -200,5 +201,6 @@ export class ChatSession {
         this.observer = null;
         this.stop();
         this._clearTimer();
+        abortAll();
     }
 }
